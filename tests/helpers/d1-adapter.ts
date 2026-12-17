@@ -50,7 +50,10 @@ class SqlitePreparedStatement {
   }
 
   async raw<T = unknown[]>(options?: { columnNames?: boolean }): Promise<T[]> {
-    const rows = this.db.prepare(this.sql).all(...(this.bindings as never[])) as Record<string, unknown>[];
+    const rows = this.db.prepare(this.sql).all(...(this.bindings as never[])) as Record<
+      string,
+      unknown
+    >[];
     if (options?.columnNames) {
       const names = rows.length > 0 ? Object.keys(rows[0] as Record<string, unknown>) : [];
       return [names, ...rows.map((r) => Object.values(r))] as T[];

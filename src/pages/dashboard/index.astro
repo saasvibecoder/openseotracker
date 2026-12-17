@@ -1,12 +1,14 @@
 ---
 import AppLayout from '@/layouts/AppLayout.astro';
 import { LoadingState, EmptyState } from '@/components/react/states';
+
+const principal = Astro.locals.principal;
+const user = principal
+  ? { name: principal.name, email: principal.email }
+  : { name: 'Signed-in user', email: 'you@example.com' };
 ---
 
-<AppLayout
-  title="Dashboard — OpenSeoTracker"
-  user={{ name: 'Signed-in user', email: 'you@example.com' }}
->
+<AppLayout title="Dashboard — OpenSeoTracker" user={user}>
   <div class="mx-auto max-w-4xl">
     <h1 class="text-2xl font-bold tracking-tight text-neutral-900">Dashboard</h1>
     <p class="mt-1 text-sm text-neutral-500">

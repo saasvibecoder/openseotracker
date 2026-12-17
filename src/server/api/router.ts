@@ -1,6 +1,7 @@
 import type { ApiContext } from './handlers';
 import {
   handleCreateExampleJob,
+  handleListAuditEvents,
   handleLogin,
   handleLogout,
   handleMe,
@@ -30,6 +31,7 @@ const ROUTES: {
   { method: 'POST', path: '/api/auth/logout', handler: handleLogout, auth: 'optional' },
   { method: 'GET', path: '/api/me', handler: handleMe, auth: 'required' },
   { method: 'POST', path: '/api/audit-events', handler: handleRecordAuditEvent, auth: 'required' },
+  { method: 'GET', path: '/api/audit-events', handler: handleListAuditEvents, auth: 'required' },
   { method: 'POST', path: '/api/jobs/example', handler: handleCreateExampleJob, auth: 'required' },
 ];
 

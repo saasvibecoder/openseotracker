@@ -144,6 +144,25 @@ export async function handleRecordAuditEvent(request: Request, ctx: ApiContext):
   return jsonOk({ data: body }, { status: 201 });
 }
 
+export async function handleListAuditEvents(request: Request, ctx: ApiContext): Promise<Response> {
+  const principal = requirePrincipal(ctx);
+  const orgId = new URL(request.url).searchParams.get('orgId');
+  if (!orgId) throw new ValidationError('orgId is required');
+  if (!hasRole(principal, orgId, 'viewer')) throw new ForbiddenError();
+
+  const events = await ctx.services.auditEvents.listByOrg(orgId, 50);
+  return jsonOk({
+    data: events.map((e) => ({
+      id: e.id,
+      orgId: e.orgId,
+      action: e.action,
+      resourceType: e.resourceType,
+      resourceId: e.resourceId,
+      createdAt: e.createdAt,
+    })),
+  });
+}
+
 /**
  * Example of the shared-service proof: this HTTP route and the queue consumer
  * (via the example executor) both reach the same `AuditService`.

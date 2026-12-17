@@ -20,6 +20,7 @@ import type { RuntimeEnv } from '@/lib/env';
 
 export interface Services {
   audit: AuditService;
+  auditEvents: AuditEventRepository;
   auth: AuthService;
   jobs: JobService;
 }
@@ -47,5 +48,5 @@ export function buildServices(env: RuntimeEnv, queue: Queue): Services {
     },
   });
 
-  return { audit, auth, jobs };
+  return { audit, auditEvents, auth, jobs };
 }
