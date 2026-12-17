@@ -1,5 +1,5 @@
 /**
- * Workflows conventions (see docs/BACKGROUND-JOBS.md).
+ * Workflows conventions (see Doc/BACKGROUND-JOBS.md).
  *
  * Cloudflare Workflows are reserved for long-running, multi-step orchestration
  * in later phases (e.g. full site crawls). This file establishes the shape

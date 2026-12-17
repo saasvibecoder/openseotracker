@@ -16,4 +16,4 @@ cp .dev.vars.example .dev.vars
 pnpm dev
 ```
 
-See `docs/` for architecture and conventions (added in Phase 0).
+See `Doc/` for architecture and conventions (added in Phase 0).

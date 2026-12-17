@@ -5,7 +5,7 @@ import { bindings, defineWorker, triggers } from 'cf/config';
  *
  * In development this runs as an auxiliary worker next to the Astro app
  * (see astro.config.ts). In production it is deployed separately with
- * `cf deploy`; see docs/DEPLOYMENT.md.
+ * `cf deploy`; see Doc/DEPLOYMENT.md.
  *
  * It shares the same D1/KV/R2 resources as the application worker, consumes
  * the jobs queue, and can also produce to it (stale-job requeueing).
@@ -19,7 +19,7 @@ export const jobsWorkerConfig = defineWorker({
       name: 'openseotracker-db',
       // Same stable ID as the app worker uses in development, so both workers
       // read the same local database. In production, set this to the real
-      // provisioned D1 database ID (docs/DEPLOYMENT.md).
+      // provisioned D1 database ID (Doc/DEPLOYMENT.md).
       id: '4f1c2a3b9d8e47f0a6c15b2e9d0f7a83',
     }),
     CACHE: bindings.kv(),

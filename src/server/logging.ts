@@ -1,7 +1,7 @@
 /**
  * Secret-free structured logging.
  *
- * Rules (see docs/SECURITY.md):
+ * Rules (see Doc/SECURITY.md):
  * - Log structured objects, never free-form strings containing user data.
  * - Values whose keys match REDACTED_KEYS are replaced before output.
  * - The logger is the only allowed console.* usage in server code.

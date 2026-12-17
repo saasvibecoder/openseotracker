@@ -70,7 +70,7 @@ entrypoint created or consumed it.
 
 ## Multi-tenancy
 
-- Every tenant-scoped table carries `orgId` (see docs/DATABASE.md).
+- Every tenant-scoped table carries `orgId` (see Doc/DATABASE.md).
 - Authorization is server-side only: `hasRole(principal, orgId, minRole)`.
 - Repositories scope every query by `orgId`; the data layer is the isolation
   boundary (proven by tests/integration/tenant-isolation.test.ts).
@@ -78,6 +78,6 @@ entrypoint created or consumed it.
 
 ## Key decisions
 
-See docs/DECISIONS.md for the rationale behind Astro 7 + TypeScript 6,
+See Doc/DECISIONS.md for the rationale behind Astro 7 + TypeScript 6,
 the `cf` config-first binding model, `cloudflare:workers` env access, the
 separate jobs worker, and more.

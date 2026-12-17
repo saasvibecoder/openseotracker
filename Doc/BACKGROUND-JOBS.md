@@ -1,6 +1,6 @@
 # Background Jobs
 
-Queue-driven, ledger-backed job system. The `jobs` table (docs/DATABASE.md) is
+Queue-driven, ledger-backed job system. The `jobs` table (Doc/DATABASE.md) is
 the source of truth; the queue only carries `{ jobId }` pointers.
 
 ## Pieces

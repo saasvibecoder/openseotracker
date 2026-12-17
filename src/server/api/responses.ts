@@ -1,5 +1,5 @@
 /**
- * Standard API response envelope (see docs/API-CONVENTIONS.md).
+ * Standard API response envelope (see Doc/API-CONVENTIONS.md).
  *
  * Success: { data: T }
  * Error:   { error: { code, message, details? } }

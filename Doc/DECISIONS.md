@@ -79,4 +79,4 @@ job-lifecycle tests exercise actual SQL, indexes, and UNIQUE constraints
 "Phase 0.md" was referenced by the task prompt but never provided. The
 10 mandatory tests were implemented as the suite this repo ships (33 tests:
 27 Vitest + 6 Playwright) covering the prompt's named verification points.
-If the spec surfaces later, reconcile against docs/DECISIONS.md first.
+If the spec surfaces later, reconcile against Doc/DECISIONS.md first.

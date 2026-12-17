@@ -12,13 +12,13 @@ scattered through the code, so tests can control time.
 
 ### users
 
-| Column                  | Type        | Notes                                                           |
-| ----------------------- | ----------- | --------------------------------------------------------------- |
-| id                      | text PK     | UUID                                                            |
-| email                   | text UNIQUE | login identifier                                                |
-| name                    | text        | display name                                                    |
-| password_hash           | text        | PHC string `pbkdf2$<iter>$<salt>$<hash>` (see docs/SECURITY.md) |
-| created_at / updated_at | integer     | epoch seconds                                                   |
+| Column                  | Type        | Notes                                                          |
+| ----------------------- | ----------- | -------------------------------------------------------------- |
+| id                      | text PK     | UUID                                                           |
+| email                   | text UNIQUE | login identifier                                               |
+| name                    | text        | display name                                                   |
+| password_hash           | text        | PHC string `pbkdf2$<iter>$<salt>$<hash>` (see Doc/SECURITY.md) |
+| created_at / updated_at | integer     | epoch seconds                                                  |
 
 ### sessions
 
@@ -72,7 +72,7 @@ Append-only org-scoped trail. `action` is a dotted string
 
 ### jobs
 
-Background job ledger (see docs/BACKGROUND-JOBS.md).
+Background job ledger (see Doc/BACKGROUND-JOBS.md).
 
 | Column                                         | Notes                                                           |
 | ---------------------------------------------- | --------------------------------------------------------------- |
@@ -102,5 +102,5 @@ pnpm db:generate        # drizzle-kit generate → src/db/migrations
 pnpm db:migrate:local   # apply to the local dev D1 (fixed dev-mode ID)
 ```
 
-Remote migration applies at deploy time are listed in docs/DEPLOYMENT.md
+Remote migration applies at deploy time are listed in Doc/DEPLOYMENT.md
 (they require Cloudflare credentials this environment does not have).

@@ -4,7 +4,7 @@
  * Passwords: PBKDF2-SHA-256 via WebCrypto (available in workerd), stored in
  * the PHC-style string `pbkdf2$<iterations>$<saltB64>$<hashB64>`. Iterations
  * are a constant for now; upgrading is a data-migration concern, documented
- * in docs/SECURITY.md.
+ * in Doc/SECURITY.md.
  *
  * Session tokens: 256-bit random opaque tokens. Only the SHA-256 hash is
  * stored; the raw token exists only in the cookie.

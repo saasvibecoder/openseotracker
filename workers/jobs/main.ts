@@ -14,7 +14,7 @@ import { Logger } from '@/server/logging';
  *
  * In development this worker runs as an auxiliary worker next to the Astro
  * app (astro.config.ts). In production it deploys separately —
- * docs/DEPLOYMENT.md.
+ * Doc/DEPLOYMENT.md.
  */
 
 const logger = new Logger('info', { worker: 'jobs' });

@@ -1,7 +1,7 @@
 import type { Env } from '@/lib/env';
 
 /**
- * Cron conventions (see docs/BACKGROUND-JOBS.md).
+ * Cron conventions (see Doc/BACKGROUND-JOBS.md).
  *
  * Cron handlers registered here run inside the jobs worker on its scheduled
  * trigger (every 15 minutes by default). Each task:

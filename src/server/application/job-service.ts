@@ -5,7 +5,7 @@ import { nowSeconds } from '@/db/clock';
 import { NotFoundError } from '@/server/domain/errors';
 
 /**
- * Background job pipeline service (see docs/BACKGROUND-JOBS.md).
+ * Background job pipeline service (see Doc/BACKGROUND-JOBS.md).
  *
  * Lifecycle: create (pending) -> dispatch (queued, message sent to the queue)
  * -> execute (running -> completed | failed) with bounded retries.

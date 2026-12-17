@@ -51,9 +51,9 @@ Vitest covers `tests/unit` + `tests/integration` only; Playwright runs only
   Never `Astro.locals.runtime`.
 - All services come from `buildServices()` in `src/server/composition.ts` —
   the composition root. Do not instantiate repositories elsewhere.
-- New API route: contract → handler → router entry (docs/API-CONVENTIONS.md).
+- New API route: contract → handler → router entry (Doc/API-CONVENTIONS.md).
 - New job type: executor registered in the composition root
-  (docs/BACKGROUND-JOBS.md).
+  (Doc/BACKGROUND-JOBS.md).
 - Time: use `src/db/clock.ts`, not `Date.now()` in domain logic.
 - Imports use the `@/` alias (→ `src/`).
-- Security-sensitive changes must update docs/SECURITY.md.
+- Security-sensitive changes must update Doc/SECURITY.md.

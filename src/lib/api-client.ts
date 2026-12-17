@@ -1,5 +1,5 @@
 /**
- * Browser-side API client conventions (see docs/API-CONVENTIONS.md).
+ * Browser-side API client conventions (see Doc/API-CONVENTIONS.md).
  *
  * - All endpoints return `{ data }` on success or `{ error: { code, message, details? } }` on failure.
  * - This client throws `ApiClientError` on non-2xx so React components can

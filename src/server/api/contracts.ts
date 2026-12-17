@@ -1,7 +1,7 @@
 import { z } from 'zod';
 
 /**
- * Typed API contracts (see docs/API-CONVENTIONS.md).
+ * Typed API contracts (see Doc/API-CONVENTIONS.md).
  *
  * Request shapes are validated with Zod at the router boundary; response
  * shapes are the standard envelope from `responses.ts`.

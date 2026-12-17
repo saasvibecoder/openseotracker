@@ -49,7 +49,7 @@ as 422 with per-field `details: [{ path, message }]`.
 4. Tenant scoping happens in the service/repository, never in the client.
 5. Never read `Astro.locals` in handlers; everything arrives via `ApiContext`.
 6. Cross-origin requests with an `Origin` header are rejected unless the
-   origin is the app's own (docs/SECURITY.md). New routes need no CORS work.
+   origin is the app's own (Doc/SECURITY.md). New routes need no CORS work.
 
 ## Status codes
 

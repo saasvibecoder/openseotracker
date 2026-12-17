@@ -14,7 +14,7 @@ import type { Principal } from '@/server/domain/principal';
  * check (`hasRole`, tenant scoping) is server-side.
  *
  * /api/* is same-origin only: cross-origin requests carrying an `Origin`
- * header are rejected before any handler runs (see docs/SECURITY.md).
+ * header are rejected before any handler runs (see Doc/SECURITY.md).
  */
 
 const PROTECTED_PREFIXES = ['/dashboard'];

@@ -1,7 +1,7 @@
 /**
  * KV-backed cache abstraction with TTL conventions.
  *
- * Conventions (see docs/DEVELOPMENT.md):
+ * Conventions (see Doc/DEVELOPMENT.md):
  * - Every key is namespaced by org (and optionally project) so tenant data can
  *   never collide across organizations: `buildCacheKey(orgId, ...parts)`.
  * - TTLs are always explicit; there is no "forever" cache entry.
