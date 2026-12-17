@@ -1,0 +1,102 @@
+# Security
+
+## Sessions
+
+- Opaque 256-bit random tokens (base64url). The cookie holds the raw token;
+  D1 stores only its SHA-256 hash (`src/server/security/crypto.ts`).
+- Cookie: `httpOnly`, `sameSite=lax`, `secure` in production, `path=/`,
+  7-day max-age (`src/lib/auth/cookies.ts`).
+- Every request resolves the session server-side in middleware; authorization
+  never trusts client state. Logout deletes the session row.
+
+## Passwords
+
+PBKDF2-SHA-256, 100 000 iterations, 16-byte salt, via WebCrypto; stored as a
+PHC-style string so the iteration count can migrate per-user later. Verification
+uses a constant-time comparison. Password strength is enforced at the contract
+layer (min length 12).
+
+## Authorization / tenant isolation
+
+- `Principal` (user + per-org role) is resolved in middleware from the session
+  and optionally the `?orgId=` / `x-org-id` selector.
+- All permission checks are server-side: `hasRole(principal, orgId, minRole)`
+  with the hierarchy `owner > admin > member > viewer`.
+- Repositories scope every query by `orgId` — isolation is enforced in the
+  data layer, not by filtering in the UI.
+- Proven by `tests/integration/tenant-isolation.test.ts`: org A cannot read
+  org B's projects, jobs, or audit events, and role gates are enforced.
+
+## Environment and secrets
+
+- Bindings are declared in `cloudflare.config.ts` and typed in `src/lib/env.ts`;
+  secret _presence_ is validated at startup by `parseEnv` (Zod, min 32 chars).
+- Secrets (`SESSION_SECRET`, `ENCRYPTION_KEY`) are never committed: `.dev.vars`
+  locally (gitignored, template in `.dev.vars.example`), `cf` secrets at deploy.
+- Logging (`src/server/logging.ts`) redacts key-like fields
+  (`password`, `token`, `secret`, `authorization`, cookie values, …) before
+  serialization; errors surface as generic messages, never stack traces.
+
+## Credential encryption strategy (documented, used from Phase 1+)
+
+`ENCRYPTION_KEY` is reserved for encrypting third-party credentials at rest
+(e.g. provider API keys Phase 1+ will store). Strategy:
+
+- AES-256-GCM with a key derived from `ENCRYPTION_KEY` via HKDF, per-tenant
+  salt, random 12-byte nonce per ciphertext, ciphertext stored as
+  `v1.<saltB64>.<nonceB64>.<ciphertextB64>` so the format can rotate.
+- Plaintext credentials never appear in logs (redaction) or in API responses;
+  decryption happens only inside server-side providers when a call is made.
+- Key rotation = write new records with `v2…` and lazily re-encrypt on read.
+
+## Rate limiting
+
+KV-backed fixed window per key (`src/server/security/rate-limit.ts`):
+
+- `register`: 5 per 15 min per IP
+- `login`: 10 per 15 min per IP
+- Fails OPEN if KV is unavailable (availability over strictness for the
+  foundation; revisit with Cloudflare WAF rules for production hardening).
+- 429 responses carry `Retry-After`.
+- Dev-only bypass: `x-e2e-bypass: 1` is honored only when `APP_ENV !==
+'production'`, so e2e suites are not throttled. The header is ignored in
+  production; `APP_ENV` is set from the build mode in `cloudflare.config.ts`.
+
+## HTTP surface
+
+- CORS: `/api/*` rejects any request carrying an `Origin` header that is not
+  the app's own origin (localhost allowed in non-production). Same-origin
+  requests and non-browser clients (no `Origin`) pass.
+- Security headers on every response (`src/middleware.ts`):
+  `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`,
+  `Referrer-Policy: strict-origin-when-cross-origin`,
+  `Permissions-Policy: camera=(), microphone=(), geolocation=()`.
+- API errors use generic messages; validation details are field-level only.
+
+## File access policies (R2)
+
+`src/server/infrastructure/storage.ts` builds keys as
+`<orgId>/<projectId?>/<entity>/<id>` with path-traversal guards. Object reads
+and writes go through server code that resolves the principal's membership
+first; there are no public buckets and no pre-signed URLs in Phase 0.
+When pre-signed URLs arrive, they must be short-lived (≤ 15 min) and scoped.
+
+## Future crawler: SSRF requirements (documented only — NOT built)
+
+The Phase 1+ crawler must, before any fetch:
+
+1. Resolve the hostname and reject private/reserved ranges
+   (RFC 1918, loopback, link-local 169.254/16 including the Cloudflare
+   metadata range, CGNAT 100.64/10, ::1, fc00::/7, fe80::/10, 0.0.0.0/8,
+   multicast, broadcast).
+2. Re-verify the connected peer IP after redirects — every hop, not just the
+   first URL; disable auto-redirect and validate each Location manually.
+3. Allow only http/https on ports 80/443 (optionally 8080/8443); never file:,
+   data:, gopher, etc.
+4. Enforce response size caps and total-time budgets; stream-and-abort rather
+   than buffering unbounded bodies.
+5. Honor robots.txt and per-org crawl policy; never crawl authenticated
+   session-scoped content with user credentials.
+6. Run crawler fetches from a dedicated execution context so a compromised
+   fetch cannot reach internal bindings; treat fetched content as untrusted
+   input (never eval, sanitize before storage).

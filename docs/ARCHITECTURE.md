@@ -1,0 +1,83 @@
+# Architecture
+
+OpenSeoTracker is a multi-tenant SaaS foundation built on Astro (server-rendered)
+running on Cloudflare Workers, with D1 (SQLite) for storage, KV for cache,
+R2 for files, and Queues + a dedicated jobs worker for background work.
+
+Phase 0 delivers the application foundation only: tooling, app shell, backend
+layers, multi-tenancy, job infrastructure, security, and quality gates. No SEO
+features exist yet by design.
+
+## High-level topology
+
+```
+                    ┌──────────────────────────────┐
+  Browser ──────►   │  Astro app (Cloudflare Worker)│
+                    │  - pages (SSR)                │
+                    │  - /api/* catch-all router    │
+                    │  - middleware (session, CORS, │
+                    │    security headers)          │
+                    └──────┬───────────────┬───────┘
+                           │               │ queue.send
+              ┌────────────▼───┐   ┌───────▼────────────────┐
+              │ D1 (SQLite)    │   │ Queue: openseotracker-jobs│
+              │ KV (CACHE)     │   └───────┬────────────────┘
+              │ R2 (STORAGE)   │   ┌───────▼────────────────┐
+              └────────────────┘   │ Jobs worker (separate) │
+                                   │ - queue consumer       │
+                                   │ - cron (requeue stale) │
+                                   └───────┬────────────────┘
+                                           │ same D1, same services
+                                   ┌───────▼────────────────┐
+                                   │ D1 + KV (same bindings)│
+                                   └────────────────────────┘
+```
+
+## Layers
+
+| Layer          | Location                                                  | Rules                                                                              |
+| -------------- | --------------------------------------------------------- | ---------------------------------------------------------------------------------- |
+| Pages / UI     | `src/pages`, `src/layouts`, `src/components`              | No business logic, no DB access, no credentials. React islands are presentational. |
+| API            | `src/server/api` (contracts, handlers, router, responses) | Zod validation, typed contracts, single response envelope, error mapping.          |
+| Application    | `src/server/application` (services)                       | Use-cases shared by HTTP handlers AND background consumers.                        |
+| Domain         | `src/server/domain`                                       | Errors, principal, roles. No I/O.                                                  |
+| Infrastructure | `src/server/infrastructure`                               | Drizzle repositories, KV cache, R2 storage, queue producer.                        |
+| Security       | `src/server/security`                                     | Password hashing, session token hashing, rate limiting.                            |
+| Composition    | `src/server/composition.ts`                               | The ONLY place infrastructure is wired to services.                                |
+
+## Request flow (HTTP)
+
+1. `src/middleware.ts` — CORS check for `/api/*`, session cookie → principal
+   (`Astro.locals.principal`), route protection redirects, security headers.
+2. `src/pages/api/[...route].ts` — single entrypoint, builds `ApiContext`
+   (env, services, principal, client IP).
+3. `src/server/api/router.ts` — method+path dispatch, auth requirement.
+4. Handler — Zod parse, role check (`hasRole`), service call, envelope response.
+5. Errors — domain errors mapped to the standard envelope in `mapDomainError`.
+
+## Background flow (jobs)
+
+1. HTTP handler (or cron) calls `JobService.createJob` → `dispatch` → queue.
+2. Jobs worker consumer receives `{ jobId }`, calls the SAME `JobService`
+   built from the same composition root.
+3. `JobService.handleMessage` claims the job, resolves its executor, executes,
+   persists terminal state. Duplicate deliveries are acked without re-execution
+   (idempotency by job status). Failures retry until `maxAttempts`.
+
+Executors are registered once inside the composition root
+(`registerAllExecutors`), so a job behaves identically no matter which
+entrypoint created or consumed it.
+
+## Multi-tenancy
+
+- Every tenant-scoped table carries `orgId` (see docs/DATABASE.md).
+- Authorization is server-side only: `hasRole(principal, orgId, minRole)`.
+- Repositories scope every query by `orgId`; the data layer is the isolation
+  boundary (proven by tests/integration/tenant-isolation.test.ts).
+- React components never receive authorization decisions.
+
+## Key decisions
+
+See docs/DECISIONS.md for the rationale behind Astro 7 + TypeScript 6,
+the `cf` config-first binding model, `cloudflare:workers` env access, the
+separate jobs worker, and more.
