@@ -10,6 +10,7 @@ import {
 import { AuditService } from '@/server/application/audit-service';
 import { AuthService } from '@/server/application/auth-service';
 import { JobService } from '@/server/application/job-service';
+import { registerAllExecutors } from '@/server/jobs/executors';
 import type { RuntimeEnv } from '@/lib/env';
 
 /**
@@ -47,6 +48,7 @@ export function buildServices(env: RuntimeEnv, queue: Queue): Services {
       );
     },
   });
+  registerAllExecutors(jobs, audit);
 
   return { audit, auditEvents, auth, jobs };
 }

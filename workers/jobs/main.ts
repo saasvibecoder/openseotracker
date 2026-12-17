@@ -1,7 +1,6 @@
 import type { Env } from '@/lib/env';
 import { getEnv } from '@/lib/runtime';
 import { buildServices } from '@/server/composition';
-import { registerAllExecutors } from '@/server/jobs/executors';
 import { runCronTasks, type CronTask } from '@/server/jobs/cron';
 import { Logger } from '@/server/logging';
 
@@ -25,7 +24,6 @@ const CRON_TASKS: CronTask[] = [
     name: 'jobs.requeue_stale',
     run: async (env) => {
       const services = buildServices(env, env.JOBS_QUEUE);
-      registerAllExecutors(services.jobs, services.audit);
       await services.jobs.requeueStale(15 * 60, logger);
     },
   },
@@ -35,7 +33,6 @@ export default {
   async queue(batch: MessageBatch, _env: Env, ctx: ExecutionContext): Promise<void> {
     const runtimeEnv = getEnv();
     const services = buildServices(runtimeEnv, runtimeEnv.JOBS_QUEUE);
-    registerAllExecutors(services.jobs, services.audit);
 
     await Promise.all(
       batch.messages.map(async (message) => {

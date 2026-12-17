@@ -89,7 +89,7 @@ function clearSessionCookie(response: Response, env: RuntimeEnv): Response {
 export async function handleRegister(request: Request, ctx: ApiContext): Promise<Response> {
   const input = parseJsonBody(registerRequest, await readJson(request));
   const { userId, orgId, token } = await ctx.services.auth.register({ ...input, ip: ctx.ip });
-  const response = jsonOk({ data: { userId, orgId } }, { status: 201 });
+  const response = jsonOk({ userId, orgId }, { status: 201 });
   return setSessionCookie(response, token, ctx.env);
 }
 
@@ -97,7 +97,7 @@ export async function handleLogin(request: Request, ctx: ApiContext): Promise<Re
   const input = parseJsonBody(loginRequest, await readJson(request));
   const userAgent = request.headers.get('user-agent');
   const { userId, token } = await ctx.services.auth.login({ ...input, ip: ctx.ip, userAgent });
-  const response = jsonOk({ data: { userId } });
+  const response = jsonOk({ userId });
   return setSessionCookie(response, token, ctx.env);
 }
 
@@ -105,16 +105,14 @@ export async function handleLogout(_request: Request, ctx: ApiContext): Promise<
   if (ctx.principal) {
     await ctx.services.auth.logout(ctx.principal.sessionId, ctx.principal);
   }
-  return clearSessionCookie(jsonOk({ data: { ok: true } }), ctx.env);
+  return clearSessionCookie(jsonOk({ ok: true }), ctx.env);
 }
 
 export async function handleMe(_request: Request, ctx: ApiContext): Promise<Response> {
   const principal = requirePrincipal(ctx);
   return jsonOk({
-    data: {
-      user: { id: principal.userId, email: principal.email, name: principal.name },
-      membership: principal.membership,
-    },
+    user: { id: principal.userId, email: principal.email, name: principal.name },
+    membership: principal.membership,
   });
 }
 
@@ -141,7 +139,7 @@ export async function handleRecordAuditEvent(request: Request, ctx: ApiContext):
     resourceType: event.resourceType,
     createdAt: event.createdAt,
   };
-  return jsonOk({ data: body }, { status: 201 });
+  return jsonOk(body, { status: 201 });
 }
 
 export async function handleListAuditEvents(request: Request, ctx: ApiContext): Promise<Response> {
@@ -151,8 +149,8 @@ export async function handleListAuditEvents(request: Request, ctx: ApiContext): 
   if (!hasRole(principal, orgId, 'viewer')) throw new ForbiddenError();
 
   const events = await ctx.services.auditEvents.listByOrg(orgId, 50);
-  return jsonOk({
-    data: events.map((e) => ({
+  return jsonOk(
+    events.map((e) => ({
       id: e.id,
       orgId: e.orgId,
       action: e.action,
@@ -160,7 +158,7 @@ export async function handleListAuditEvents(request: Request, ctx: ApiContext): 
       resourceId: e.resourceId,
       createdAt: e.createdAt,
     })),
-  });
+  );
 }
 
 /**
@@ -184,7 +182,7 @@ export async function handleCreateExampleJob(request: Request, ctx: ApiContext):
   const dispatched = deduplicated ? job : await ctx.services.jobs.dispatch(job);
 
   const body: CreateJobResponse = { jobId: dispatched.id, status: dispatched.status, deduplicated };
-  return jsonOk({ data: body }, { status: deduplicated ? 200 : 202 });
+  return jsonOk(body, { status: deduplicated ? 200 : 202 });
 }
 
 export function mapDomainError(error: unknown): Response {
