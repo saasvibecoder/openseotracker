@@ -1,0 +1,23 @@
+---
+import BaseLayout from './BaseLayout.astro';
+
+interface Props {
+  title?: string;
+  description?: string;
+}
+
+const { title, description } = Astro.props;
+---
+
+<BaseLayout title={title} description={description}>
+  <div class="flex min-h-[calc(100vh-4rem)] items-center justify-center bg-neutral-50 px-4">
+    <div class="w-full max-w-md">
+      <a href="/" class="mb-8 block text-center text-xl font-bold tracking-tight text-brand-700">
+        OpenSeoTracker
+      </a>
+      <div class="rounded-xl border border-neutral-200 bg-white p-8 shadow-sm">
+        <slot />
+      </div>
+    </div>
+  </div>
+</BaseLayout>

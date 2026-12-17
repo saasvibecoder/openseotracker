@@ -1,0 +1,80 @@
+---
+import AuthLayout from '@/layouts/AuthLayout.astro';
+import TextField from '@/components/ui/TextField.astro';
+import Button from '@/components/ui/Button.astro';
+---
+
+<AuthLayout title="Create account — OpenSeoTracker">
+  <h1 class="text-xl font-semibold text-neutral-900">Create your account</h1>
+  <p class="mt-1 text-sm text-neutral-500">Start tracking in minutes.</p>
+
+  <form
+    id="register-form"
+    class="mt-6 space-y-4"
+    method="post"
+    action="/api/auth/register"
+    novalidate
+  >
+    <p
+      id="form-error"
+      class="hidden rounded-md bg-red-50 px-3 py-2 text-sm text-red-700"
+      role="alert"
+    ></p>
+    <TextField label="Name" name="name" type="text" required autocomplete="name" />
+    <TextField label="Email" name="email" type="email" required autocomplete="email" />
+    <TextField
+      label="Password"
+      name="password"
+      type="password"
+      required
+      minlength={12}
+      autocomplete="new-password"
+    />
+    <p class="text-xs text-neutral-500">Minimum 12 characters.</p>
+    <Button full>Create account</Button>
+  </form>
+
+  <p class="mt-6 text-center text-sm text-neutral-500">
+    Already have an account?
+    <a href="/login" class="font-medium text-brand-700 hover:underline">
+      Log in
+    </a>
+  </p>
+</AuthLayout>
+
+<script>
+  const form = document.getElementById('register-form') as HTMLFormElement;
+  const errorEl = document.getElementById('form-error') as HTMLParagraphElement;
+
+  form?.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    errorEl.classList.add('hidden');
+
+    const data = new FormData(form);
+
+    try {
+      const res = await fetch('/api/auth/register', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          name: data.get('name'),
+          email: data.get('email'),
+          password: data.get('password'),
+        }),
+      });
+
+      if (res.ok) {
+        window.location.assign('/dashboard');
+        return;
+      }
+
+      const body = (await res.json().catch(() => null)) as { error?: { message?: string } } | null;
+      errorEl.textContent =
+        body?.error?.message ?? 'Unable to create your account. Please try again.';
+      errorEl.classList.remove('hidden');
+    } catch {
+      errorEl.textContent = 'Network error. Please try again.';
+      errorEl.classList.remove('hidden');
+    }
+  });
+</script>

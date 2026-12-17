@@ -1,0 +1,26 @@
+---
+interface Props {
+  variant?: 'primary' | 'secondary';
+  type?: 'submit' | 'button';
+  full?: boolean;
+}
+
+const { variant = 'primary', type = 'submit', full = false } = Astro.props;
+
+const base =
+  'rounded-md px-4 py-2 text-sm font-medium transition disabled:cursor-not-allowed disabled:opacity-60';
+const styles = {
+  primary: 'bg-brand-600 text-white hover:bg-brand-700',
+  secondary: 'border border-neutral-300 bg-white text-neutral-700 hover:bg-neutral-50',
+};
+---
+
+<button type={type} class:list={[base, styles[variant], full && 'w-full']}>
+  <slot />
+</button>
+
+<style>
+  button {
+    cursor: pointer;
+  }
+</style>

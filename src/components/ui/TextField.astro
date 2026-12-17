@@ -1,0 +1,37 @@
+---
+interface Props {
+  label: string;
+  name: string;
+  type?: string;
+  required?: boolean;
+  autocomplete?: string;
+  minlength?: number;
+  placeholder?: string;
+}
+
+const {
+  label,
+  name,
+  type = 'text',
+  required = false,
+  autocomplete,
+  minlength,
+  placeholder,
+} = Astro.props;
+---
+
+<div>
+  <label for={`field-${name}`} class="mb-1 block text-sm font-medium text-neutral-700">
+    {label}
+  </label>
+  <input
+    id={`field-${name}`}
+    name={name}
+    type={type}
+    required={required}
+    autocomplete={autocomplete}
+    minlength={minlength}
+    placeholder={placeholder}
+    class="w-full rounded-md border border-neutral-300 px-3 py-2 text-sm shadow-sm focus:border-brand-500 focus:ring-2 focus:ring-brand-500/30 focus:outline-none"
+  />
+</div>
