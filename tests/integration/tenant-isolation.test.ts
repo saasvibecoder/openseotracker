@@ -82,7 +82,13 @@ async function build(): Promise<TestCtx> {
 
   return {
     db,
-    services: { audit, auditEvents: auditRepo, jobs, auth: undefined as never },
+    services: {
+      audit,
+      auditEvents: auditRepo,
+      jobs,
+      auth: undefined as never,
+      rateLimiter: undefined as never,
+    },
     audit,
     projects: new ProjectRepository(drizzle),
     orgA,

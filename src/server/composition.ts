@@ -11,6 +11,7 @@ import { AuditService } from '@/server/application/audit-service';
 import { AuthService } from '@/server/application/auth-service';
 import { JobService } from '@/server/application/job-service';
 import { registerAllExecutors } from '@/server/jobs/executors';
+import { KvRateLimiter } from '@/server/security/rate-limit';
 import type { RuntimeEnv } from '@/lib/env';
 
 /**
@@ -24,6 +25,7 @@ export interface Services {
   auditEvents: AuditEventRepository;
   auth: AuthService;
   jobs: JobService;
+  rateLimiter: KvRateLimiter;
 }
 
 export function buildServices(env: RuntimeEnv, queue: Queue): Services {
@@ -50,5 +52,7 @@ export function buildServices(env: RuntimeEnv, queue: Queue): Services {
   });
   registerAllExecutors(jobs, audit);
 
-  return { audit, auditEvents, auth, jobs };
+  const rateLimiter = new KvRateLimiter(env.CACHE);
+
+  return { audit, auditEvents, auth, jobs, rateLimiter };
 }

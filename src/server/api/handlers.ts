@@ -55,6 +55,34 @@ function requirePrincipal(ctx: ApiContext): Principal {
   return ctx.principal;
 }
 
+/**
+ * Fixed-window rate limiting for abuse-sensitive endpoints. Keyed by client IP
+ * when available. Fails open when the limiter is unavailable (see SECURITY.md);
+ * exceeding the budget returns 429 with Retry-After.
+ */
+async function enforceRateLimit(
+  ctx: ApiContext,
+  bucket: string,
+  maxRequests: number,
+  windowSeconds: number,
+): Promise<void> {
+  const key = `${bucket}:${ctx.ip ?? 'unknown'}`;
+  const { allowed } = await ctx.services.rateLimiter.limit(key, maxRequests, windowSeconds);
+  if (!allowed) {
+    const response = jsonError('rate_limited', 'Too many requests, try again later');
+    response.headers.set('Retry-After', String(windowSeconds));
+    throw new HandledResponse(response);
+  }
+}
+
+/** Carries an already-built response through the error path. */
+export class HandledResponse extends Error {
+  constructor(public readonly response: Response) {
+    super('handled response');
+    this.name = 'HandledResponse';
+  }
+}
+
 async function readJson(request: Request): Promise<unknown> {
   try {
     return await request.json();
@@ -87,6 +115,7 @@ function clearSessionCookie(response: Response, env: RuntimeEnv): Response {
 }
 
 export async function handleRegister(request: Request, ctx: ApiContext): Promise<Response> {
+  await enforceRateLimit(ctx, 'register', 5, 15 * 60);
   const input = parseJsonBody(registerRequest, await readJson(request));
   const { userId, orgId, token } = await ctx.services.auth.register({ ...input, ip: ctx.ip });
   const response = jsonOk({ userId, orgId }, { status: 201 });
@@ -94,6 +123,7 @@ export async function handleRegister(request: Request, ctx: ApiContext): Promise
 }
 
 export async function handleLogin(request: Request, ctx: ApiContext): Promise<Response> {
+  await enforceRateLimit(ctx, 'login', 10, 15 * 60);
   const input = parseJsonBody(loginRequest, await readJson(request));
   const userAgent = request.headers.get('user-agent');
   const { userId, token } = await ctx.services.auth.login({ ...input, ip: ctx.ip, userAgent });
@@ -186,6 +216,7 @@ export async function handleCreateExampleJob(request: Request, ctx: ApiContext):
 }
 
 export function mapDomainError(error: unknown): Response {
+  if (error instanceof HandledResponse) return error.response;
   if (error instanceof ValidationError)
     return jsonError('validation_error', error.message, error.details);
   if (error instanceof UnauthorizedError) return jsonError('unauthorized', error.message);
