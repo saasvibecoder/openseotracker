@@ -59,13 +59,22 @@ function requirePrincipal(ctx: ApiContext): Principal {
  * Fixed-window rate limiting for abuse-sensitive endpoints. Keyed by client IP
  * when available. Fails open when the limiter is unavailable (see SECURITY.md);
  * exceeding the budget returns 429 with Retry-After.
+ *
+ * In development only, requests carrying `x-e2e-bypass: 1` skip the limiter so
+ * e2e suites (many registrations from one local IP) are not throttled. The
+ * header is ignored when APP_ENV is 'production'.
  */
 async function enforceRateLimit(
+  request: Request,
   ctx: ApiContext,
   bucket: string,
   maxRequests: number,
   windowSeconds: number,
 ): Promise<void> {
+  const bypass =
+    ctx.env.APP_ENV !== 'production' && request.headers.get('x-e2e-bypass') === '1';
+  if (bypass) return;
+
   const key = `${bucket}:${ctx.ip ?? 'unknown'}`;
   const { allowed } = await ctx.services.rateLimiter.limit(key, maxRequests, windowSeconds);
   if (!allowed) {
@@ -115,7 +124,7 @@ function clearSessionCookie(response: Response, env: RuntimeEnv): Response {
 }
 
 export async function handleRegister(request: Request, ctx: ApiContext): Promise<Response> {
-  await enforceRateLimit(ctx, 'register', 5, 15 * 60);
+  await enforceRateLimit(request, ctx, 'register', 5, 15 * 60);
   const input = parseJsonBody(registerRequest, await readJson(request));
   const { userId, orgId, token } = await ctx.services.auth.register({ ...input, ip: ctx.ip });
   const response = jsonOk({ userId, orgId }, { status: 201 });
@@ -123,7 +132,7 @@ export async function handleRegister(request: Request, ctx: ApiContext): Promise
 }
 
 export async function handleLogin(request: Request, ctx: ApiContext): Promise<Response> {
-  await enforceRateLimit(ctx, 'login', 10, 15 * 60);
+  await enforceRateLimit(request, ctx, 'login', 10, 15 * 60);
   const input = parseJsonBody(loginRequest, await readJson(request));
   const userAgent = request.headers.get('user-agent');
   const { userId, token } = await ctx.services.auth.login({ ...input, ip: ctx.ip, userAgent });
