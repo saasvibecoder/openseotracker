@@ -16,7 +16,7 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "db:generate": "drizzle-kit generate",
-    "db:migrate:local": "cf d1 migrations apply openseotracker-db --dir src/db/migrations --local",
+    "db:migrate:local": "cf d1 migrations apply 4f1c2a3b9d8e47f0a6c15b2e9d0f7a83 --dir src/db/migrations --local --mode development",
     "e2e": "playwright test"
   },
   "keywords": [],

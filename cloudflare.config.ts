@@ -12,7 +12,13 @@ export default defineConfig(({ mode }) => ({
     name: 'openseotracker',
     compatibilityDate: '2026-09-23',
     env: {
-      DB: bindings.d1({ name: 'openseotracker-db' }),
+      DB: bindings.d1({
+        name: 'openseotracker-db',
+        // Stable ID for the local simulator so `cf d1 migrations apply --local`
+        // writes to the same database the dev server reads. In production the
+        // database is provisioned by `cf deploy` (ID assigned by Cloudflare).
+        ...(mode === 'development' ? { id: '4f1c2a3b9d8e47f0a6c15b2e9d0f7a83' } : {}),
+      }),
       CACHE: bindings.kv(),
       STORAGE: bindings.r2({ name: 'openseotracker-storage' }),
       JOBS_QUEUE: bindings.queue({ name: 'openseotracker-jobs' }),
