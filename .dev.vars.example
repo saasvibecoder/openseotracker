@@ -1,0 +1,4 @@
+# Local development secrets. Copy to `.dev.vars` (gitignored) and adjust.
+# These are validated at startup by src/lib/env.ts (min 32 chars each).
+SESSION_SECRET=dev-only-session-secret-change-me-0123456789abcdef
+ENCRYPTION_KEY=dev-only-encryption-key-change-me-0123456789abcdef

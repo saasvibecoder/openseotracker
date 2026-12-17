@@ -1,0 +1,25 @@
+{
+  "extends": "astro/tsconfigs/strict",
+  "include": [
+    ".astro/types.d.ts",
+    ".cloudflare/types/index.d.ts",
+    "src/**/*",
+    "workers/**/*",
+    "tests/**/*",
+    "*.ts",
+    "*.mjs",
+    "*.js"
+  ],
+  "exclude": ["dist/**", "node_modules/**"],
+  "compilerOptions": {
+    "paths": {
+      "@/*": ["./src/*"]
+    },
+    "strictNullChecks": true,
+    "noUncheckedIndexedAccess": true,
+    "exactOptionalPropertyTypes": true,
+    "noFallthroughCasesInSwitch": true,
+    "noImplicitOverride": true,
+    "verbatimModuleSyntax": true
+  }
+}
