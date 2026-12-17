@@ -12,14 +12,14 @@ const user = principal
   <div class="mx-auto max-w-4xl">
     <h1 class="text-2xl font-bold tracking-tight text-neutral-900">Dashboard</h1>
     <p class="mt-1 text-sm text-neutral-500">
-      Your workspace overview. Tracking features arrive in Phase 1.
+      Your workspace overview. Keyword tracking and SEO features arrive in later phases.
     </p>
 
     <div class="mt-8 space-y-4">
       <EmptyState
         title="No project yet"
-        description="Create your first project to start monitoring its search performance. Project management is part of an upcoming phase of the platform."
-        action={{ label: 'New project', disabled: true }}
+        description="Create your first project to start organizing tracking work. Projects live inside your active organization."
+        action={{ label: 'Go to projects', href: '/dashboard/projects' }}
       />
 
       <LoadingState label="Loading workspace data…" />

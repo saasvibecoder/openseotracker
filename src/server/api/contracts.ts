@@ -62,3 +62,62 @@ export interface AuditEventResponse {
   resourceType: string;
   createdAt: number;
 }
+
+export const createOrganizationRequest = z.object({
+  name: z.string().min(1).max(120),
+  slug: z
+    .string()
+    .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, 'Slug must be lowercase letters, digits and dashes')
+    .min(1)
+    .max(80)
+    .optional(),
+});
+
+export const updateOrganizationRequest = z.object({
+  name: z.string().min(1).max(120),
+});
+
+export const transferOwnershipRequest = z.object({
+  userId: z.string().min(1).max(100),
+});
+
+export const createProjectRequest = z.object({
+  name: z.string().min(1).max(160),
+  slug: z
+    .string()
+    .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, 'Slug must be lowercase letters, digits and dashes')
+    .min(1)
+    .max(120)
+    .optional(),
+  description: z.string().max(1000).nullish(),
+});
+
+export const updateProjectRequest = z.object({
+  name: z.string().min(1).max(160).optional(),
+  description: z.string().max(1000).nullish(),
+});
+
+export type CreateOrganizationRequest = z.infer<typeof createOrganizationRequest>;
+export type UpdateOrganizationRequest = z.infer<typeof updateOrganizationRequest>;
+export type TransferOwnershipRequest = z.infer<typeof transferOwnershipRequest>;
+export type CreateProjectRequest = z.infer<typeof createProjectRequest>;
+export type UpdateProjectRequest = z.infer<typeof updateProjectRequest>;
+
+export interface OrganizationResponse {
+  id: string;
+  name: string;
+  slug: string;
+  role: string;
+  createdAt: number;
+  updatedAt: number;
+}
+
+export interface ProjectResponse {
+  id: string;
+  orgId: string;
+  name: string;
+  slug: string;
+  description: string | null;
+  createdAt: number;
+  updatedAt: number;
+}

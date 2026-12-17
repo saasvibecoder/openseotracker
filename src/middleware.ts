@@ -46,10 +46,13 @@ export const onRequest = defineMiddleware(async (context, next) => {
     const origin = request.headers.get('origin');
     const env = getEnv();
     if (origin && !isAllowedOrigin(origin, url, env.APP_ENV === 'production')) {
-      return new Response(JSON.stringify({ error: { code: 'forbidden', message: 'Cross-origin request rejected' } }), {
-        status: 403,
-        headers: { 'Content-Type': 'application/json' },
-      });
+      return new Response(
+        JSON.stringify({ error: { code: 'forbidden', message: 'Cross-origin request rejected' } }),
+        {
+          status: 403,
+          headers: { 'Content-Type': 'application/json' },
+        },
+      );
     }
   }
 

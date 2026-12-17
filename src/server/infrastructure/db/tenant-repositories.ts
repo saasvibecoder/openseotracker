@@ -110,6 +110,22 @@ export class OrganizationRepository {
       .limit(1);
     return row ?? null;
   }
+
+  async update(
+    id: string,
+    fields: Partial<Pick<Organization, 'name' | 'slug'>>,
+  ): Promise<Organization | null> {
+    const [row] = await this.db
+      .update(organizations)
+      .set({ ...fields, updatedAt: nowSeconds() })
+      .where(eq(organizations.id, id))
+      .returning();
+    return row ?? null;
+  }
+
+  async delete(id: string): Promise<void> {
+    await this.db.delete(organizations).where(eq(organizations.id, id));
+  }
 }
 
 export class MembershipRepository {
@@ -124,13 +140,14 @@ export class MembershipRepository {
     return row;
   }
 
-  async findForUser(userId: string): Promise<(Membership & { orgName: string })[]> {
+  async findForUser(userId: string): Promise<(Membership & { org: Organization })[]> {
     const rows = await this.db
-      .select({ membership: memberships, orgName: organizations.name })
+      .select({ membership: memberships, org: organizations })
       .from(memberships)
       .innerJoin(organizations, eq(memberships.orgId, organizations.id))
-      .where(eq(memberships.userId, userId));
-    return rows.map((r) => ({ ...r.membership, orgName: r.orgName }));
+      .where(eq(memberships.userId, userId))
+      .orderBy(organizations.createdAt);
+    return rows.map((r) => ({ ...r.membership, org: r.org }));
   }
 
   async find(orgId: string, userId: string): Promise<Membership | null> {
@@ -140,6 +157,24 @@ export class MembershipRepository {
       .where(and(eq(memberships.orgId, orgId), eq(memberships.userId, userId)))
       .limit(1);
     return row ?? null;
+  }
+
+  async listByOrg(
+    orgId: string,
+  ): Promise<(Membership & { userName: string; userEmail: string })[]> {
+    const rows = await this.db
+      .select({ membership: memberships, userName: users.name, userEmail: users.email })
+      .from(memberships)
+      .innerJoin(users, eq(memberships.userId, users.id))
+      .where(eq(memberships.orgId, orgId));
+    return rows.map((r) => ({ ...r.membership, userName: r.userName, userEmail: r.userEmail }));
+  }
+
+  async updateRole(orgId: string, userId: string, role: Membership['role']): Promise<void> {
+    await this.db
+      .update(memberships)
+      .set({ role })
+      .where(and(eq(memberships.orgId, orgId), eq(memberships.userId, userId)));
   }
 }
 
@@ -167,5 +202,40 @@ export class ProjectRepository {
       .from(projects)
       .where(eq(projects.orgId, orgId))
       .orderBy(projects.createdAt);
+  }
+
+  async findByIdInOrg(orgId: string, id: string): Promise<Project | null> {
+    const [row] = await this.db
+      .select()
+      .from(projects)
+      .where(and(eq(projects.orgId, orgId), eq(projects.id, id)))
+      .limit(1);
+    return row ?? null;
+  }
+
+  async findBySlug(orgId: string, slug: string): Promise<Project | null> {
+    const [row] = await this.db
+      .select()
+      .from(projects)
+      .where(and(eq(projects.orgId, orgId), eq(projects.slug, slug)))
+      .limit(1);
+    return row ?? null;
+  }
+
+  async update(
+    orgId: string,
+    id: string,
+    fields: Partial<Pick<Project, 'name' | 'slug' | 'description'>>,
+  ): Promise<Project | null> {
+    const [row] = await this.db
+      .update(projects)
+      .set({ ...fields, updatedAt: nowSeconds() })
+      .where(and(eq(projects.orgId, orgId), eq(projects.id, id)))
+      .returning();
+    return row ?? null;
+  }
+
+  async delete(orgId: string, id: string): Promise<void> {
+    await this.db.delete(projects).where(and(eq(projects.orgId, orgId), eq(projects.id, id)));
   }
 }

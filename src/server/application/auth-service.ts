@@ -47,6 +47,7 @@ export class AuthService {
       email,
       name: input.name.trim(),
       passwordHash,
+      emailVerifiedAt: null,
     });
 
     const org = await this.createPersonalOrg(user.id, user.name);

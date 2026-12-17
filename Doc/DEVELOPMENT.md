@@ -38,7 +38,8 @@ server picks 4322 — stop the old one with `pnpm exec astro dev stop`.
 
 - `tests/unit/**` — pure logic (cache TTL, queue producer, storage keys, rate limiter).
 - `tests/integration/**` — real D1 via a node:sqlite adapter + SQL seed helper
-  (`tests/helpers/`); tenant isolation, job lifecycle, shared-service proofs.
+  (`tests/helpers/`); auth flows, org/project management, the 10 cross-tenant
+  isolation scenarios, job lifecycle, shared-service proofs.
 - `tests/e2e/**` — Playwright: registration, login, protected routes, 404,
   island hydration (menu open/close), sign-out.
 

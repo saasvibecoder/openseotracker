@@ -3,6 +3,7 @@ import { AuditEventRepository } from '@/server/infrastructure/db/audit-repositor
 import { JobRepository } from '@/server/infrastructure/db/job-repository';
 import {
   MembershipRepository,
+  ProjectRepository,
   OrganizationRepository,
   SessionRepository,
   UserRepository,
@@ -10,6 +11,8 @@ import {
 import { AuditService } from '@/server/application/audit-service';
 import { AuthService } from '@/server/application/auth-service';
 import { JobService } from '@/server/application/job-service';
+import { OrganizationService } from '@/server/application/organization-service';
+import { ProjectService } from '@/server/application/project-service';
 import { registerAllExecutors } from '@/server/jobs/executors';
 import { KvRateLimiter } from '@/server/security/rate-limit';
 import type { RuntimeEnv } from '@/lib/env';
@@ -25,6 +28,8 @@ export interface Services {
   auditEvents: AuditEventRepository;
   auth: AuthService;
   jobs: JobService;
+  organizations: OrganizationService;
+  projects: ProjectService;
   rateLimiter: KvRateLimiter;
 }
 
@@ -54,5 +59,12 @@ export function buildServices(env: RuntimeEnv, queue: Queue): Services {
 
   const rateLimiter = new KvRateLimiter(env.CACHE);
 
-  return { audit, auditEvents, auth, jobs, rateLimiter };
+  const organizations = new OrganizationService(
+    new OrganizationRepository(db),
+    new MembershipRepository(db),
+    audit,
+  );
+  const projects = new ProjectService(new ProjectRepository(db), audit);
+
+  return { audit, auditEvents, auth, jobs, organizations, projects, rateLimiter };
 }

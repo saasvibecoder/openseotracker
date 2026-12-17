@@ -1,31 +1,52 @@
 import type { ApiContext } from './handlers';
 import {
   handleCreateExampleJob,
+  handleCreateOrganization,
+  handleCreateProject,
+  handleDeleteOrganization,
+  handleDeleteProject,
+  handleGetOrganization,
+  handleGetProject,
   handleListAuditEvents,
+  handleListOrganizations,
+  handleListProjects,
   handleLogin,
   handleLogout,
   handleMe,
   handleRecordAuditEvent,
   handleRegister,
+  handleTransferOwnership,
+  handleUpdateOrganization,
+  handleUpdateProject,
   mapDomainError,
 } from './handlers';
 import { jsonError } from './responses';
 import type { Logger } from '@/server/logging';
 
 /**
- * API router. Routes are matched by method + path; unmatched routes return
- * the standard 404 envelope. Every handler error is mapped through
- * `mapDomainError`; unexpected errors become a 500 without leaking internals.
+ * API router. Exact-match routes first, then parameterized /organizations
+ * routes. Every handler error is mapped through `mapDomainError`; unexpected
+ * errors become a 500 without leaking internals.
  */
 
 type Handler = (request: Request, ctx: ApiContext) => Promise<Response>;
+type ParamHandler = (request: Request, ctx: ApiContext, ...params: string[]) => Promise<Response>;
 
-const ROUTES: {
+interface ExactRoute {
   method: string;
   path: string;
   handler: Handler;
   auth: 'required' | 'optional' | 'none';
-}[] = [
+}
+
+interface ParamRoute {
+  method: string;
+  pattern: RegExp;
+  handler: ParamHandler;
+  auth: 'required' | 'optional' | 'none';
+}
+
+const EXACT_ROUTES: ExactRoute[] = [
   { method: 'POST', path: '/api/auth/register', handler: handleRegister, auth: 'none' },
   { method: 'POST', path: '/api/auth/login', handler: handleLogin, auth: 'none' },
   { method: 'POST', path: '/api/auth/logout', handler: handleLogout, auth: 'optional' },
@@ -33,7 +54,83 @@ const ROUTES: {
   { method: 'POST', path: '/api/audit-events', handler: handleRecordAuditEvent, auth: 'required' },
   { method: 'GET', path: '/api/audit-events', handler: handleListAuditEvents, auth: 'required' },
   { method: 'POST', path: '/api/jobs/example', handler: handleCreateExampleJob, auth: 'required' },
+  {
+    method: 'POST',
+    path: '/api/organizations',
+    handler: handleCreateOrganization,
+    auth: 'required',
+  },
+  {
+    method: 'GET',
+    path: '/api/organizations',
+    handler: handleListOrganizations,
+    auth: 'required',
+  },
 ];
+
+const PARAM_ROUTES: ParamRoute[] = [
+  {
+    method: 'GET',
+    pattern: /^\/api\/organizations\/([^/]+)\/projects\/([^/]+)$/,
+    handler: handleGetProject,
+    auth: 'required',
+  },
+  {
+    method: 'PATCH',
+    pattern: /^\/api\/organizations\/([^/]+)\/projects\/([^/]+)$/,
+    handler: handleUpdateProject,
+    auth: 'required',
+  },
+  {
+    method: 'DELETE',
+    pattern: /^\/api\/organizations\/([^/]+)\/projects\/([^/]+)$/,
+    handler: handleDeleteProject,
+    auth: 'required',
+  },
+  {
+    method: 'POST',
+    pattern: /^\/api\/organizations\/([^/]+)\/projects$/,
+    handler: handleCreateProject,
+    auth: 'required',
+  },
+  {
+    method: 'GET',
+    pattern: /^\/api\/organizations\/([^/]+)\/projects$/,
+    handler: handleListProjects,
+    auth: 'required',
+  },
+  {
+    method: 'POST',
+    pattern: /^\/api\/organizations\/([^/]+)\/transfer-ownership$/,
+    handler: handleTransferOwnership,
+    auth: 'required',
+  },
+  {
+    method: 'GET',
+    pattern: /^\/api\/organizations\/([^/]+)$/,
+    handler: handleGetOrganization,
+    auth: 'required',
+  },
+  {
+    method: 'PATCH',
+    pattern: /^\/api\/organizations\/([^/]+)$/,
+    handler: handleUpdateOrganization,
+    auth: 'required',
+  },
+  {
+    method: 'DELETE',
+    pattern: /^\/api\/organizations\/([^/]+)$/,
+    handler: handleDeleteOrganization,
+    auth: 'required',
+  },
+];
+
+function methodAllowed(pathname: string, method: string): boolean {
+  return (
+    EXACT_ROUTES.some((r) => r.path === pathname && r.method !== method) ||
+    PARAM_ROUTES.some((r) => r.pattern.test(pathname) && r.method !== method)
+  );
+}
 
 export async function routeApiRequest(
   request: Request,
@@ -41,9 +138,30 @@ export async function routeApiRequest(
   logger: Logger,
 ): Promise<Response> {
   const url = new URL(request.url);
-  const match = ROUTES.find((r) => r.method === request.method && r.path === url.pathname);
+  const pathname = url.pathname;
+
+  const exact = EXACT_ROUTES.find((r) => r.method === request.method && r.path === pathname);
+  let match: {
+    handler: Handler | ParamHandler;
+    auth: ExactRoute['auth'];
+    params: string[];
+  } | null = exact ? { handler: exact.handler, auth: exact.auth, params: [] } : null;
 
   if (!match) {
+    for (const route of PARAM_ROUTES) {
+      if (route.method !== request.method) continue;
+      const m = route.pattern.exec(pathname);
+      if (m) {
+        match = { handler: route.handler, auth: route.auth, params: m.slice(1) };
+        break;
+      }
+    }
+  }
+
+  if (!match) {
+    if (methodAllowed(pathname, request.method)) {
+      return jsonError('bad_request', 'Method not allowed');
+    }
     return jsonError('not_found', 'Unknown API route');
   }
   if (match.auth === 'required' && !ctx.principal) {
@@ -51,14 +169,14 @@ export async function routeApiRequest(
   }
 
   try {
-    return await match.handler(request, ctx);
+    return await match.handler(request, ctx, ...match.params);
   } catch (error) {
     try {
       return mapDomainError(error);
     } catch {
       logger.error('unhandled API error', {
         method: request.method,
-        path: url.pathname,
+        path: pathname,
         error: error instanceof Error ? error.message : String(error),
       });
       return jsonError('internal_error', 'An unexpected error occurred');

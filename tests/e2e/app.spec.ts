@@ -67,3 +67,34 @@ test('React islands hydrate: user menu opens and closes', async ({ page }) => {
   await page.mouse.click(10, 300);
   await expect(menuButton).toHaveAttribute('aria-expanded', 'false', { timeout: 10_000 });
 });
+
+test('user creates and deletes a project from the projects page', async ({ page }) => {
+  await register(page, 'E2E Projects', uniqueEmail());
+
+  await page.goto('/dashboard/projects');
+  await expect(page.getByRole('heading', { name: 'Projects', exact: true })).toBeVisible();
+
+  await page.getByRole('button', { name: 'New project' }).click();
+  const dialog = page.getByRole('dialog');
+  await expect(dialog).toBeVisible();
+  await dialog.getByLabel('Name').fill('E2E Project');
+  await dialog.getByLabel('Description (optional)').fill('Created by Playwright');
+  await dialog.getByRole('button', { name: 'Create project' }).click();
+
+  const row = page.getByRole('row', { name: /E2E Project/ });
+  await expect(row).toBeVisible();
+  await expect(row).toContainText('e2e-project');
+
+  await row.getByRole('button', { name: 'Delete' }).click();
+  await expect(page.getByRole('row', { name: /E2E Project/ })).toHaveCount(0);
+});
+
+test('sidebar shows an organization switcher with the personal org', async ({ page }) => {
+  await register(page, 'E2E Orgs', uniqueEmail());
+  const switcher = page.locator('button[aria-haspopup="listbox"]').first();
+  await expect(switcher).toBeVisible();
+  await expect(async () => {
+    await switcher.click();
+    await expect(page.getByRole('option').first()).toBeVisible();
+  }).toPass();
+});

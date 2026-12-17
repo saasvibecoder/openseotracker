@@ -30,9 +30,13 @@ them (D1 database, KV namespace, R2 bucket, Queue). After provisioning:
   database. In development this is done automatically via the fixed dev-mode
   ID; in production the ID must be set explicitly.
 - Apply migrations remotely:
+
   ```bash
   cf d1 migrations apply openseotracker-db --remote --dir src/db/migrations
   ```
+
+  Phase 1 ships two migrations (`0000_confused_hellcat.sql`,
+  `0001_melted_baron_zemo.sql`); the command applies all pending ones.
 
 ## 3. Secrets
 

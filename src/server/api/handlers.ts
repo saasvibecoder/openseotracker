@@ -21,8 +21,18 @@ import {
   loginRequest,
   createExampleJobRequest,
   recordAuditEventRequest,
+  createOrganizationRequest,
+  updateOrganizationRequest,
+  transferOwnershipRequest,
+  createProjectRequest,
+  updateProjectRequest,
 } from './contracts';
-import type { CreateJobResponse, AuditEventResponse } from './contracts';
+import type {
+  CreateJobResponse,
+  AuditEventResponse,
+  OrganizationResponse,
+  ProjectResponse,
+} from './contracts';
 import type { RuntimeEnv } from '@/lib/env';
 
 /**
@@ -71,8 +81,7 @@ async function enforceRateLimit(
   maxRequests: number,
   windowSeconds: number,
 ): Promise<void> {
-  const bypass =
-    ctx.env.APP_ENV !== 'production' && request.headers.get('x-e2e-bypass') === '1';
+  const bypass = ctx.env.APP_ENV !== 'production' && request.headers.get('x-e2e-bypass') === '1';
   if (bypass) return;
 
   const key = `${bucket}:${ctx.ip ?? 'unknown'}`;
@@ -234,4 +243,138 @@ export function mapDomainError(error: unknown): Response {
   if (error instanceof ConflictError) return jsonError('conflict', error.message);
   if (error instanceof DomainError) return jsonError('bad_request', error.message);
   throw error;
+}
+
+export async function handleCreateOrganization(
+  request: Request,
+  ctx: ApiContext,
+): Promise<Response> {
+  const principal = requirePrincipal(ctx);
+  const input = parseJsonBody(createOrganizationRequest, await readJson(request));
+  const org = await ctx.services.organizations.create(principal, input);
+  const body: OrganizationResponse = { ...org, role: org.role };
+  return jsonOk(body, { status: 201 });
+}
+
+export async function handleListOrganizations(
+  _request: Request,
+  ctx: ApiContext,
+): Promise<Response> {
+  const principal = requirePrincipal(ctx);
+  const orgs = await ctx.services.organizations.listForUser(principal.userId);
+  return jsonOk(orgs);
+}
+
+export async function handleGetOrganization(
+  _request: Request,
+  ctx: ApiContext,
+  orgId: string,
+): Promise<Response> {
+  const org = await ctx.services.organizations.get(requirePrincipal(ctx), orgId);
+  return jsonOk(org);
+}
+
+export async function handleUpdateOrganization(
+  request: Request,
+  ctx: ApiContext,
+  orgId: string,
+): Promise<Response> {
+  const principal = requirePrincipal(ctx);
+  const input = parseJsonBody(updateOrganizationRequest, await readJson(request));
+  const org = await ctx.services.organizations.update(principal, orgId, input);
+  return jsonOk(org);
+}
+
+export async function handleDeleteOrganization(
+  _request: Request,
+  ctx: ApiContext,
+  orgId: string,
+): Promise<Response> {
+  const principal = requirePrincipal(ctx);
+  await ctx.services.organizations.delete(principal, orgId);
+  return jsonOk({ ok: true });
+}
+
+export async function handleTransferOwnership(
+  request: Request,
+  ctx: ApiContext,
+  orgId: string,
+): Promise<Response> {
+  const principal = requirePrincipal(ctx);
+  const input = parseJsonBody(transferOwnershipRequest, await readJson(request));
+  await ctx.services.organizations.transferOwnership(principal, orgId, input.userId);
+  return jsonOk({ ok: true });
+}
+
+export async function handleCreateProject(
+  request: Request,
+  ctx: ApiContext,
+  orgId: string,
+): Promise<Response> {
+  const principal = requirePrincipal(ctx);
+  const input = parseJsonBody(createProjectRequest, await readJson(request));
+  const project = await ctx.services.projects.create(principal, orgId, input);
+  const body: ProjectResponse = {
+    id: project.id,
+    orgId: project.orgId,
+    name: project.name,
+    slug: project.slug,
+    description: project.description,
+    createdAt: project.createdAt,
+    updatedAt: project.updatedAt,
+  };
+  return jsonOk(body, { status: 201 });
+}
+
+export async function handleListProjects(
+  _request: Request,
+  ctx: ApiContext,
+  orgId: string,
+): Promise<Response> {
+  const principal = requirePrincipal(ctx);
+  const projects = await ctx.services.projects.list(principal, orgId);
+  return jsonOk(
+    projects.map((p) => ({
+      id: p.id,
+      orgId: p.orgId,
+      name: p.name,
+      slug: p.slug,
+      description: p.description,
+      createdAt: p.createdAt,
+      updatedAt: p.updatedAt,
+    })),
+  );
+}
+
+export async function handleGetProject(
+  _request: Request,
+  ctx: ApiContext,
+  orgId: string,
+  projectId: string,
+): Promise<Response> {
+  const project = await ctx.services.projects.get(requirePrincipal(ctx), orgId, projectId);
+  return jsonOk(project);
+}
+
+export async function handleUpdateProject(
+  request: Request,
+  ctx: ApiContext,
+  orgId: string,
+  projectId: string,
+): Promise<Response> {
+  const principal = requirePrincipal(ctx);
+  const input = parseJsonBody(updateProjectRequest, await readJson(request));
+  const project = await ctx.services.projects.update(principal, orgId, projectId, input);
+  return jsonOk(project);
+}
+
+export async function handleDeleteProject(
+  _request: Request,
+  ctx: ApiContext,
+  orgId: string,
+  projectId: string,
+): Promise<Response> {
+  const principal = requirePrincipal(ctx);
+  await ctx.services.projects.delete(principal, orgId, projectId);
+  return jsonOk({ ok: true });
 }

@@ -1,4 +1,6 @@
 import { useCallback, useState } from 'react';
+import OrgSwitcher from './OrgSwitcher';
+import ProjectSelector from './ProjectSelector';
 
 interface NavItem {
   label: string;
@@ -8,7 +10,7 @@ interface NavItem {
 
 const NAV_ITEMS: NavItem[] = [
   { label: 'Dashboard', href: '/dashboard' },
-  { label: 'Projects', href: '/projects', disabled: true },
+  { label: 'Projects', href: '/dashboard/projects' },
   { label: 'Settings', href: '/settings', disabled: true },
 ];
 
@@ -102,18 +104,18 @@ export default function Sidebar({ currentPath }: { currentPath: string }) {
           )}
         </nav>
 
-        <div className="border-t border-neutral-200 p-3">
-          <ProjectSelectorSlot />
+        <div className="space-y-3 border-t border-neutral-200 p-3">
+          <OrgSwitcher currentPath={currentPath} />
+          <ProjectSelectorSlot currentPath={currentPath} />
         </div>
       </aside>
     </>
   );
 }
 
-function ProjectSelectorSlot() {
-  return (
-    <div className="rounded-md border border-neutral-200 bg-neutral-50 px-3 py-2 text-xs text-neutral-500">
-      Project selector appears once projects exist (Phase 1).
-    </div>
-  );
+function ProjectSelectorSlot({ currentPath }: { currentPath: string }) {
+  const orgId = new URLSearchParams(
+    currentPath.includes('?') ? currentPath.slice(currentPath.indexOf('?')) : '',
+  ).get('orgId');
+  return <ProjectSelector orgId={orgId} />;
 }

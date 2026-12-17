@@ -17,7 +17,7 @@ const {
   breadcrumbs = [{ label: 'Dashboard', href: '/dashboard' }],
   user,
 } = Astro.props;
-const currentPath = new URL(Astro.request.url).pathname;
+const currentPath = Astro.url.pathname + Astro.url.search;
 ---
 
 <BaseLayout title={title} description={description}>

@@ -95,6 +95,11 @@ Indexes: (status, run_at) for claiming/requeue, (org_id) for tenant reads.
 Metering ledger: (org_id, project_id, metric, quantity, occurred_at).
 Phase 0 only records the schema; billing does not exist yet.
 
+## Migrations (Phase 1 additions)
+
+`0001_melted_baron_zemo.sql` adds `users.email_verified_at` (nullable integer)
+and `projects.description` (nullable text). Verified against local D1.
+
 ## Migrations
 
 ```bash

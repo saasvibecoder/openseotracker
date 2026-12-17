@@ -87,6 +87,8 @@ async function build(): Promise<TestCtx> {
       auditEvents: auditRepo,
       jobs,
       auth: undefined as never,
+      organizations: undefined as never,
+      projects: undefined as never,
       rateLimiter: undefined as never,
     },
     audit,

@@ -20,8 +20,23 @@ layer (min length 12).
 
 - `Principal` (user + per-org role) is resolved in middleware from the session
   and optionally the `?orgId=` / `x-org-id` selector.
-- All permission checks are server-side: `hasRole(principal, orgId, minRole)`
-  with the hierarchy `owner > admin > member > viewer`.
+- All permission checks go through the centralized matrix in
+  `src/server/domain/authorization.ts` (`can` / `assertCan`), never inline
+  role logic:
+
+  | Permission                             | Minimum role |
+  | -------------------------------------- | ------------ |
+  | org:read, org:read_audit, project:read | viewer       |
+  | project:create / update / delete       | member       |
+  | org:update                             | admin        |
+  | org:delete, org:transfer_ownership     | owner        |
+
+- Organization creators always become `owner` server-side; no public request
+  can assign an arbitrary role.
+- Project lookups are org-scoped (`findByIdInOrg`), so another org's project
+  ID 404s instead of leaking.
+- Ownership transfer requires the target to already be a member; the previous
+  owner is demoted to admin.
 - Repositories scope every query by `orgId` — isolation is enforced in the
   data layer, not by filtering in the UI.
 - Proven by `tests/integration/tenant-isolation.test.ts`: org A cannot read
@@ -61,6 +76,25 @@ KV-backed fixed window per key (`src/server/security/rate-limit.ts`):
 - Dev-only bypass: `x-e2e-bypass: 1` is honored only when `APP_ENV !==
 'production'`, so e2e suites are not throttled. The header is ignored in
   production; `APP_ENV` is set from the build mode in `cloudflare.config.ts`.
+
+## CSRF
+
+- Session cookie is `SameSite=Lax`, so cross-site navigations do not carry it.
+- Cross-origin `/api/*` requests with an `Origin` header are rejected by
+  middleware (403) before any handler runs.
+- All state-changing endpoints require a JSON body; HTML forms cannot forge
+  `application/json` cross-origin without a successful preflight, which the
+  CORS policy denies. Together these cover CSRF for Phase 1; a token-based
+  scheme is unnecessary until cookie-free or form-post flows appear.
+
+## Account enumeration
+
+- Login returns the same generic `Invalid email or password` for unknown
+  emails and wrong passwords, and performs a dummy PBKDF2 verification for
+  unknown emails to equalize timing.
+- Registration intentionally returns 409 for an existing email: sign-up UX
+  (and password managers) depend on it. This is a deliberate, documented
+  residual signal.
 
 ## HTTP surface
 
