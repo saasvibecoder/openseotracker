@@ -1,42 +1,40 @@
 ---
 import AppLayout from '@/layouts/AppLayout.astro';
+import { LoadingState, EmptyState } from '@/components/react/states';
 ---
 
-<AppLayout title="Dashboard — OpenSeoTracker">
+<AppLayout
+  title="Dashboard — OpenSeoTracker"
+  user={{ name: 'Signed-in user', email: 'you@example.com' }}
+>
   <div class="mx-auto max-w-4xl">
     <h1 class="text-2xl font-bold tracking-tight text-neutral-900">Dashboard</h1>
     <p class="mt-1 text-sm text-neutral-500">
       Your workspace overview. Tracking features arrive in Phase 1.
     </p>
 
-    <div class="mt-8 rounded-xl border border-dashed border-neutral-300 bg-white p-10 text-center">
-      <h2 class="font-semibold text-neutral-900">No project yet</h2>
-      <p class="mx-auto mt-2 max-w-md text-sm text-neutral-500">
-        Create your first project to start monitoring its search performance. Project management is
-        part of an upcoming phase of the platform.
-      </p>
-      <button
-        type="button"
-        disabled
-        class="mt-6 cursor-not-allowed rounded-md bg-neutral-200 px-4 py-2 text-sm font-medium text-neutral-500"
-        title="Coming in a later phase"
-      >
-        New project
-      </button>
-    </div>
+    <div class="mt-8 space-y-4">
+      <EmptyState
+        title="No project yet"
+        description="Create your first project to start monitoring its search performance. Project management is part of an upcoming phase of the platform."
+        action={{ label: 'New project', disabled: true }}
+      />
 
-    <div class="mt-8 grid gap-4 sm:grid-cols-3">
-      <div class="rounded-xl border border-neutral-200 bg-white p-5">
-        <p class="text-sm text-neutral-500">Projects</p>
-        <p class="mt-1 text-2xl font-bold text-neutral-900">0</p>
-      </div>
-      <div class="rounded-xl border border-neutral-200 bg-white p-5">
-        <p class="text-sm text-neutral-500">Team members</p>
-        <p class="mt-1 text-2xl font-bold text-neutral-900">1</p>
-      </div>
-      <div class="rounded-xl border border-neutral-200 bg-white p-5">
-        <p class="text-sm text-neutral-500">Usage this month</p>
-        <p class="mt-1 text-2xl font-bold text-neutral-900">0</p>
+      <LoadingState label="Loading workspace data…" />
+
+      <div class="grid gap-4 sm:grid-cols-3">
+        <div class="rounded-xl border border-neutral-200 bg-white p-5">
+          <p class="text-sm text-neutral-500">Projects</p>
+          <p class="mt-1 text-2xl font-bold text-neutral-900">0</p>
+        </div>
+        <div class="rounded-xl border border-neutral-200 bg-white p-5">
+          <p class="text-sm text-neutral-500">Team members</p>
+          <p class="mt-1 text-2xl font-bold text-neutral-900">1</p>
+        </div>
+        <div class="rounded-xl border border-neutral-200 bg-white p-5">
+          <p class="text-sm text-neutral-500">Usage this month</p>
+          <p class="mt-1 text-2xl font-bold text-neutral-900">0</p>
+        </div>
       </div>
     </div>
   </div>
