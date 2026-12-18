@@ -20,6 +20,18 @@ import {
   handleUpdateProject,
   mapDomainError,
 } from './handlers';
+import {
+  handleCreateExport,
+  handleDataForSeoTest,
+  handleDownloadExport,
+  handleGetExport,
+  handleKeywordMetrics,
+  handleKeywordSuggestions,
+  handleProviderUsage,
+  handleResearchHistory,
+  handleResearchHistoryItem,
+  handleSerpResearch,
+} from './keyword-research-handlers';
 import { jsonError } from './responses';
 import type { Logger } from '@/server/logging';
 
@@ -56,6 +68,48 @@ const EXACT_ROUTES: ExactRoute[] = [
   { method: 'POST', path: '/api/jobs/example', handler: handleCreateExampleJob, auth: 'required' },
   {
     method: 'POST',
+    path: '/api/keyword-research/suggestions',
+    handler: handleKeywordSuggestions,
+    auth: 'required',
+  },
+  {
+    method: 'POST',
+    path: '/api/keyword-research/metrics',
+    handler: handleKeywordMetrics,
+    auth: 'required',
+  },
+  {
+    method: 'POST',
+    path: '/api/keyword-research/serp',
+    handler: handleSerpResearch,
+    auth: 'required',
+  },
+  {
+    method: 'GET',
+    path: '/api/keyword-research/history',
+    handler: handleResearchHistory,
+    auth: 'required',
+  },
+  {
+    method: 'GET',
+    path: '/api/keyword-research/usage',
+    handler: handleProviderUsage,
+    auth: 'required',
+  },
+  {
+    method: 'POST',
+    path: '/api/keyword-research/exports',
+    handler: handleCreateExport,
+    auth: 'required',
+  },
+  {
+    method: 'POST',
+    path: '/api/admin/providers/dataforseo/test',
+    handler: handleDataForSeoTest,
+    auth: 'required',
+  },
+  {
+    method: 'POST',
     path: '/api/organizations',
     handler: handleCreateOrganization,
     auth: 'required',
@@ -69,6 +123,24 @@ const EXACT_ROUTES: ExactRoute[] = [
 ];
 
 const PARAM_ROUTES: ParamRoute[] = [
+  {
+    method: 'GET',
+    pattern: /^\/api\/keyword-research\/exports\/([^/]+)\/download$/,
+    handler: handleDownloadExport,
+    auth: 'required',
+  },
+  {
+    method: 'GET',
+    pattern: /^\/api\/keyword-research\/exports\/([^/]+)$/,
+    handler: handleGetExport,
+    auth: 'required',
+  },
+  {
+    method: 'GET',
+    pattern: /^\/api\/keyword-research\/history\/([^/]+)$/,
+    handler: handleResearchHistoryItem,
+    auth: 'required',
+  },
   {
     method: 'GET',
     pattern: /^\/api\/organizations\/([^/]+)\/projects\/([^/]+)$/,

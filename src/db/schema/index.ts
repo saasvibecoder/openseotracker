@@ -8,6 +8,13 @@ import type {
   auditEvents,
   jobs,
   usageEvents,
+  keywordResearches,
+  keywordResults,
+  keywordMetricsSnapshots,
+  serpSnapshots,
+  serpItems,
+  providerUsageEvents,
+  researchExports,
 } from './tables';
 
 export * from './tables';
@@ -25,3 +32,11 @@ export type NewJob = typeof jobs.$inferInsert;
 export type UsageEvent = typeof usageEvents.$inferSelect;
 
 export type JobStatus = (typeof jobs.$inferSelect)['status'];
+
+export type KeywordResearch = typeof keywordResearches.$inferSelect;
+export type KeywordResult = typeof keywordResults.$inferSelect;
+export type KeywordMetricsSnapshot = typeof keywordMetricsSnapshots.$inferSelect;
+export type SerpSnapshot = typeof serpSnapshots.$inferSelect;
+export type SerpItem = typeof serpItems.$inferSelect;
+export type ProviderUsageEvent = typeof providerUsageEvents.$inferSelect;
+export type ResearchExport = typeof researchExports.$inferSelect;

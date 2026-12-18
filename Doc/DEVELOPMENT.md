@@ -15,6 +15,14 @@ pnpm db:migrate:local            # create local D1 schema
 pnpm dev                         # http://localhost:4321
 ```
 
+Optionally add `DATAFORSEO_LOGIN` / `DATAFORSEO_PASSWORD` to `.dev.vars` to
+enable live keyword research (Doc/DATAFORSEO.md). With them empty the app runs
+fully and research endpoints return a safe "provider not configured" error.
+
+```bash
+
+```
+
 `pnpm dev` starts the Astro app AND an auxiliary jobs worker (devOnly) so the
 queue round-trip works end-to-end locally. If port 4321 is taken the dev
 server picks 4322 — stop the old one with `pnpm exec astro dev stop`.
@@ -36,6 +44,7 @@ server picks 4322 — stop the old one with `pnpm exec astro dev stop`.
 
 ## Test layout
 
+- `tests/unit/providers/**` — DataForSEO adapter with mocked HTTP (no credentials needed).
 - `tests/unit/**` — pure logic (cache TTL, queue producer, storage keys, rate limiter).
 - `tests/integration/**` — real D1 via a node:sqlite adapter + SQL seed helper
   (`tests/helpers/`); auth flows, org/project management, the 10 cross-tenant

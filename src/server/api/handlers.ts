@@ -49,7 +49,7 @@ export interface ApiContext {
   ip: string | null;
 }
 
-function parseJsonBody<T>(schema: z.ZodType<T>, body: unknown): T {
+export function parseJsonBody<T>(schema: z.ZodType<T>, body: unknown): T {
   const result = schema.safeParse(body);
   if (!result.success) {
     throw new ValidationError(
@@ -60,7 +60,7 @@ function parseJsonBody<T>(schema: z.ZodType<T>, body: unknown): T {
   return result.data;
 }
 
-function requirePrincipal(ctx: ApiContext): Principal {
+export function requirePrincipal(ctx: ApiContext): Principal {
   if (!ctx.principal) throw new UnauthorizedError();
   return ctx.principal;
 }
@@ -101,7 +101,7 @@ export class HandledResponse extends Error {
   }
 }
 
-async function readJson(request: Request): Promise<unknown> {
+export async function readJson(request: Request): Promise<unknown> {
   try {
     return await request.json();
   } catch {

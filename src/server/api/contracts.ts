@@ -121,3 +121,50 @@ export interface ProjectResponse {
   createdAt: number;
   updatedAt: number;
 }
+
+export const runKeywordSuggestionsRequest = z.object({
+  orgId: z.string().min(1),
+  projectId: z.string().min(1).nullish(),
+  keyword: z.string().min(2).max(200),
+  locationCode: z.number().int(),
+  languageCode: z.string().min(2).max(12),
+  limit: z.number().int().min(1).max(200).default(50),
+  offset: z.number().int().min(0).default(0),
+  includeSeedKeyword: z.boolean().default(true),
+  includeSerpInfo: z.boolean().default(false),
+});
+
+export const runKeywordMetricsRequest = z.object({
+  orgId: z.string().min(1),
+  projectId: z.string().min(1).nullish(),
+  keywords: z.array(z.string().min(1).max(200)).min(1).max(700),
+  locationCode: z.number().int(),
+  languageCode: z.string().min(2).max(12),
+  includeSerpInfo: z.boolean().default(false),
+  includeMonthlySearches: z.boolean().default(true),
+});
+
+export const runSerpResearchRequest = z.object({
+  orgId: z.string().min(1),
+  projectId: z.string().min(1).nullish(),
+  keyword: z.string().min(2).max(200),
+  locationCode: z.number().int(),
+  languageCode: z.string().min(2).max(12),
+  device: z.enum(['desktop', 'mobile']).default('desktop'),
+  depth: z.number().int().min(10).max(700).default(100),
+});
+
+export const createResearchExportRequest = z.object({
+  orgId: z.string().min(1),
+  researchId: z.string().min(1),
+});
+
+export const providerTestRequest = z.object({
+  orgId: z.string().min(1),
+});
+
+export type RunKeywordSuggestionsRequest = z.infer<typeof runKeywordSuggestionsRequest>;
+export type RunKeywordMetricsRequest = z.infer<typeof runKeywordMetricsRequest>;
+export type RunSerpResearchRequest = z.infer<typeof runSerpResearchRequest>;
+export type CreateResearchExportRequest = z.infer<typeof createResearchExportRequest>;
+export type ProviderTestRequest = z.infer<typeof providerTestRequest>;

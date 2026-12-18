@@ -36,7 +36,8 @@ them (D1 database, KV namespace, R2 bucket, Queue). After provisioning:
   ```
 
   Phase 1 ships two migrations (`0000_confused_hellcat.sql`,
-  `0001_melted_baron_zemo.sql`); the command applies all pending ones.
+  `0001_melted_baron_zemo.sql`); Phase 2 adds `0002_cultured_shadowcat.sql`
+  (keyword research tables). The command applies all pending ones.
 
 ## 3. Secrets
 
@@ -44,9 +45,14 @@ them (D1 database, KV namespace, R2 bucket, Queue). After provisioning:
 # app + jobs worker (both need the same values)
 cf secret put SESSION_SECRET
 cf secret put ENCRYPTION_KEY
+
+# keyword research provider (optional — research is disabled without them)
+cf secret put DATAFORSEO_LOGIN
+cf secret put DATAFORSEO_PASSWORD
 ```
 
-Locally, copy `.dev.vars.example` → `.dev.vars` and fill both keys.
+Locally, copy `.dev.vars.example` → `.dev.vars` and fill both keys (plus the
+DataForSEO credentials to enable keyword research).
 
 ## 4. Deploy
 

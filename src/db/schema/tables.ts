@@ -189,3 +189,203 @@ export const usageEvents = sqliteTable(
   },
   (t) => [index('usage_events_org_metric_idx').on(t.orgId, t.metric, t.occurredAt)],
 );
+
+export const keywordResearches = sqliteTable(
+  'keyword_researches',
+  {
+    id: text('id').primaryKey(),
+    orgId: text('org_id')
+      .notNull()
+      .references(() => organizations.id, { onDelete: 'cascade' }),
+    projectId: text('project_id').references(() => projects.id, { onDelete: 'cascade' }),
+    userId: text('user_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    seedKeyword: text('seed_keyword').notNull(),
+    researchType: text('research_type', { enum: ['suggestions', 'metrics', 'serp'] }).notNull(),
+    locationCode: integer('location_code').notNull(),
+    locationName: text('location_name').notNull(),
+    languageCode: text('language_code').notNull(),
+    status: text('status', {
+      enum: ['pending', 'running', 'completed', 'failed'],
+    })
+      .notNull()
+      .default('pending'),
+    totalResults: integer('total_results'),
+    createdAt: integer('created_at').notNull(),
+    completedAt: integer('completed_at'),
+  },
+  (t) => [
+    index('keyword_researches_org_created_idx').on(t.orgId, t.createdAt),
+    index('keyword_researches_org_type_idx').on(t.orgId, t.researchType),
+    index('keyword_researches_project_idx').on(t.projectId),
+  ],
+);
+
+export const keywordResults = sqliteTable(
+  'keyword_results',
+  {
+    id: text('id').primaryKey(),
+    researchId: text('research_id')
+      .notNull()
+      .references(() => keywordResearches.id, { onDelete: 'cascade' }),
+    orgId: text('org_id')
+      .notNull()
+      .references(() => organizations.id, { onDelete: 'cascade' }),
+    projectId: text('project_id').references(() => projects.id, { onDelete: 'cascade' }),
+    keyword: text('keyword').notNull(),
+    locationCode: integer('location_code').notNull(),
+    languageCode: text('language_code').notNull(),
+    searchVolume: integer('search_volume'),
+    cpc: text('cpc'),
+    cpcCurrency: text('cpc_currency'),
+    competition: text('competition'),
+    competitionLevel: text('competition_level'),
+    searchIntent: text('search_intent'),
+    monthlySearches: text('monthly_searches', { mode: 'json' }),
+    keywordDifficulty: integer('keyword_difficulty'),
+    provider: text('provider').notNull(),
+    providerUpdatedAt: integer('provider_updated_at'),
+    retrievedAt: integer('retrieved_at').notNull(),
+  },
+  (t) => [
+    uniqueIndex('keyword_results_research_keyword_unique').on(t.researchId, t.keyword),
+    index('keyword_results_org_idx').on(t.orgId),
+    index('keyword_results_research_idx').on(t.researchId),
+  ],
+);
+
+export const keywordMetricsSnapshots = sqliteTable(
+  'keyword_metrics_snapshots',
+  {
+    id: text('id').primaryKey(),
+    orgId: text('org_id')
+      .notNull()
+      .references(() => organizations.id, { onDelete: 'cascade' }),
+    projectId: text('project_id').references(() => projects.id, { onDelete: 'cascade' }),
+    keyword: text('keyword').notNull(),
+    locationCode: integer('location_code').notNull(),
+    languageCode: text('language_code').notNull(),
+    searchVolume: integer('search_volume'),
+    cpc: text('cpc'),
+    cpcCurrency: text('cpc_currency'),
+    competition: text('competition'),
+    competitionLevel: text('competition_level'),
+    searchIntent: text('search_intent'),
+    provider: text('provider').notNull(),
+    observedAt: integer('observed_at').notNull(),
+  },
+  (t) => [
+    index('keyword_metrics_snapshots_org_keyword_idx').on(t.orgId, t.keyword, t.observedAt),
+    index('keyword_metrics_snapshots_project_idx').on(t.projectId),
+  ],
+);
+
+export const serpSnapshots = sqliteTable(
+  'serp_snapshots',
+  {
+    id: text('id').primaryKey(),
+    researchId: text('research_id')
+      .notNull()
+      .references(() => keywordResearches.id, { onDelete: 'cascade' }),
+    orgId: text('org_id')
+      .notNull()
+      .references(() => organizations.id, { onDelete: 'cascade' }),
+    projectId: text('project_id').references(() => projects.id, { onDelete: 'cascade' }),
+    keyword: text('keyword').notNull(),
+    locationCode: integer('location_code').notNull(),
+    languageCode: text('language_code').notNull(),
+    device: text('device').notNull(),
+    totalResults: integer('total_results'),
+    retrievedAt: integer('retrieved_at').notNull(),
+  },
+  (t) => [
+    index('serp_snapshots_org_idx').on(t.orgId),
+    index('serp_snapshots_research_idx').on(t.researchId),
+  ],
+);
+
+export const serpItems = sqliteTable(
+  'serp_items',
+  {
+    id: text('id').primaryKey(),
+    serpSnapshotId: text('serp_snapshot_id')
+      .notNull()
+      .references(() => serpSnapshots.id, { onDelete: 'cascade' }),
+    position: integer('position').notNull(),
+    type: text('type').notNull(),
+    title: text('title'),
+    url: text('url'),
+    domain: text('domain'),
+    description: text('description'),
+    displayedUrl: text('displayed_url'),
+    breadcrumb: text('breadcrumb'),
+    additionalData: text('additional_data', { mode: 'json' }),
+  },
+  (t) => [
+    uniqueIndex('serp_items_snapshot_position_unique').on(t.serpSnapshotId, t.position),
+    index('serp_items_snapshot_idx').on(t.serpSnapshotId),
+  ],
+);
+
+export const providerUsageEvents = sqliteTable(
+  'provider_usage_events',
+  {
+    id: text('id').primaryKey(),
+    orgId: text('org_id')
+      .notNull()
+      .references(() => organizations.id, { onDelete: 'cascade' }),
+    projectId: text('project_id').references(() => projects.id, { onDelete: 'cascade' }),
+    userId: text('user_id').references(() => users.id, { onDelete: 'set null' }),
+    provider: text('provider').notNull(),
+    endpoint: text('endpoint').notNull(),
+    requestId: text('request_id'),
+    operationType: text('operation_type').notNull(),
+    requestedCount: integer('requested_count'),
+    returnedCount: integer('returned_count'),
+    providerCost: text('provider_cost'),
+    currency: text('currency'),
+    durationMs: integer('duration_ms'),
+    status: text('status', { enum: ['success', 'error'] }).notNull(),
+    errorCode: text('error_code'),
+    createdAt: integer('created_at').notNull(),
+  },
+  (t) => [
+    index('provider_usage_events_org_created_idx').on(t.orgId, t.createdAt),
+    index('provider_usage_events_org_endpoint_idx').on(t.orgId, t.endpoint),
+    index('provider_usage_events_project_idx').on(t.projectId),
+  ],
+);
+
+export const researchExports = sqliteTable(
+  'research_exports',
+  {
+    id: text('id').primaryKey(),
+    orgId: text('org_id')
+      .notNull()
+      .references(() => organizations.id, { onDelete: 'cascade' }),
+    projectId: text('project_id').references(() => projects.id, { onDelete: 'cascade' }),
+    userId: text('user_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    researchId: text('research_id')
+      .notNull()
+      .references(() => keywordResearches.id, { onDelete: 'cascade' }),
+    format: text('format', { enum: ['csv'] })
+      .notNull()
+      .default('csv'),
+    status: text('status', { enum: ['pending', 'completed', 'failed'] })
+      .notNull()
+      .default('pending'),
+    storageKey: text('storage_key'),
+    fileName: text('file_name'),
+    rowCount: integer('row_count'),
+    fileSize: integer('file_size'),
+    createdAt: integer('created_at').notNull(),
+    completedAt: integer('completed_at'),
+  },
+  (t) => [
+    index('research_exports_org_created_idx').on(t.orgId, t.createdAt),
+    index('research_exports_research_idx').on(t.researchId),
+  ],
+);

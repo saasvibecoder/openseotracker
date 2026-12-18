@@ -48,6 +48,11 @@ layer (min length 12).
   secret _presence_ is validated at startup by `parseEnv` (Zod, min 32 chars).
 - Secrets (`SESSION_SECRET`, `ENCRYPTION_KEY`) are never committed: `.dev.vars`
   locally (gitignored, template in `.dev.vars.example`), `cf` secrets at deploy.
+- Provider credentials (`DATAFORSEO_LOGIN`, `DATAFORSEO_PASSWORD`) are optional
+  Worker secrets read only inside the server-side provider adapter. They are
+  never sent to React, never included in API responses, and never logged; with
+  them unset the provider is disabled and research returns a safe "not
+  configured" error (Doc/DATAFORSEO.md §2).
 - Logging (`src/server/logging.ts`) redacts key-like fields
   (`password`, `token`, `secret`, `authorization`, cookie values, …) before
   serialization; errors surface as generic messages, never stack traces.
@@ -114,6 +119,13 @@ KV-backed fixed window per key (`src/server/security/rate-limit.ts`):
 and writes go through server code that resolves the principal's membership
 first; there are no public buckets and no pre-signed URLs in Phase 0.
 When pre-signed URLs arrive, they must be short-lived (≤ 15 min) and scoped.
+
+Phase 2 exports follow the same policy: large CSV exports are written to R2
+under `org/<orgId>/project/<projectId>/exports/<exportId>.csv` and are only
+reachable through the authenticated
+`GET /api/keyword-research/exports/:id/download` endpoint, which re-resolves
+membership and org-scopes the lookup on every request. No public or pre-signed
+URLs are ever issued for research exports.
 
 ## Future crawler: SSRF requirements (documented only — NOT built)
 

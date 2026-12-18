@@ -2,3 +2,8 @@
 # These are validated at startup by src/lib/env.ts (min 32 chars each).
 SESSION_SECRET=dev-only-session-secret-change-me-0123456789abcdef
 ENCRYPTION_KEY=dev-only-encryption-key-change-me-0123456789abcdef
+
+# DataForSEO API credentials (Phase 2 keyword research).
+# Optional: without them, keyword research returns provider_not_configured.
+DATAFORSEO_LOGIN=your-dataforseo-login
+DATAFORSEO_PASSWORD=your-dataforseo-password

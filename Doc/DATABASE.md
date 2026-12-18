@@ -100,6 +100,29 @@ Phase 0 only records the schema; billing does not exist yet.
 `0001_melted_baron_zemo.sql` adds `users.email_verified_at` (nullable integer)
 and `projects.description` (nullable text). Verified against local D1.
 
+## Phase 2 tables (keyword research)
+
+Added by `0002_cultured_shadowcat.sql` (verified against local D1):
+
+- `keyword_researches` — one row per research run: org/project/user,
+  `seed_keyword`, `research_type` (suggestions|metrics|serp),
+  `location_code`/`location_name`/`language_code`, `status`
+  (pending|running|completed|failed), `total_results`, timestamps.
+- `keyword_results` — normalized keyword rows per research; UNIQUE
+  `(research_id, keyword)` makes inserts idempotent; monthly searches stored
+  as JSON; CPC stored as text + currency; `keyword_difficulty` only from a
+  documented provider source.
+- `keyword_metrics_snapshots` — append-only metric observations
+  (`observed_at`); never overwritten by later research.
+- `serp_snapshots` / `serp_items` — SERP snapshot per research, items keyed by
+  position (UNIQUE per snapshot), extra item data as JSON.
+- `provider_usage_events` — provider call ledger (see Doc/PROVIDER-USAGE.md).
+- `research_exports` — CSV export metadata (format, status, storage_key,
+  file_name, row_count, file_size).
+
+All rows are organization-scoped with FKs to `organizations` (cascade delete)
+and indexed for the org-scoped queries the repositories issue.
+
 ## Migrations
 
 ```bash

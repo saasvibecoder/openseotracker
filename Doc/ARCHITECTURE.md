@@ -4,9 +4,12 @@ OpenSeoTracker is a multi-tenant SaaS foundation built on Astro (server-rendered
 running on Cloudflare Workers, with D1 (SQLite) for storage, KV for cache,
 R2 for files, and Queues + a dedicated jobs worker for background work.
 
-Phase 0 delivers the application foundation only: tooling, app shell, backend
-layers, multi-tenancy, job infrastructure, security, and quality gates. No SEO
-features exist yet by design.
+Phase 0 delivered the application foundation: tooling, app shell, backend
+layers, multi-tenancy, job infrastructure, security, and quality gates.
+Phase 2 adds the first SEO module — keyword research with a real DataForSEO
+integration (provider adapter, application services, persistence, CSV
+exports, usage tracking; see Doc/KEYWORD-RESEARCH.md and Doc/DATAFORSEO.md).
+No other SEO features exist yet by design.
 
 ## High-level topology
 
@@ -67,6 +70,17 @@ features exist yet by design.
 Executors are registered once inside the composition root
 (`registerAllExecutors`), so a job behaves identically no matter which
 entrypoint created or consumed it.
+
+## Provider integrations
+
+External SEO data providers sit behind interfaces in
+`src/server/providers/types.ts`. The only implementation is
+`DataForSEOProvider` (HTTP Basic auth from Worker secrets, bounded retries,
+central concurrency limiting, Zod-validated responses, normalized domain
+models). Application services depend on the interface, never on raw provider
+payloads, and every call records a usage event (Doc/PROVIDER-USAGE.md). When
+the provider credentials are absent the provider is not constructed and
+requests fail with a safe "not configured" error.
 
 ## Multi-tenancy
 

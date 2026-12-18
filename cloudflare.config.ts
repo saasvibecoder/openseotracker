@@ -27,6 +27,8 @@ export default defineConfig(({ mode }) => ({
       LOG_LEVEL: bindings.text('info'),
       SESSION_SECRET: bindings.secret(),
       ENCRYPTION_KEY: bindings.secret(),
+      DATAFORSEO_LOGIN: bindings.secret(),
+      DATAFORSEO_PASSWORD: bindings.secret(),
     },
   },
 }));
