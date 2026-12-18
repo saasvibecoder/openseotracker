@@ -16,6 +16,8 @@ jobs:
           node-version: 22
           cache: pnpm
       - run: pnpm install --frozen-lockfile
+      - name: Generate Astro + Cloudflare types
+        run: pnpm exec astro sync
       - name: Formatting
         run: pnpm exec prettier --check .
       - name: Lint
@@ -24,7 +26,5 @@ jobs:
         run: pnpm exec tsc --noEmit
       - name: Unit + integration tests
         run: pnpm exec vitest run
-      - name: Migration validation
-        run: pnpm exec astro sync
       - name: Production build
         run: pnpm build
