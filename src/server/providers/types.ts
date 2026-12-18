@@ -456,7 +456,7 @@ export interface NormalizedRankedKeyword {
   retrievedAt: number;
 }
 
-export interface DomainIntersectionInput {
+export interface LabsDomainIntersectionInput {
   targetDomain: string;
   competitorDomain: string;
   locationCode: number;
@@ -511,7 +511,9 @@ export interface CompetitorAnalysisProvider {
   takeLastUsage?(): ProviderUsageInfo | null;
   discoverCompetitors(input: CompetitorDiscoveryInput): Promise<NormalizedCompetitor[]>;
   getRankedKeywords(input: RankedKeywordsInput): Promise<NormalizedRankedKeyword[]>;
-  getDomainIntersection(input: DomainIntersectionInput): Promise<NormalizedIntersectionKeyword[]>;
+  getLabsDomainIntersection(
+    input: LabsDomainIntersectionInput,
+  ): Promise<NormalizedIntersectionKeyword[]>;
   getDomainRankOverview(input: DomainOverviewInput): Promise<NormalizedDomainOverview>;
   getHistoricalRankOverview(
     input: DomainOverviewInput,

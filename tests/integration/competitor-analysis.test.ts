@@ -108,8 +108,8 @@ function makeProvider(options: {
       maybeFail();
       return (options.keywords ?? []).slice(input.offset, input.offset + input.limit);
     },
-    async getDomainIntersection() {
-      calls.push({ method: 'getDomainIntersection', input: null });
+    async getLabsDomainIntersection() {
+      calls.push({ method: 'getLabsDomainIntersection', input: null });
       return [];
     },
     async getDomainRankOverview(input) {

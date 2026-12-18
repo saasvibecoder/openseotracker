@@ -159,6 +159,7 @@ import {
 import { DataForSEOProvider } from '@/server/providers/dataforseo/provider';
 import type { BacklinksProvider, KeywordResearchProvider } from '@/server/providers/types';
 import { registerAllExecutors } from '@/server/jobs/executors';
+import { KvCache } from '@/server/infrastructure/cache';
 import { KvRateLimiter } from '@/server/security/rate-limit';
 import { R2Storage } from '@/server/infrastructure/storage';
 import type { RuntimeEnv } from '@/lib/env';

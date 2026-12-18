@@ -585,7 +585,7 @@ describe('competitor analysis provider methods (Phase 4)', () => {
     expect(points[0]?.month).toBe(6);
   });
 
-  it('getDomainIntersection normalizes both sides', async () => {
+  it('getLabsDomainIntersection normalizes both sides', async () => {
     const provider = makeProvider(async () =>
       jsonResponse(
         okBody([
@@ -598,7 +598,7 @@ describe('competitor analysis provider methods (Phase 4)', () => {
         ]),
       ),
     );
-    const items = await provider.getDomainIntersection({
+    const items = await provider.getLabsDomainIntersection({
       targetDomain: 'a.com',
       competitorDomain: 'b.com',
       locationCode: 2840,

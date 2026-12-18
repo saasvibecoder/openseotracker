@@ -2280,8 +2280,6 @@ export const competitorDomainSnapshots = sqliteTable(
  * shared keyword entity when one exists.
  */
 
-
-
 export const competitorKeywordGaps = sqliteTable(
   'competitor_keyword_gaps',
   {
@@ -2427,3 +2425,51 @@ export const competitorOpportunities = sqliteTable(
 );
 
 /** Metadata for competitor-analysis CSV exports (rows live in R2 or D1). */
+
+/** Metadata for competitor-analysis CSV exports (rows live in R2 or D1). */
+export const competitorExports = sqliteTable(
+  'competitor_exports',
+  {
+    id: text('id').primaryKey(),
+    orgId: text('org_id')
+      .notNull()
+      .references(() => organizations.id, { onDelete: 'cascade' }),
+    projectId: text('project_id')
+      .notNull()
+      .references(() => projects.id, { onDelete: 'cascade' }),
+    userId: text('user_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    analysisConfigId: text('analysis_config_id')
+      .notNull()
+      .references(() => competitorAnalysisConfigs.id, { onDelete: 'cascade' }),
+    analysisRunId: text('analysis_run_id'),
+    exportType: text('export_type', {
+      enum: [
+        'discovered_competitors',
+        'domain_comparison',
+        'keyword_gaps',
+        'shared_keywords',
+        'competitor_keywords',
+        'opportunities',
+        'historical_metrics',
+      ],
+    }).notNull(),
+    format: text('format', { enum: ['csv'] })
+      .notNull()
+      .default('csv'),
+    status: text('status', { enum: ['pending', 'completed', 'failed'] })
+      .notNull()
+      .default('pending'),
+    storageKey: text('storage_key'),
+    fileName: text('file_name'),
+    rowCount: integer('row_count'),
+    fileSize: integer('file_size'),
+    createdAt: integer('created_at').notNull(),
+    completedAt: integer('completed_at'),
+  },
+  (t) => [
+    index('competitor_exports_org_created_idx').on(t.orgId, t.createdAt),
+    index('competitor_exports_config_idx').on(t.analysisConfigId),
+  ],
+);

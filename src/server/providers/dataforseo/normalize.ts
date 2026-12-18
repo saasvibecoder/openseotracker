@@ -274,7 +274,7 @@ import {
 } from './schemas';
 import type {
   CompetitorDiscoveryInput,
-  DomainIntersectionInput,
+  LabsDomainIntersectionInput,
   DomainOverviewInput,
   NormalizedCompetitor,
   NormalizedDomainOverview,
@@ -315,7 +315,9 @@ export function rankedKeywordsRequest(input: RankedKeywordsInput): Record<string
   };
 }
 
-export function domainIntersectionRequest(input: DomainIntersectionInput): Record<string, unknown> {
+export function labsDomainIntersectionRequest(
+  input: LabsDomainIntersectionInput,
+): Record<string, unknown> {
   return {
     target_1: {
       target: input.targetDomain,

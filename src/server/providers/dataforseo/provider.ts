@@ -33,7 +33,7 @@ import {
   normalizeSerpCompetitorItem,
   normalizeSerpResult,
   competitorsRequest,
-  domainIntersectionRequest,
+  labsDomainIntersectionRequest,
   domainRankOverviewRequest,
   rankedKeywordsRequest,
   serpCompetitorsRequest,
@@ -44,7 +44,7 @@ import type { ApiEnvelope, KeywordItemRaw, TaskRaw } from './schemas';
 import type {
   CompetitorAnalysisProvider,
   CompetitorDiscoveryInput,
-  DomainIntersectionInput,
+  LabsDomainIntersectionInput,
   DomainOverviewInput,
   NormalizedCompetitor,
   NormalizedDomainOverview,
@@ -410,8 +410,8 @@ export class DataForSEOProvider implements KeywordResearchProvider, CompetitorAn
       .filter((v): v is NormalizedRankedKeyword => v !== null);
   }
 
-  async getDomainIntersection(
-    input: DomainIntersectionInput,
+  async getLabsDomainIntersection(
+    input: LabsDomainIntersectionInput,
   ): Promise<NormalizedIntersectionKeyword[]> {
     if (input.limit < 1 || input.limit > 1000) {
       throw new ProviderError(
@@ -422,7 +422,7 @@ export class DataForSEOProvider implements KeywordResearchProvider, CompetitorAn
     }
     const outcome = await this.call(
       '/dataforseo_labs/google/domain_intersection/live',
-      domainIntersectionRequest(input),
+      labsDomainIntersectionRequest(input),
     );
     const retrievedAt = Math.floor(this.now() / 1000);
     const items = (outcome.result[0]?.items ?? []) as unknown[];
