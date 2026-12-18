@@ -14,6 +14,7 @@ const NAV_ITEMS: NavItem[] = [
   { label: 'Keyword Research', href: '/dashboard/keyword-research' },
   { label: 'Rank Tracking', href: '/dashboard/rank-tracking' },
   { label: 'Site Audit', href: '/dashboard/site-audit' },
+  { label: 'Backlinks', href: '/dashboard/backlinks' },
   { label: 'Settings', href: '/settings', disabled: true },
 ];
 

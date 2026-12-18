@@ -78,6 +78,35 @@ import {
   handleUpdateSiteAuditConfig,
   handleUpdateSiteAuditIssue,
 } from './site-audit-handlers';
+import {
+  handleAcknowledgeBacklinkAlert,
+  handleAddBacklinkCompetitor,
+  handleBacklinkAnchors,
+  handleBacklinkGaps,
+  handleBacklinkHistory,
+  handleBacklinkLinks,
+  handleBacklinkOverview,
+  handleBacklinkReferringDomains,
+  handleBacklinkRuns,
+  handleCompareBacklinkCompetitors,
+  handleCreateBacklinkAlertRule,
+  handleCreateBacklinkConfig,
+  handleCreateBacklinkExport,
+  handleDeleteBacklinkCompetitor,
+  handleDeleteBacklinkConfig,
+  handleDeleteBacklinkOpportunity,
+  handleGetBacklinkConfig,
+  handleGetBacklinkExport,
+  handleListBacklinkAlertRules,
+  handleListBacklinkCompetitors,
+  handleListBacklinkConfigs,
+  handleListBacklinkOpportunities,
+  handleStartBacklinkAnalysis,
+  handleUpdateBacklinkAlertRule,
+  handleUpdateBacklinkCompetitor,
+  handleUpdateBacklinkConfig,
+  handleUpdateBacklinkOpportunity,
+} from './backlink-handlers';
 import { jsonError } from './responses';
 import type { Logger } from '@/server/logging';
 
@@ -122,6 +151,30 @@ const EXACT_ROUTES: ExactRoute[] = [
     method: 'GET',
     path: '/api/site-audits/configs',
     handler: handleListSiteAuditConfigs,
+    auth: 'required',
+  },
+  {
+    method: 'POST',
+    path: '/api/backlinks/configs',
+    handler: handleCreateBacklinkConfig,
+    auth: 'required',
+  },
+  {
+    method: 'GET',
+    path: '/api/backlinks/configs',
+    handler: handleListBacklinkConfigs,
+    auth: 'required',
+  },
+  {
+    method: 'POST',
+    path: '/api/backlinks/alerts',
+    handler: handleCreateBacklinkAlertRule,
+    auth: 'required',
+  },
+  {
+    method: 'POST',
+    path: '/api/backlinks/exports',
+    handler: handleCreateBacklinkExport,
     auth: 'required',
   },
   {
@@ -427,9 +480,151 @@ const SITE_AUDIT_PARAM_ROUTES: ParamRoute[] = [
   },
 ];
 
+const BACKLINK_PARAM_ROUTES: ParamRoute[] = [
+  {
+    method: 'GET',
+    pattern: /^\/api\/backlinks\/configs\/([^/]+)$/,
+    handler: handleGetBacklinkConfig,
+    auth: 'required',
+  },
+  {
+    method: 'PATCH',
+    pattern: /^\/api\/backlinks\/configs\/([^/]+)$/,
+    handler: handleUpdateBacklinkConfig,
+    auth: 'required',
+  },
+  {
+    method: 'DELETE',
+    pattern: /^\/api\/backlinks\/configs\/([^/]+)$/,
+    handler: handleDeleteBacklinkConfig,
+    auth: 'required',
+  },
+  {
+    method: 'POST',
+    pattern: /^\/api\/backlinks\/configs\/([^/]+)\/analyze$/,
+    handler: handleStartBacklinkAnalysis,
+    auth: 'required',
+  },
+  {
+    method: 'GET',
+    pattern: /^\/api\/backlinks\/configs\/([^/]+)\/overview$/,
+    handler: handleBacklinkOverview,
+    auth: 'required',
+  },
+  {
+    method: 'GET',
+    pattern: /^\/api\/backlinks\/configs\/([^/]+)\/history$/,
+    handler: handleBacklinkHistory,
+    auth: 'required',
+  },
+  {
+    method: 'GET',
+    pattern: /^\/api\/backlinks\/configs\/([^/]+)\/runs$/,
+    handler: handleBacklinkRuns,
+    auth: 'required',
+  },
+  {
+    method: 'GET',
+    pattern: /^\/api\/backlinks\/configs\/([^/]+)\/links$/,
+    handler: handleBacklinkLinks,
+    auth: 'required',
+  },
+  {
+    method: 'GET',
+    pattern: /^\/api\/backlinks\/configs\/([^/]+)\/referring-domains$/,
+    handler: handleBacklinkReferringDomains,
+    auth: 'required',
+  },
+  {
+    method: 'GET',
+    pattern: /^\/api\/backlinks\/configs\/([^/]+)\/anchors$/,
+    handler: handleBacklinkAnchors,
+    auth: 'required',
+  },
+  {
+    method: 'GET',
+    pattern: /^\/api\/backlinks\/configs\/([^/]+)\/competitors$/,
+    handler: handleListBacklinkCompetitors,
+    auth: 'required',
+  },
+  {
+    method: 'POST',
+    pattern: /^\/api\/backlinks\/configs\/([^/]+)\/competitors$/,
+    handler: handleAddBacklinkCompetitor,
+    auth: 'required',
+  },
+  {
+    method: 'GET',
+    pattern: /^\/api\/backlinks\/configs\/([^/]+)\/competitors\/compare$/,
+    handler: handleCompareBacklinkCompetitors,
+    auth: 'required',
+  },
+  {
+    method: 'GET',
+    pattern: /^\/api\/backlinks\/configs\/([^/]+)\/gaps$/,
+    handler: handleBacklinkGaps,
+    auth: 'required',
+  },
+  {
+    method: 'GET',
+    pattern: /^\/api\/backlinks\/configs\/([^/]+)\/opportunities$/,
+    handler: handleListBacklinkOpportunities,
+    auth: 'required',
+  },
+  {
+    method: 'GET',
+    pattern: /^\/api\/backlinks\/configs\/([^/]+)\/alerts$/,
+    handler: handleListBacklinkAlertRules,
+    auth: 'required',
+  },
+  {
+    method: 'PATCH',
+    pattern: /^\/api\/backlinks\/competitors\/([^/]+)$/,
+    handler: handleUpdateBacklinkCompetitor,
+    auth: 'required',
+  },
+  {
+    method: 'DELETE',
+    pattern: /^\/api\/backlinks\/competitors\/([^/]+)$/,
+    handler: handleDeleteBacklinkCompetitor,
+    auth: 'required',
+  },
+  {
+    method: 'PATCH',
+    pattern: /^\/api\/backlinks\/opportunities\/([^/]+)$/,
+    handler: handleUpdateBacklinkOpportunity,
+    auth: 'required',
+  },
+  {
+    method: 'DELETE',
+    pattern: /^\/api\/backlinks\/opportunities\/([^/]+)$/,
+    handler: handleDeleteBacklinkOpportunity,
+    auth: 'required',
+  },
+  {
+    method: 'PATCH',
+    pattern: /^\/api\/backlinks\/alerts\/([^/]+)$/,
+    handler: handleUpdateBacklinkAlertRule,
+    auth: 'required',
+  },
+  {
+    method: 'POST',
+    pattern: /^\/api\/backlinks\/alerts\/([^/]+)\/acknowledge$/,
+    handler: handleAcknowledgeBacklinkAlert,
+    auth: 'required',
+  },
+  {
+    method: 'GET',
+    pattern: /^\/api\/backlinks\/exports\/([^/]+)$/,
+    handler: handleGetBacklinkExport,
+    auth: 'required',
+  },
+];
+
 const PARAM_ROUTES: ParamRoute[] = [
   ...RANK_PARAM_ROUTES,
   ...SITE_AUDIT_PARAM_ROUTES,
+  ...BACKLINK_PARAM_ROUTES,
   {
     method: 'GET',
     pattern: /^\/api\/keyword-research\/exports\/([^/]+)\/download$/,

@@ -332,3 +332,114 @@ export type UpdateSiteAuditConfigRequest = z.infer<typeof updateSiteAuditConfigR
 export type StartSiteAuditRequest = z.infer<typeof startSiteAuditRequest>;
 export type SiteAuditIssueUpdateRequest = z.infer<typeof siteAuditIssueUpdateRequest>;
 export type CreateSiteAuditExportRequest = z.infer<typeof createSiteAuditExportRequest>;
+
+// --- Phase 6: backlink analysis -------------------------------------------------
+
+const backlinkRunTypeSchema = z.enum([
+  'summary',
+  'full_backlink_analysis',
+  'referring_domains',
+  'anchors',
+  'competitor_discovery',
+  'backlink_gap',
+  'historical_analysis',
+]);
+
+export const createBacklinkConfigRequest = z.object({
+  orgId: z.string().min(1),
+  projectId: z.string().min(1),
+  name: z.string().min(1).max(200),
+  target: z.string().min(1).max(500),
+  targetType: z.enum(['domain', 'subdomain', 'page']),
+  domainMatchingMode: z.enum(['exact', 'subdomain']).optional(),
+  includeSubdomains: z.boolean().optional(),
+  includeIndirectLinks: z.boolean().optional(),
+  backlinkStatusType: z.enum(['all', 'live', 'lost']).optional(),
+  frequency: z.enum(['manual', 'daily', 'weekly']),
+  maxBacklinks: z.number().int().min(1).max(1000).optional(),
+  maxReferringDomains: z.number().int().min(1).max(1000).optional(),
+  maxAnchors: z.number().int().min(1).max(1000).optional(),
+});
+
+export const updateBacklinkConfigRequest = z
+  .object({
+    orgId: z.string().min(1),
+    name: z.string().min(1).max(200).optional(),
+    frequency: z.enum(['manual', 'daily', 'weekly']).optional(),
+    maxBacklinks: z.number().int().min(1).max(1000).optional(),
+    maxReferringDomains: z.number().int().min(1).max(1000).optional(),
+    maxAnchors: z.number().int().min(1).max(1000).optional(),
+    includeSubdomains: z.boolean().optional(),
+    includeIndirectLinks: z.boolean().optional(),
+    backlinkStatusType: z.enum(['all', 'live', 'lost']).optional(),
+    status: z.enum(['active', 'paused']).optional(),
+  })
+  .refine((v) => Object.keys(v).length > 1, { message: 'At least one field is required' });
+
+export const startBacklinkAnalysisRequest = z.object({
+  orgId: z.string().min(1),
+  runType: backlinkRunTypeSchema,
+});
+
+export const addBacklinkCompetitorRequest = z.object({
+  orgId: z.string().min(1),
+  domain: z.string().min(1).max(253),
+  classification: z.enum(['direct', 'intersecting', 'monitoring']).optional(),
+});
+
+export const updateBacklinkCompetitorRequest = z.object({
+  orgId: z.string().min(1),
+  status: z.enum(['active', 'paused']),
+});
+
+export const updateBacklinkOpportunityRequest = z
+  .object({
+    orgId: z.string().min(1),
+    status: z
+      .enum(['new', 'reviewing', 'contacted', 'acquired', 'rejected', 'archived'])
+      .optional(),
+    priority: z.enum(['low', 'medium', 'high']).optional(),
+    notes: z.string().max(5000).nullish(),
+    assignedTo: z.string().min(1).nullish(),
+  })
+  .refine((v) => Object.keys(v).length > 1, { message: 'At least one field is required' });
+
+export const createBacklinkAlertRuleRequest = z.object({
+  orgId: z.string().min(1),
+  configId: z.string().min(1),
+  alertType: z.enum([
+    'backlink_loss',
+    'backlink_gain',
+    'referring_domain_loss',
+    'new_referring_domain',
+    'dofollow_loss',
+    'competitor_growth',
+    'spam_score_increase',
+    'broken_backlink',
+  ]),
+  threshold: z.number().int().min(1).max(100000),
+});
+
+export const updateBacklinkAlertRuleRequest = z
+  .object({
+    orgId: z.string().min(1),
+    threshold: z.number().int().min(1).max(100000).optional(),
+    enabled: z.boolean().optional(),
+  })
+  .refine((v) => Object.keys(v).length > 1, { message: 'At least one field is required' });
+
+export const createBacklinkExportRequest = z.object({
+  orgId: z.string().min(1),
+  configId: z.string().min(1),
+  exportKind: z.enum(['backlinks', 'referring_domains', 'anchors', 'gaps', 'opportunities']),
+});
+
+export type CreateBacklinkConfigRequest = z.infer<typeof createBacklinkConfigRequest>;
+export type UpdateBacklinkConfigRequest = z.infer<typeof updateBacklinkConfigRequest>;
+export type StartBacklinkAnalysisRequest = z.infer<typeof startBacklinkAnalysisRequest>;
+export type AddBacklinkCompetitorRequest = z.infer<typeof addBacklinkCompetitorRequest>;
+export type UpdateBacklinkCompetitorRequest = z.infer<typeof updateBacklinkCompetitorRequest>;
+export type UpdateBacklinkOpportunityRequest = z.infer<typeof updateBacklinkOpportunityRequest>;
+export type CreateBacklinkAlertRuleRequest = z.infer<typeof createBacklinkAlertRuleRequest>;
+export type UpdateBacklinkAlertRuleRequest = z.infer<typeof updateBacklinkAlertRuleRequest>;
+export type CreateBacklinkExportRequest = z.infer<typeof createBacklinkExportRequest>;

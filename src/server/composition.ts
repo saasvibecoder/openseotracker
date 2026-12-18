@@ -34,7 +34,32 @@ import {
   RankSchedulingService,
   TrackedKeywordService,
 } from '@/server/application/rank-tracking-service';
-import { registerRankCheckExecutor } from '@/server/jobs/executors';
+import { registerBacklinkExecutors, registerRankCheckExecutor } from '@/server/jobs/executors';
+import {
+  BacklinkAlertService,
+  BacklinkAnalysisService,
+  BacklinkCompetitorService,
+  BacklinkConfigService,
+  BacklinkExportService,
+  BacklinkOpportunityService,
+  BacklinkQueryService,
+  BacklinkSchedulingService,
+} from '@/server/application/backlink-service';
+import {
+  AnchorTextRepository,
+  BacklinkAlertRepository,
+  BacklinkCompetitorRepository,
+  BacklinkConfigRepository,
+  BacklinkExportRepository,
+  BacklinkGapRepository,
+  BacklinkOpportunityRepository,
+  BacklinkProviderHistoryRepository,
+  BacklinkRecordRepository,
+  BacklinkRunRepository,
+  BacklinkScheduleRepository,
+  BacklinkSummaryRepository,
+  ReferringDomainRepository,
+} from '@/server/infrastructure/db/backlink-repository';
 import {
   SiteAuditConfigService,
   SiteAuditIssueService,
@@ -67,7 +92,7 @@ import {
   TrackedKeywordRepository,
 } from '@/server/infrastructure/db/rank-tracking-repository';
 import { DataForSEOProvider } from '@/server/providers/dataforseo/provider';
-import type { KeywordResearchProvider } from '@/server/providers/types';
+import type { BacklinksProvider, KeywordResearchProvider } from '@/server/providers/types';
 import { registerAllExecutors } from '@/server/jobs/executors';
 import { KvRateLimiter } from '@/server/security/rate-limit';
 import { R2Storage } from '@/server/infrastructure/storage';
@@ -106,6 +131,14 @@ export interface Services {
   siteAuditIssues: SiteAuditIssueService;
   siteAuditReports: SiteAuditReportService;
   siteAuditExecutorDeps: SiteAuditExecutorDeps | null;
+  backlinkConfigs: BacklinkConfigService;
+  backlinkAnalysis: BacklinkAnalysisService;
+  backlinkQueries: BacklinkQueryService;
+  backlinkCompetitors: BacklinkCompetitorService;
+  backlinkOpportunities: BacklinkOpportunityService;
+  backlinkAlerts: BacklinkAlertService;
+  backlinkExports: BacklinkExportService;
+  backlinkScheduling: BacklinkSchedulingService;
 }
 
 export function buildServices(env: RuntimeEnv, queue: Queue): Services {
@@ -270,6 +303,98 @@ export function buildServices(env: RuntimeEnv, queue: Queue): Services {
   const siteAuditIssues = new SiteAuditIssueService(auditIssuesRepo, projects);
   const siteAuditReports = new SiteAuditReportService(auditReportsRepo, auditRunsRepo, jobs);
 
+  // --- Phase 6: backlink analysis -------------------------------------------
+  const backlinkConfigsRepo = new BacklinkConfigRepository(db);
+  const backlinkRunsRepo = new BacklinkRunRepository(db);
+  const backlinkSummariesRepo = new BacklinkSummaryRepository(db);
+  const backlinkRecordsRepo = new BacklinkRecordRepository(db);
+  const backlinkReferringRepo = new ReferringDomainRepository(db);
+  const backlinkAnchorsRepo = new AnchorTextRepository(db);
+  const backlinkCompetitorsRepo = new BacklinkCompetitorRepository(db);
+  const backlinkGapsRepo = new BacklinkGapRepository(db);
+  const backlinkOpportunitiesRepo = new BacklinkOpportunityRepository(db);
+  const backlinkSchedulesRepo = new BacklinkScheduleRepository(db);
+  const backlinkAlertsRepo = new BacklinkAlertRepository(db);
+  const backlinkExportsRepo = new BacklinkExportRepository(db);
+  const backlinkHistoryRepo = new BacklinkProviderHistoryRepository(db);
+
+  // The Phase 2 DataForSEO provider implements both KeywordResearchProvider
+  // and BacklinksProvider: one HTTP client, one auth path, one usage stream.
+  const backlinkProvider: BacklinksProvider | null = provider;
+
+  const backlinkAnalysis = new BacklinkAnalysisService(
+    {
+      provider: backlinkProvider,
+      configs: backlinkConfigsRepo,
+      runs: backlinkRunsRepo,
+      summaries: backlinkSummariesRepo,
+      records: backlinkRecordsRepo,
+      referring: backlinkReferringRepo,
+      anchors: backlinkAnchorsRepo,
+      competitors: backlinkCompetitorsRepo,
+      gaps: backlinkGapsRepo,
+      opportunities: backlinkOpportunitiesRepo,
+      schedules: backlinkSchedulesRepo,
+      alerts: backlinkAlertsRepo,
+      history: backlinkHistoryRepo,
+      usage: providerUsage,
+      projects,
+    },
+    jobs,
+  );
+  registerBacklinkExecutors(jobs, {
+    analysis: backlinkAnalysis,
+    configs: backlinkConfigsRepo,
+  });
+
+  const backlinkConfigs = new BacklinkConfigService(
+    backlinkConfigsRepo,
+    backlinkSchedulesRepo,
+    projects,
+  );
+  const backlinkQueries = new BacklinkQueryService(
+    backlinkConfigsRepo,
+    backlinkRunsRepo,
+    backlinkSummariesRepo,
+    backlinkRecordsRepo,
+    backlinkReferringRepo,
+    backlinkAnchorsRepo,
+    backlinkHistoryRepo,
+    backlinkGapsRepo,
+    projects,
+  );
+  const backlinkCompetitors = new BacklinkCompetitorService(
+    backlinkConfigsRepo,
+    backlinkCompetitorsRepo,
+    projects,
+  );
+  const backlinkOpportunities = new BacklinkOpportunityService(
+    backlinkConfigsRepo,
+    backlinkOpportunitiesRepo,
+    projects,
+  );
+  const backlinkAlerts = new BacklinkAlertService(
+    backlinkConfigsRepo,
+    backlinkAlertsRepo,
+    projects,
+  );
+  const backlinkExports = new BacklinkExportService(
+    backlinkConfigsRepo,
+    backlinkRecordsRepo,
+    backlinkReferringRepo,
+    backlinkAnchorsRepo,
+    backlinkGapsRepo,
+    backlinkOpportunitiesRepo,
+    backlinkExportsRepo,
+    storage,
+    projects,
+  );
+  const backlinkScheduling = new BacklinkSchedulingService(
+    backlinkConfigsRepo,
+    backlinkSchedulesRepo,
+    jobs,
+  );
+
   return {
     audit,
     auditEvents,
@@ -297,6 +422,14 @@ export function buildServices(env: RuntimeEnv, queue: Queue): Services {
     siteAuditIssues,
     siteAuditReports,
     siteAuditExecutorDeps: siteAuditDeps,
+    backlinkConfigs,
+    backlinkAnalysis,
+    backlinkQueries,
+    backlinkCompetitors,
+    backlinkOpportunities,
+    backlinkAlerts,
+    backlinkExports,
+    backlinkScheduling,
   };
 }
 

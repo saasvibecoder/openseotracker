@@ -63,3 +63,4 @@ as 422 with per-field `details: [{ path, message }]`.
 - Auth/tenant: `/api/auth/*`, `/api/me`, `/api/organizations*`, `/api/audit-events`, `/api/jobs/*`
 - Keyword research (Phase 2): `/api/keyword-research/*`, `/api/admin/providers/dataforseo/test`
 - Rank tracking (Phase 3): `/api/rank-tracking/*` — full list in Doc/RANK-TRACKING.md §7
+- Backlink analysis (Phase 6): `/api/backlinks/*` — full list in Doc/BACKLINK-ANALYSIS.md §6

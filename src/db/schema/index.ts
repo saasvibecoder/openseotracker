@@ -31,6 +31,20 @@ import type {
   siteAuditLinks,
   siteAuditSitemaps,
   siteAuditReports,
+  backlinkConfigs,
+  backlinkAnalysisRuns,
+  backlinkSummarySnapshots,
+  backlinks,
+  referringDomains,
+  anchorTextSnapshots,
+  backlinkCompetitorProfiles,
+  backlinkGapSnapshots,
+  backlinkOpportunities,
+  backlinkTrackingSchedules,
+  backlinkAlertRules,
+  backlinkAlertEvents,
+  backlinkExports,
+  backlinkProviderHistory,
 } from './tables';
 
 export * from './tables';
@@ -74,3 +88,18 @@ export type SiteAuditIssue = typeof siteAuditIssues.$inferSelect;
 export type SiteAuditLink = typeof siteAuditLinks.$inferSelect;
 export type SiteAuditSitemap = typeof siteAuditSitemaps.$inferSelect;
 export type SiteAuditReport = typeof siteAuditReports.$inferSelect;
+
+export type BacklinkConfig = typeof backlinkConfigs.$inferSelect;
+export type BacklinkAnalysisRun = typeof backlinkAnalysisRuns.$inferSelect;
+export type BacklinkSummarySnapshot = typeof backlinkSummarySnapshots.$inferSelect;
+export type Backlink = typeof backlinks.$inferSelect;
+export type ReferringDomain = typeof referringDomains.$inferSelect;
+export type AnchorTextSnapshot = typeof anchorTextSnapshots.$inferSelect;
+export type BacklinkCompetitorProfile = typeof backlinkCompetitorProfiles.$inferSelect;
+export type BacklinkGapSnapshot = typeof backlinkGapSnapshots.$inferSelect;
+export type BacklinkOpportunity = typeof backlinkOpportunities.$inferSelect;
+export type BacklinkTrackingSchedule = typeof backlinkTrackingSchedules.$inferSelect;
+export type BacklinkAlertRule = typeof backlinkAlertRules.$inferSelect;
+export type BacklinkAlertEvent = typeof backlinkAlertEvents.$inferSelect;
+export type BacklinkExport = typeof backlinkExports.$inferSelect;
+export type BacklinkProviderHistory = typeof backlinkProviderHistory.$inferSelect;

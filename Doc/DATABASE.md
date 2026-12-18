@@ -182,6 +182,45 @@ Doc/SITE-AUDIT.md); migration `0004_stiff_marvex.sql`:
 
 All rows are organization-scoped with FKs to `organizations` (cascade delete).
 
+## Phase 6 tables (backlink analysis)
+
+Fourteen tables for the backlink-analysis module (details in
+Doc/BACKLINK-ANALYSIS.md); migrations `0005_safe_ravenous.sql` +
+`0006_flat_vector.sql`:
+
+- `backlink_configs` — one analysis configuration per project: target domain,
+  crawl depth/limit, frequency, status (active|paused).
+- `backlink_analysis_runs` — immutable run records: run type (summary,
+  collection, referring domains, anchors, competitor discovery, gap analysis,
+  historical), status, provider-reported cost, counts.
+- `backlink_summary_snapshots` — immutable profile summaries (backlink count,
+  domain rank, spam score, …). Missing provider metrics stay `NULL`.
+- `backlinks` — immutable individual backlink records with a SHA-256 `dedup_key`
+  (source/target/anchor) to keep duplicate provider records from
+  double-counting.
+- `referring_domains` — immutable referring-domain observations.
+- `anchor_text_snapshots` — immutable anchor observations, categorized into the
+  fixed `ANCHOR_CATEGORIES` taxonomy (empty text normalized to `(empty)`).
+- `backlink_competitor_profiles` — provider-discovered competitors per config
+  (unique per `(config, domain)`), with saved research ids.
+- `backlink_gap_snapshots` — domain-intersection observations per competitor:
+  target-has-link flag, competitor link count, classification
+  (`shared|target_only|competitor_only|multi_competitor`).
+- `backlink_opportunities` — scored link-building opportunities with the
+  documented model-v1 score, version stamp and status.
+- `backlink_tracking_schedules` — cron bookkeeping per config (unique per
+  config), with a due index for the `backlink.dispatch_due` task.
+- `backlink_alert_rules` — alert rules per config (new referring domain, rank
+  drop, lost link), optionally scoped to one competitor.
+- `backlink_alert_events` — fired alerts; unique per
+  `(rule, subject, event_type)` for dedup.
+- `backlink_exports` — CSV export metadata (same lifecycle as Phase 2
+  `research_exports`); R2-backed for large results.
+- `backlink_provider_history` — saved raw profiles per run; the source for
+  historical comparison between runs.
+
+All rows are organization-scoped with FKs to `organizations` (cascade delete).
+
 ## Migrations
 
 ```bash

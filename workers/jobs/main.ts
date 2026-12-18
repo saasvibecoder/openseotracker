@@ -51,6 +51,19 @@ const CRON_TASKS: CronTask[] = [
       }
     },
   },
+  {
+    name: 'backlink.dispatch_due',
+    run: async (env) => {
+      const services = buildServices(env, env.JOBS_QUEUE);
+      const result = await services.backlinkScheduling.dispatchDue(Math.floor(Date.now() / 1000));
+      if (result.dispatched > 0) {
+        logger.info('backlink dispatch', {
+          dispatched: result.dispatched,
+          configs: result.configs,
+        });
+      }
+    },
+  },
 ];
 
 export default {

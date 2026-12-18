@@ -953,3 +953,563 @@ export const siteAuditReports = sqliteTable(
     index('site_audit_reports_org_idx').on(t.orgId, t.createdAt),
   ],
 );
+
+// ---------------------------------------------------------------------------
+// Phase 6: Backlink analysis (DataForSEO Backlinks API)
+// ---------------------------------------------------------------------------
+
+export const backlinkConfigs = sqliteTable(
+  'backlink_configs',
+  {
+    id: text('id').primaryKey(),
+    orgId: text('org_id')
+      .notNull()
+      .references(() => organizations.id, { onDelete: 'cascade' }),
+    projectId: text('project_id')
+      .notNull()
+      .references(() => projects.id, { onDelete: 'cascade' }),
+    userId: text('user_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    name: text('name').notNull(),
+    targetDomain: text('target_domain').notNull(),
+    normalizedDomain: text('normalized_domain').notNull(),
+    targetType: text('target_type', { enum: ['domain', 'subdomain', 'page'] })
+      .notNull()
+      .default('domain'),
+    domainMatchingMode: text('domain_matching_mode', {
+      enum: ['exact', 'subdomain'],
+    })
+      .notNull()
+      .default('subdomain'),
+    includeSubdomains: integer('include_subdomains', { mode: 'boolean' }).notNull().default(true),
+    includeIndirectLinks: integer('include_indirect_links', { mode: 'boolean' })
+      .notNull()
+      .default(false),
+    backlinkStatusType: text('backlink_status_type', {
+      enum: ['all', 'live', 'lost'],
+    })
+      .notNull()
+      .default('live'),
+    frequency: text('frequency', { enum: ['daily', 'weekly', 'manual'] })
+      .notNull()
+      .default('weekly'),
+    maxBacklinks: integer('max_backlinks').notNull().default(100),
+    maxReferringDomains: integer('max_referring_domains').notNull().default(100),
+    maxAnchors: integer('max_anchors').notNull().default(100),
+    status: text('status', { enum: ['active', 'paused'] })
+      .notNull()
+      .default('active'),
+    nextRunAt: integer('next_run_at'),
+    createdAt: integer('created_at').notNull(),
+    updatedAt: integer('updated_at').notNull(),
+  },
+  (t) => [
+    index('backlink_configs_due_idx').on(t.status, t.nextRunAt),
+    index('backlink_configs_org_idx').on(t.orgId, t.createdAt),
+    index('backlink_configs_project_idx').on(t.projectId),
+    index('backlink_configs_domain_idx').on(t.normalizedDomain),
+  ],
+);
+
+export const backlinkAnalysisRuns = sqliteTable(
+  'backlink_analysis_runs',
+  {
+    id: text('id').primaryKey(),
+    orgId: text('org_id')
+      .notNull()
+      .references(() => organizations.id, { onDelete: 'cascade' }),
+    projectId: text('project_id')
+      .notNull()
+      .references(() => projects.id, { onDelete: 'cascade' }),
+    configId: text('backlink_config_id')
+      .notNull()
+      .references(() => backlinkConfigs.id, { onDelete: 'cascade' }),
+    targetDomain: text('target_domain').notNull(),
+    runType: text('run_type', {
+      enum: [
+        'summary',
+        'full_backlink_analysis',
+        'referring_domains',
+        'anchors',
+        'competitor_discovery',
+        'backlink_gap',
+        'historical_analysis',
+      ],
+    }).notNull(),
+    status: text('status', {
+      enum: ['pending', 'running', 'completed', 'failed'],
+    })
+      .notNull()
+      .default('pending'),
+    provider: text('provider').notNull().default('dataforseo'),
+    providerTaskId: text('provider_task_id'),
+    startedAt: integer('started_at'),
+    completedAt: integer('completed_at'),
+    errorCode: text('error_code'),
+    errorMessage: text('error_message'),
+    createdAt: integer('created_at').notNull(),
+  },
+  (t) => [
+    index('backlink_runs_config_idx').on(t.configId, t.createdAt),
+    index('backlink_runs_org_idx').on(t.orgId),
+  ],
+);
+
+export const backlinkSummarySnapshots = sqliteTable(
+  'backlink_summary_snapshots',
+  {
+    id: text('id').primaryKey(),
+    orgId: text('org_id')
+      .notNull()
+      .references(() => organizations.id, { onDelete: 'cascade' }),
+    projectId: text('project_id')
+      .notNull()
+      .references(() => projects.id, { onDelete: 'cascade' }),
+    configId: text('backlink_config_id')
+      .notNull()
+      .references(() => backlinkConfigs.id, { onDelete: 'cascade' }),
+    runId: text('analysis_run_id')
+      .notNull()
+      .references(() => backlinkAnalysisRuns.id, { onDelete: 'cascade' }),
+    observedAt: integer('observed_at').notNull(),
+    backlinks: integer('backlinks'),
+    referringDomains: integer('referring_domains'),
+    referringMainDomains: integer('referring_main_domains'),
+    referringPages: integer('referring_pages'),
+    referringIps: integer('referring_ips'),
+    referringSubnets: integer('referring_subnets'),
+    dofollowBacklinks: integer('dofollow_backlinks'),
+    nofollowBacklinks: integer('nofollow_backlinks'),
+    brokenBacklinks: integer('broken_backlinks'),
+    brokenPages: integer('broken_pages'),
+    newBacklinks: integer('new_backlinks'),
+    lostBacklinks: integer('lost_backlinks'),
+    backlinkRank: integer('backlink_rank'),
+    backlinkSpamScore: integer('backlink_spam_score'),
+    targetSpamScore: integer('target_spam_score'),
+    additionalMetrics: text('additional_metrics', { mode: 'json' }),
+    provider: text('provider').notNull().default('dataforseo'),
+    providerDataDate: text('provider_data_date'),
+    providerCost: text('provider_cost'),
+    currency: text('currency'),
+    createdAt: integer('created_at').notNull(),
+  },
+  (t) => [
+    index('backlink_summary_config_idx').on(t.configId, t.observedAt),
+    index('backlink_summary_org_idx').on(t.orgId),
+  ],
+);
+
+export const backlinks = sqliteTable(
+  'backlinks',
+  {
+    id: text('id').primaryKey(),
+    orgId: text('org_id')
+      .notNull()
+      .references(() => organizations.id, { onDelete: 'cascade' }),
+    projectId: text('project_id')
+      .notNull()
+      .references(() => projects.id, { onDelete: 'cascade' }),
+    configId: text('backlink_config_id')
+      .notNull()
+      .references(() => backlinkConfigs.id, { onDelete: 'cascade' }),
+    runId: text('analysis_run_id')
+      .notNull()
+      .references(() => backlinkAnalysisRuns.id, { onDelete: 'cascade' }),
+    dedupKey: text('dedup_key').notNull(),
+    sourceUrl: text('source_url').notNull(),
+    sourceDomain: text('source_domain').notNull(),
+    targetUrl: text('target_url').notNull(),
+    anchorText: text('anchor_text'),
+    linkType: text('link_type'),
+    linkAttributes: text('link_attributes', { mode: 'json' }),
+    dofollow: integer('dofollow', { mode: 'boolean' }),
+    backlinkRank: integer('backlink_rank'),
+    pageFromRank: integer('page_from_rank'),
+    domainFromRank: integer('domain_from_rank'),
+    spamScore: integer('spam_score'),
+    semanticLocation: text('semantic_location'),
+    isNew: integer('is_new', { mode: 'boolean' }),
+    isLost: integer('is_lost', { mode: 'boolean' }),
+    isBroken: integer('is_broken', { mode: 'boolean' }),
+    firstSeen: text('first_seen'),
+    lastSeen: text('last_seen'),
+    providerData: text('provider_data', { mode: 'json' }),
+    observedAt: integer('observed_at').notNull(),
+    createdAt: integer('created_at').notNull(),
+    updatedAt: integer('updated_at').notNull(),
+  },
+  (t) => [
+    uniqueIndex('backlinks_dedup_idx').on(t.configId, t.dedupKey),
+    index('backlinks_config_source_idx').on(t.configId, t.sourceDomain),
+    index('backlinks_config_status_idx').on(t.configId, t.observedAt),
+    index('backlinks_org_idx').on(t.orgId),
+  ],
+);
+
+export const referringDomains = sqliteTable(
+  'referring_domains',
+  {
+    id: text('id').primaryKey(),
+    orgId: text('org_id')
+      .notNull()
+      .references(() => organizations.id, { onDelete: 'cascade' }),
+    projectId: text('project_id')
+      .notNull()
+      .references(() => projects.id, { onDelete: 'cascade' }),
+    configId: text('backlink_config_id')
+      .notNull()
+      .references(() => backlinkConfigs.id, { onDelete: 'cascade' }),
+    runId: text('analysis_run_id')
+      .notNull()
+      .references(() => backlinkAnalysisRuns.id, { onDelete: 'cascade' }),
+    domain: text('domain').notNull(),
+    normalizedDomain: text('normalized_domain').notNull(),
+    domainRank: integer('domain_rank'),
+    backlinksCount: integer('backlinks_count'),
+    referringPagesCount: integer('referring_pages_count'),
+    dofollowCount: integer('dofollow_count'),
+    nofollowCount: integer('nofollow_count'),
+    spamScore: integer('spam_score'),
+    country: text('country'),
+    tld: text('tld'),
+    platformType: text('platform_type'),
+    firstSeen: text('first_seen'),
+    lastSeen: text('last_seen'),
+    observedAt: integer('observed_at').notNull(),
+    createdAt: integer('created_at').notNull(),
+    updatedAt: integer('updated_at').notNull(),
+  },
+  (t) => [
+    uniqueIndex('referring_domains_dedup_idx').on(t.configId, t.runId, t.normalizedDomain),
+    index('referring_domains_config_idx').on(t.configId, t.domainRank),
+    index('referring_domains_org_idx').on(t.orgId),
+  ],
+);
+
+export const anchorTextSnapshots = sqliteTable(
+  'anchor_text_snapshots',
+  {
+    id: text('id').primaryKey(),
+    orgId: text('org_id')
+      .notNull()
+      .references(() => organizations.id, { onDelete: 'cascade' }),
+    projectId: text('project_id')
+      .notNull()
+      .references(() => projects.id, { onDelete: 'cascade' }),
+    configId: text('backlink_config_id')
+      .notNull()
+      .references(() => backlinkConfigs.id, { onDelete: 'cascade' }),
+    runId: text('analysis_run_id')
+      .notNull()
+      .references(() => backlinkAnalysisRuns.id, { onDelete: 'cascade' }),
+    anchorText: text('anchor_text').notNull(),
+    normalizedAnchor: text('normalized_anchor').notNull(),
+    anchorCategory: text('anchor_category'),
+    backlinksCount: integer('backlinks_count'),
+    referringDomainsCount: integer('referring_domains_count'),
+    dofollowCount: integer('dofollow_count'),
+    nofollowCount: integer('nofollow_count'),
+    observedAt: integer('observed_at').notNull(),
+    createdAt: integer('created_at').notNull(),
+  },
+  (t) => [
+    uniqueIndex('anchor_snapshots_dedup_idx').on(t.configId, t.runId, t.normalizedAnchor),
+    index('anchor_snapshots_config_idx').on(t.configId, t.observedAt),
+  ],
+);
+
+export const backlinkCompetitorProfiles = sqliteTable(
+  'backlink_competitor_profiles',
+  {
+    id: text('id').primaryKey(),
+    orgId: text('org_id')
+      .notNull()
+      .references(() => organizations.id, { onDelete: 'cascade' }),
+    projectId: text('project_id')
+      .notNull()
+      .references(() => projects.id, { onDelete: 'cascade' }),
+    configId: text('backlink_config_id')
+      .notNull()
+      .references(() => backlinkConfigs.id, { onDelete: 'cascade' }),
+    competitorId: text('competitor_id'),
+    domain: text('domain').notNull(),
+    normalizedDomain: text('normalized_domain').notNull(),
+    discoverySource: text('discovery_source', {
+      enum: ['manual', 'provider_discovery', 'rank_tracking'],
+    })
+      .notNull()
+      .default('manual'),
+    classification: text('classification', {
+      enum: ['direct', 'intersecting', 'monitoring'],
+    })
+      .notNull()
+      .default('monitoring'),
+    status: text('status', { enum: ['active', 'paused'] })
+      .notNull()
+      .default('active'),
+    summary: text('summary', { mode: 'json' }),
+    createdAt: integer('created_at').notNull(),
+    updatedAt: integer('updated_at').notNull(),
+  },
+  (t) => [
+    uniqueIndex('backlink_competitors_dedup_idx').on(t.configId, t.normalizedDomain),
+    index('backlink_competitors_config_idx').on(t.configId),
+  ],
+);
+
+export const backlinkGapSnapshots = sqliteTable(
+  'backlink_gap_snapshots',
+  {
+    id: text('id').primaryKey(),
+    orgId: text('org_id')
+      .notNull()
+      .references(() => organizations.id, { onDelete: 'cascade' }),
+    projectId: text('project_id')
+      .notNull()
+      .references(() => projects.id, { onDelete: 'cascade' }),
+    configId: text('backlink_config_id')
+      .notNull()
+      .references(() => backlinkConfigs.id, { onDelete: 'cascade' }),
+    runId: text('analysis_run_id')
+      .notNull()
+      .references(() => backlinkAnalysisRuns.id, { onDelete: 'cascade' }),
+    competitorId: text('competitor_id'),
+    competitorDomain: text('competitor_domain'),
+    referringDomain: text('referring_domain').notNull(),
+    normalizedReferringDomain: text('normalized_referring_domain').notNull(),
+    sourceUrl: text('source_url'),
+    anchorText: text('anchor_text'),
+    dofollow: integer('dofollow', { mode: 'boolean' }),
+    targetLinkExists: integer('target_link_exists', { mode: 'boolean' }).notNull().default(false),
+    competitorLinkExists: integer('competitor_link_exists', {
+      mode: 'boolean',
+    })
+      .notNull()
+      .default(true),
+    referringDomainRank: integer('referring_domain_rank'),
+    backlinkCount: integer('backlink_count'),
+    spamScore: integer('spam_score'),
+    firstSeen: text('first_seen'),
+    lastSeen: text('last_seen'),
+    observedAt: integer('observed_at').notNull(),
+    createdAt: integer('created_at').notNull(),
+  },
+  (t) => [
+    uniqueIndex('backlink_gaps_dedup_idx').on(t.configId, t.runId, t.normalizedReferringDomain),
+    index('backlink_gaps_config_idx').on(t.configId, t.observedAt),
+  ],
+);
+
+export const backlinkOpportunities = sqliteTable(
+  'backlink_opportunities',
+  {
+    id: text('id').primaryKey(),
+    orgId: text('org_id')
+      .notNull()
+      .references(() => organizations.id, { onDelete: 'cascade' }),
+    projectId: text('project_id')
+      .notNull()
+      .references(() => projects.id, { onDelete: 'cascade' }),
+    configId: text('backlink_config_id')
+      .notNull()
+      .references(() => backlinkConfigs.id, { onDelete: 'cascade' }),
+    referringDomain: text('referring_domain').notNull(),
+    normalizedReferringDomain: text('normalized_referring_domain').notNull(),
+    sourceUrl: text('source_url'),
+    competitorId: text('competitor_id'),
+    opportunityType: text('opportunity_type', {
+      enum: [
+        'competitor_only_domain',
+        'multi_competitor_domain',
+        'shared_domain_growth',
+        'broken_link_replacement',
+      ],
+    }).notNull(),
+    opportunityScore: integer('opportunity_score'),
+    scoreVersion: text('score_version').notNull().default('v1'),
+    status: text('status', {
+      enum: ['new', 'reviewing', 'contacted', 'acquired', 'rejected', 'archived'],
+    })
+      .notNull()
+      .default('new'),
+    priority: text('priority', { enum: ['low', 'medium', 'high'] })
+      .notNull()
+      .default('medium'),
+    notes: text('notes'),
+    assignedTo: text('assigned_to'),
+    discoveredAt: integer('discovered_at').notNull(),
+    updatedAt: integer('updated_at').notNull(),
+    createdAt: integer('created_at').notNull(),
+  },
+  (t) => [
+    uniqueIndex('backlink_opportunities_dedup_idx').on(
+      t.configId,
+      t.normalizedReferringDomain,
+      t.opportunityType,
+    ),
+    index('backlink_opportunities_config_idx').on(t.configId, t.status),
+    index('backlink_opportunities_org_idx').on(t.orgId),
+  ],
+);
+
+export const backlinkTrackingSchedules = sqliteTable(
+  'backlink_tracking_schedules',
+  {
+    id: text('id').primaryKey(),
+    orgId: text('org_id')
+      .notNull()
+      .references(() => organizations.id, { onDelete: 'cascade' }),
+    projectId: text('project_id')
+      .notNull()
+      .references(() => projects.id, { onDelete: 'cascade' }),
+    configId: text('backlink_config_id')
+      .notNull()
+      .references(() => backlinkConfigs.id, { onDelete: 'cascade' }),
+    frequency: text('frequency', { enum: ['daily', 'weekly'] }).notNull(),
+    nextRunAt: integer('next_run_at').notNull(),
+    lastRunAt: integer('last_run_at'),
+    status: text('status', { enum: ['active', 'paused'] })
+      .notNull()
+      .default('active'),
+    createdAt: integer('created_at').notNull(),
+    updatedAt: integer('updated_at').notNull(),
+  },
+  (t) => [
+    uniqueIndex('backlink_schedules_config_idx').on(t.configId),
+    index('backlink_schedules_due_idx').on(t.status, t.nextRunAt),
+  ],
+);
+
+export const backlinkAlertRules = sqliteTable(
+  'backlink_alert_rules',
+  {
+    id: text('id').primaryKey(),
+    orgId: text('org_id')
+      .notNull()
+      .references(() => organizations.id, { onDelete: 'cascade' }),
+    projectId: text('project_id')
+      .notNull()
+      .references(() => projects.id, { onDelete: 'cascade' }),
+    configId: text('backlink_config_id')
+      .notNull()
+      .references(() => backlinkConfigs.id, { onDelete: 'cascade' }),
+    alertType: text('alert_type', {
+      enum: [
+        'backlink_loss',
+        'backlink_gain',
+        'referring_domain_loss',
+        'new_referring_domain',
+        'dofollow_loss',
+        'competitor_growth',
+        'spam_score_increase',
+        'broken_backlink',
+      ],
+    }).notNull(),
+    threshold: integer('threshold').notNull().default(3),
+    enabled: integer('enabled', { mode: 'boolean' }).notNull().default(true),
+    createdAt: integer('created_at').notNull(),
+    updatedAt: integer('updated_at').notNull(),
+  },
+  (t) => [index('backlink_alert_rules_config_idx').on(t.configId, t.enabled)],
+);
+
+export const backlinkAlertEvents = sqliteTable(
+  'backlink_alert_events',
+  {
+    id: text('id').primaryKey(),
+    orgId: text('org_id')
+      .notNull()
+      .references(() => organizations.id, { onDelete: 'cascade' }),
+    projectId: text('project_id')
+      .notNull()
+      .references(() => projects.id, { onDelete: 'cascade' }),
+    ruleId: text('alert_rule_id')
+      .notNull()
+      .references(() => backlinkAlertRules.id, { onDelete: 'cascade' }),
+    configId: text('backlink_config_id')
+      .notNull()
+      .references(() => backlinkConfigs.id, { onDelete: 'cascade' }),
+    eventType: text('event_type').notNull(),
+    metric: text('metric').notNull(),
+    previousValue: integer('previous_value'),
+    currentValue: integer('current_value'),
+    dedupKey: text('dedup_key').notNull(),
+    acknowledged: integer('acknowledged', { mode: 'boolean' }).notNull().default(false),
+    createdAt: integer('created_at').notNull(),
+  },
+  (t) => [
+    uniqueIndex('backlink_alert_events_dedup_idx').on(t.ruleId, t.dedupKey),
+    index('backlink_alert_events_config_idx').on(t.configId, t.createdAt),
+  ],
+);
+
+export const backlinkExports = sqliteTable(
+  'backlink_exports',
+  {
+    id: text('id').primaryKey(),
+    orgId: text('org_id')
+      .notNull()
+      .references(() => organizations.id, { onDelete: 'cascade' }),
+    projectId: text('project_id')
+      .notNull()
+      .references(() => projects.id, { onDelete: 'cascade' }),
+    userId: text('user_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    configId: text('backlink_config_id')
+      .notNull()
+      .references(() => backlinkConfigs.id, { onDelete: 'cascade' }),
+    exportKind: text('export_kind', {
+      enum: ['backlinks', 'referring_domains', 'anchors', 'gaps', 'opportunities'],
+    }).notNull(),
+    format: text('format', { enum: ['csv'] })
+      .notNull()
+      .default('csv'),
+    status: text('status', { enum: ['pending', 'completed', 'failed'] })
+      .notNull()
+      .default('pending'),
+    storageKey: text('storage_key'),
+    fileName: text('file_name'),
+    rowCount: integer('row_count'),
+    fileSize: integer('file_size'),
+    createdAt: integer('created_at').notNull(),
+    completedAt: integer('completed_at'),
+  },
+  (t) => [
+    index('backlink_exports_org_idx').on(t.orgId, t.createdAt),
+    index('backlink_exports_config_idx').on(t.configId),
+  ],
+);
+
+export const backlinkProviderHistory = sqliteTable(
+  'backlink_provider_history',
+  {
+    id: text('id').primaryKey(),
+    orgId: text('org_id')
+      .notNull()
+      .references(() => organizations.id, { onDelete: 'cascade' }),
+    projectId: text('project_id')
+      .notNull()
+      .references(() => projects.id, { onDelete: 'cascade' }),
+    configId: text('backlink_config_id')
+      .notNull()
+      .references(() => backlinkConfigs.id, { onDelete: 'cascade' }),
+    runId: text('analysis_run_id')
+      .notNull()
+      .references(() => backlinkAnalysisRuns.id, { onDelete: 'cascade' }),
+    endpoint: text('endpoint').notNull(),
+    targetDomain: text('target_domain').notNull(),
+    /** Provider observation date (YYYY-MM-DD), from DataForSEO. */
+    observedDate: text('observed_date').notNull(),
+    metrics: text('metrics', { mode: 'json' }).notNull(),
+    provider: text('provider').notNull().default('dataforseo'),
+    retrievedAt: integer('retrieved_at').notNull(),
+    createdAt: integer('created_at').notNull(),
+  },
+  (t) => [
+    uniqueIndex('backlink_provider_history_dedup_idx').on(t.configId, t.endpoint, t.observedDate),
+    index('backlink_provider_history_config_idx').on(t.configId, t.observedDate),
+  ],
+);
