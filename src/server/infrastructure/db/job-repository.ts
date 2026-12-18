@@ -1,4 +1,4 @@
-import { and, eq, inArray, isNull, lte, or } from 'drizzle-orm';
+import { and, eq, inArray, isNull, lte, or, sql } from 'drizzle-orm';
 import type { Database } from '@/db/client';
 import { jobs, type Job, type NewJob, type JobStatus } from '@/db/schema';
 import { nowSeconds } from '@/db/clock';
@@ -33,6 +33,18 @@ export class JobRepository {
   }
 
   /** Jobs that claim to be queued but were never picked up, or stuck running. */
+  async statsByOrg(orgId: string): Promise<{ status: string; type: string; count: number }[]> {
+    return this.db
+      .select({
+        status: jobs.status,
+        type: jobs.type,
+        count: sql<number>`count(*)`,
+      })
+      .from(jobs)
+      .where(eq(jobs.orgId, orgId))
+      .groupBy(jobs.status, jobs.type);
+  }
+
   async findStale(statuses: JobStatus[], olderThanSeconds: number, limit = 50): Promise<Job[]> {
     const cutoff = nowSeconds() - olderThanSeconds;
     return this.db

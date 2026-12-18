@@ -75,3 +75,47 @@ export async function hashSessionToken(token: string): Promise<string> {
   const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(token));
   return bytesToBase64(new Uint8Array(digest));
 }
+
+// ---------------------------------------------------------------------------
+// Phase 7 — secret encryption at rest (AI provider API keys)
+// ---------------------------------------------------------------------------
+
+/**
+ * AES-GCM encryption for third-party API keys stored in D1
+ * (`ai_provider_configs.encrypted_api_key`). Format:
+ * `aescgcm$v1$<ivB64>$<ctB64>`. The key is derived from ENCRYPTION_KEY via
+ * SHA-256; rotating ENCRYPTION_KEY requires re-saving provider configs
+ * (documented in Doc/AI-INTEGRATION.md).
+ */
+
+async function aesKeyFromSecret(secret: string): Promise<CryptoKey> {
+  const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(secret));
+  return crypto.subtle.importKey('raw', digest, { name: 'AES-GCM' }, false, ['encrypt', 'decrypt']);
+}
+
+export async function encryptSecret(secret: string, encryptionKey: string): Promise<string> {
+  const key = await aesKeyFromSecret(encryptionKey);
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+  const ct = await crypto.subtle.encrypt(
+    { name: 'AES-GCM', iv: iv as BufferSource },
+    key,
+    new TextEncoder().encode(secret),
+  );
+  return `aescgcm$v1$${bytesToBase64(iv)}$${bytesToBase64(new Uint8Array(ct))}`;
+}
+
+export async function decryptSecret(encrypted: string, encryptionKey: string): Promise<string> {
+  const parts = encrypted.split('$');
+  if (parts.length !== 4 || parts[0] !== 'aescgcm' || parts[1] !== 'v1') {
+    throw new Error('Unrecognized encrypted secret format');
+  }
+  const key = await aesKeyFromSecret(encryptionKey);
+  const iv = base64ToBytes(parts[2] ?? '');
+  const ct = base64ToBytes(parts[3] ?? '');
+  const plain = await crypto.subtle.decrypt(
+    { name: 'AES-GCM', iv: iv as BufferSource },
+    key,
+    ct as BufferSource,
+  );
+  return new TextDecoder().decode(plain);
+}

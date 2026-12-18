@@ -21,7 +21,7 @@ const currentPath = Astro.url.pathname + Astro.url.search;
 ---
 
 <BaseLayout title={title} description={description}>
-  <div class="flex min-h-screen bg-neutral-50">
+  <div class="flex min-h-screen bg-muted/40">
     <Sidebar client:load currentPath={currentPath} />
 
     <div class="flex min-w-0 flex-1 flex-col">

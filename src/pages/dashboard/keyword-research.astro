@@ -15,8 +15,8 @@ const orgId = Astro.url.searchParams.get('orgId') ?? principal.membership?.orgId
   user={user}
 >
   <div class="mx-auto max-w-6xl">
-    <h1 class="text-2xl font-bold tracking-tight text-neutral-900">Keyword Research</h1>
-    <p class="mt-1 text-sm text-neutral-500">
+    <h1 class="text-2xl font-bold tracking-tight text-foreground">Keyword Research</h1>
+    <p class="mt-1 text-sm text-muted-foreground">
       Keyword suggestions, metrics, and Google organic SERP inspection. Results are stored in your
       organization's research history.
     </p>
@@ -25,7 +25,7 @@ const orgId = Astro.url.searchParams.get('orgId') ?? principal.membership?.orgId
       {orgId ? (
         <KeywordResearch client:load orgId={orgId} />
       ) : (
-        <p class="rounded-md bg-neutral-100 px-4 py-3 text-sm text-neutral-600">
+        <p class="rounded-md bg-muted px-4 py-3 text-sm text-muted-foreground">
           No organization available. Create one first.
         </p>
       )}

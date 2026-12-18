@@ -190,12 +190,15 @@ export default function RankTracking({ orgId, projectId }: RankTrackingProps) {
       ) : (
         <>
           <div className="mt-6 flex flex-wrap items-center gap-3">
-            <label className="text-xs font-medium text-neutral-600" htmlFor="rank-config-select">
+            <label
+              className="text-xs font-medium text-muted-foreground"
+              htmlFor="rank-config-select"
+            >
               Configuration
             </label>
             <select
               id="rank-config-select"
-              className="rounded-md border border-neutral-300 px-3 py-1.5 text-sm"
+              className="rounded-md border border-input px-3 py-1.5 text-sm"
               value={selectedConfigId ?? ''}
               onChange={(e) => setSelectedConfigId(e.target.value || null)}
             >
@@ -207,7 +210,7 @@ export default function RankTracking({ orgId, projectId }: RankTrackingProps) {
             </select>
           </div>
 
-          <div className="mt-4 flex gap-1 border-b border-neutral-200" role="tablist">
+          <div className="mt-4 flex gap-1 border-b border-border" role="tablist">
             {tabs.map((t) => (
               <button
                 key={t.key}
@@ -217,8 +220,8 @@ export default function RankTracking({ orgId, projectId }: RankTrackingProps) {
                 onClick={() => setTab(t.key)}
                 className={`rounded-t-md px-4 py-2 text-sm ${
                   tab === t.key
-                    ? 'border-b-2 border-brand-600 font-medium text-brand-700'
-                    : 'text-neutral-500 hover:text-neutral-800'
+                    ? 'border-b-2 border-primary font-medium text-primary'
+                    : 'text-muted-foreground hover:text-foreground'
                 }`}
               >
                 {t.label}
@@ -349,12 +352,12 @@ function OverviewTab({ orgId, config }: { orgId: string; config: RankConfig }) {
       </div>
 
       {overview.notFound.length > 0 && (
-        <div className="mt-6 rounded-xl border border-neutral-200 bg-white p-4">
-          <h3 className="text-sm font-semibold text-neutral-900">
+        <div className="mt-6 rounded-xl border border-border bg-card p-4">
+          <h3 className="text-sm font-semibold text-foreground">
             Not found in top {config.observationDepth}
           </h3>
-          <p className="mt-2 text-xs text-neutral-600">{overview.notFound.join(', ')}</p>
-          <p className="mt-2 text-xs text-neutral-400">
+          <p className="mt-2 text-xs text-muted-foreground">{overview.notFound.join(', ')}</p>
+          <p className="mt-2 text-xs text-muted-foreground/80">
             Average position covers only keywords with a detected position.
           </p>
         </div>
@@ -365,9 +368,9 @@ function OverviewTab({ orgId, config }: { orgId: string; config: RankConfig }) {
 
 function StatCard({ label, value, small }: { label: string; value: string; small?: boolean }) {
   return (
-    <div className="rounded-xl border border-neutral-200 bg-white p-4">
-      <p className="text-xs text-neutral-500 uppercase">{label}</p>
-      <p className={`mt-1 font-semibold text-neutral-900 ${small ? 'text-sm' : 'text-xl'}`}>
+    <div className="rounded-xl border border-border bg-card p-4">
+      <p className="text-xs text-muted-foreground uppercase">{label}</p>
+      <p className={`mt-1 font-semibold text-foreground ${small ? 'text-sm' : 'text-xl'}`}>
         {value}
       </p>
     </div>
@@ -384,15 +387,15 @@ function MovementList({
   emptyMessage: string;
 }) {
   return (
-    <div className="rounded-xl border border-neutral-200 bg-white p-4">
-      <h3 className="text-sm font-semibold text-neutral-900">{title}</h3>
+    <div className="rounded-xl border border-border bg-card p-4">
+      <h3 className="text-sm font-semibold text-foreground">{title}</h3>
       {rows.length === 0 ? (
-        <p className="mt-2 text-xs text-neutral-500">{emptyMessage}</p>
+        <p className="mt-2 text-xs text-muted-foreground">{emptyMessage}</p>
       ) : (
         <ul className="mt-2 space-y-1 text-sm">
           {rows.map((r) => (
             <li key={r.keyword} className="flex items-center justify-between gap-2">
-              <span className="truncate text-neutral-800">{r.keyword}</span>
+              <span className="truncate text-foreground">{r.keyword}</span>
               <span className={r.positive ? 'text-green-700' : 'text-red-700'}>{r.detail}</span>
             </li>
           ))}
@@ -588,11 +591,11 @@ function KeywordsTab({
       )}
 
       <div className="grid gap-4 md:grid-cols-2">
-        <div className="rounded-xl border border-neutral-200 bg-white p-4">
-          <h3 className="text-sm font-semibold text-neutral-900">Add keywords</h3>
+        <div className="rounded-xl border border-border bg-card p-4">
+          <h3 className="text-sm font-semibold text-foreground">Add keywords</h3>
           <textarea
             aria-label="Keywords to track, one per line"
-            className="mt-2 h-24 w-full rounded-md border border-neutral-300 px-3 py-2 text-sm"
+            className="mt-2 h-24 w-full rounded-md border border-input px-3 py-2 text-sm"
             value={newKeywords}
             onChange={(e) => setNewKeywords(e.target.value)}
             placeholder={'best running shoes\nrunning shoes sale'}
@@ -600,20 +603,20 @@ function KeywordsTab({
           <button
             type="button"
             onClick={() => void addKeywords()}
-            className="mt-2 rounded-md bg-brand-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-brand-700"
+            className="mt-2 rounded-md bg-primary px-3 py-1.5 text-sm font-medium text-primary-foreground hover:bg-primary/90"
           >
             Add
           </button>
-          {addStatus && <p className="mt-2 text-xs text-neutral-600">{addStatus}</p>}
+          {addStatus && <p className="mt-2 text-xs text-muted-foreground">{addStatus}</p>}
         </div>
-        <div className="rounded-xl border border-neutral-200 bg-white p-4">
-          <h3 className="text-sm font-semibold text-neutral-900">Import from research</h3>
-          <p className="mt-1 text-xs text-neutral-500">
+        <div className="rounded-xl border border-border bg-card p-4">
+          <h3 className="text-sm font-semibold text-foreground">Import from research</h3>
+          <p className="mt-1 text-xs text-muted-foreground">
             Import keywords from a saved keyword-research session (max 100 per import).
           </p>
           <input
             aria-label="Research session ID"
-            className="mt-2 w-full rounded-md border border-neutral-300 px-3 py-2 text-sm"
+            className="mt-2 w-full rounded-md border border-input px-3 py-2 text-sm"
             value={researchId}
             onChange={(e) => setResearchId(e.target.value)}
             placeholder="Research session ID"
@@ -621,11 +624,11 @@ function KeywordsTab({
           <button
             type="button"
             onClick={() => void importFromResearch()}
-            className="mt-2 rounded-md border border-neutral-300 px-3 py-1.5 text-sm text-neutral-700 hover:bg-neutral-50"
+            className="mt-2 rounded-md border border-input px-3 py-1.5 text-sm text-foreground hover:bg-muted/40"
           >
             Import
           </button>
-          {importStatus && <p className="mt-2 text-xs text-neutral-600">{importStatus}</p>}
+          {importStatus && <p className="mt-2 text-xs text-muted-foreground">{importStatus}</p>}
         </div>
       </div>
 
@@ -643,16 +646,16 @@ function KeywordsTab({
               type="search"
               aria-label="Search tracked keywords"
               placeholder="Search keywords…"
-              className="mb-3 w-full max-w-xs rounded-md border border-neutral-300 px-3 py-1.5 text-sm"
+              className="mb-3 w-full max-w-xs rounded-md border border-input px-3 py-1.5 text-sm"
               value={filterText}
               onChange={(e) => {
                 setFilterText(e.target.value);
                 setPage(1);
               }}
             />
-            <div className="overflow-x-auto rounded-xl border border-neutral-200 bg-white">
+            <div className="overflow-x-auto rounded-xl border border-border bg-card">
               <table className="w-full text-left text-sm">
-                <thead className="bg-neutral-50 text-xs text-neutral-500 uppercase">
+                <thead className="bg-muted/40 text-xs text-muted-foreground uppercase">
                   <tr>
                     <th className="px-4 py-2">
                       <button
@@ -661,7 +664,7 @@ function KeywordsTab({
                           setSortKey('keyword');
                           setSortAsc(sortKey === 'keyword' ? !sortAsc : true);
                         }}
-                        className="uppercase hover:text-neutral-800"
+                        className="uppercase hover:text-foreground"
                       >
                         Keyword
                       </button>
@@ -673,7 +676,7 @@ function KeywordsTab({
                           setSortKey('position');
                           setSortAsc(sortKey === 'position' ? !sortAsc : true);
                         }}
-                        className="uppercase hover:text-neutral-800"
+                        className="uppercase hover:text-foreground"
                       >
                         Position{' '}
                         {sortKey === 'position' && (
@@ -688,7 +691,7 @@ function KeywordsTab({
                           setSortKey('change');
                           setSortAsc(sortKey === 'change' ? !sortAsc : true);
                         }}
-                        className="uppercase hover:text-neutral-800"
+                        className="uppercase hover:text-foreground"
                       >
                         Change
                       </button>
@@ -703,10 +706,8 @@ function KeywordsTab({
                 </thead>
                 <tbody>
                   {pageRows.map((r) => (
-                    <tr key={r.keyword.id} className="border-t border-neutral-100">
-                      <td className="px-4 py-2 font-medium text-neutral-900">
-                        {r.keyword.keyword}
-                      </td>
+                    <tr key={r.keyword.id} className="border-t border-border">
+                      <td className="px-4 py-2 font-medium text-foreground">{r.keyword.keyword}</td>
                       <td className="px-4 py-2">
                         {r.current === null
                           ? '—'
@@ -727,7 +728,7 @@ function KeywordsTab({
                             href={r.current.rankingUrl}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="text-brand-700 hover:underline"
+                            className="text-primary hover:underline"
                           >
                             {r.current.rankingUrl}
                           </a>
@@ -735,7 +736,7 @@ function KeywordsTab({
                           '—'
                         )}
                       </td>
-                      <td className="px-4 py-2 text-xs text-neutral-500">
+                      <td className="px-4 py-2 text-xs text-muted-foreground">
                         {formatDate(r.current?.observedAt ?? null)}
                       </td>
                       <td className="px-4 py-2 capitalize">{r.keyword.status}</td>
@@ -745,14 +746,14 @@ function KeywordsTab({
                             type="button"
                             onClick={() => void runCheck(r.keyword.id)}
                             disabled={checkStatus[r.keyword.id] === 'checking'}
-                            className="text-brand-700 hover:underline disabled:opacity-50"
+                            className="text-primary hover:underline disabled:opacity-50"
                           >
                             {checkStatus[r.keyword.id] === 'checking' ? 'Checking…' : 'Check now'}
                           </button>
                           <button
                             type="button"
                             onClick={() => void toggleKeyword(r.keyword.id, r.keyword.status)}
-                            className="text-neutral-500 hover:underline"
+                            className="text-muted-foreground hover:underline"
                           >
                             {r.keyword.status === 'active' ? 'Pause' : 'Resume'}
                           </button>
@@ -765,7 +766,7 @@ function KeywordsTab({
                           </button>
                         </div>
                         {checkStatus[r.keyword.id] && checkStatus[r.keyword.id] !== 'checking' && (
-                          <span className="mt-1 block text-[11px] text-neutral-500">
+                          <span className="mt-1 block text-[11px] text-muted-foreground">
                             {checkStatus[r.keyword.id]}
                             {r.current?.found && r.current.position !== null
                               ? ''
@@ -780,7 +781,7 @@ function KeywordsTab({
                 </tbody>
               </table>
             </div>
-            <div className="mt-3 flex items-center justify-between text-xs text-neutral-500">
+            <div className="mt-3 flex items-center justify-between text-xs text-muted-foreground">
               <span>
                 Showing {(page - 1) * PAGE_SIZE + 1}–
                 {Math.min(page * PAGE_SIZE, visibleRows.length)} of {visibleRows.length}
@@ -790,7 +791,7 @@ function KeywordsTab({
                   type="button"
                   disabled={page <= 1}
                   onClick={() => setPage(page - 1)}
-                  className="rounded border border-neutral-300 px-2 py-1 disabled:opacity-40"
+                  className="rounded border border-input px-2 py-1 disabled:opacity-40"
                 >
                   Previous
                 </button>
@@ -798,7 +799,7 @@ function KeywordsTab({
                   type="button"
                   disabled={page >= pageCount}
                   onClick={() => setPage(page + 1)}
-                  className="rounded border border-neutral-300 px-2 py-1 disabled:opacity-40"
+                  className="rounded border border-input px-2 py-1 disabled:opacity-40"
                 >
                   Next
                 </button>
@@ -881,23 +882,23 @@ function CompetitorsTab({ orgId, config }: { orgId: string; config: RankConfig }
           {error}
         </div>
       )}
-      <div className="rounded-xl border border-neutral-200 bg-white p-4">
-        <h3 className="text-sm font-semibold text-neutral-900">Add competitor</h3>
-        <p className="mt-1 text-xs text-neutral-500">
+      <div className="rounded-xl border border-border bg-card p-4">
+        <h3 className="text-sm font-semibold text-foreground">Add competitor</h3>
+        <p className="mt-1 text-xs text-muted-foreground">
           Competing domain tracked against {config.targetDomain}. Positions come from the same
           stored SERP snapshots — no extra provider cost.
         </p>
         <div className="mt-3 flex flex-wrap gap-2">
           <input
             aria-label="Competitor domain"
-            className="w-56 rounded-md border border-neutral-300 px-3 py-2 text-sm"
+            className="w-56 rounded-md border border-input px-3 py-2 text-sm"
             value={domain}
             onChange={(e) => setDomain(e.target.value)}
             placeholder="competitor.com"
           />
           <input
             aria-label="Display name"
-            className="w-48 rounded-md border border-neutral-300 px-3 py-2 text-sm"
+            className="w-48 rounded-md border border-input px-3 py-2 text-sm"
             value={displayName}
             onChange={(e) => setDisplayName(e.target.value)}
             placeholder="Display name (optional)"
@@ -905,7 +906,7 @@ function CompetitorsTab({ orgId, config }: { orgId: string; config: RankConfig }
           <button
             type="button"
             onClick={() => void add()}
-            className="rounded-md bg-brand-600 px-3 py-2 text-sm font-medium text-white hover:bg-brand-700"
+            className="rounded-md bg-primary px-3 py-2 text-sm font-medium text-primary-foreground hover:bg-primary/90"
           >
             Add
           </button>
@@ -921,9 +922,9 @@ function CompetitorsTab({ orgId, config }: { orgId: string; config: RankConfig }
             description="Add competitor domains to compare rankings."
           />
         ) : (
-          <div className="overflow-x-auto rounded-xl border border-neutral-200 bg-white">
+          <div className="overflow-x-auto rounded-xl border border-border bg-card">
             <table className="w-full text-left text-sm">
-              <thead className="bg-neutral-50 text-xs text-neutral-500 uppercase">
+              <thead className="bg-muted/40 text-xs text-muted-foreground uppercase">
                 <tr>
                   <th className="px-4 py-2">Domain</th>
                   <th className="px-4 py-2">Best position</th>
@@ -938,11 +939,11 @@ function CompetitorsTab({ orgId, config }: { orgId: string; config: RankConfig }
               </thead>
               <tbody>
                 {rows.map((r) => (
-                  <tr key={r.competitor.id} className="border-t border-neutral-100">
-                    <td className="px-4 py-2 font-medium text-neutral-900">
+                  <tr key={r.competitor.id} className="border-t border-border">
+                    <td className="px-4 py-2 font-medium text-foreground">
                       {r.competitor.displayName ?? r.competitor.domain}
                       {r.competitor.displayName && (
-                        <span className="ml-1 text-xs text-neutral-500">
+                        <span className="ml-1 text-xs text-muted-foreground">
                           ({r.competitor.domain})
                         </span>
                       )}
@@ -1058,16 +1059,16 @@ function AlertsTab({ orgId, config }: { orgId: string; config: RankConfig }) {
         </div>
       )}
 
-      <div className="rounded-xl border border-neutral-200 bg-white p-4">
-        <h3 className="text-sm font-semibold text-neutral-900">Create alert rule</h3>
+      <div className="rounded-xl border border-border bg-card p-4">
+        <h3 className="text-sm font-semibold text-foreground">Create alert rule</h3>
         <div className="mt-3 flex flex-wrap items-end gap-2">
           <div>
-            <label className="block text-xs font-medium text-neutral-600" htmlFor="alert-type">
+            <label className="block text-xs font-medium text-muted-foreground" htmlFor="alert-type">
               Alert type
             </label>
             <select
               id="alert-type"
-              className="mt-1 rounded-md border border-neutral-300 px-3 py-2 text-sm"
+              className="mt-1 rounded-md border border-input px-3 py-2 text-sm"
               value={alertType}
               onChange={(e) => setAlertType(e.target.value as (typeof ALERT_EVENT_TYPES)[number])}
             >
@@ -1081,7 +1082,7 @@ function AlertsTab({ orgId, config }: { orgId: string; config: RankConfig }) {
           {(alertType === 'position_gained' || alertType === 'position_lost') && (
             <div>
               <label
-                className="block text-xs font-medium text-neutral-600"
+                className="block text-xs font-medium text-muted-foreground"
                 htmlFor="alert-threshold"
               >
                 Positions
@@ -1090,7 +1091,7 @@ function AlertsTab({ orgId, config }: { orgId: string; config: RankConfig }) {
                 id="alert-threshold"
                 type="number"
                 min={1}
-                className="mt-1 w-24 rounded-md border border-neutral-300 px-3 py-2 text-sm"
+                className="mt-1 w-24 rounded-md border border-input px-3 py-2 text-sm"
                 value={threshold}
                 onChange={(e) => setThreshold(Number(e.target.value))}
               />
@@ -1099,7 +1100,7 @@ function AlertsTab({ orgId, config }: { orgId: string; config: RankConfig }) {
           <button
             type="button"
             onClick={() => void createRule()}
-            className="rounded-md bg-brand-600 px-3 py-2 text-sm font-medium text-white hover:bg-brand-700"
+            className="rounded-md bg-primary px-3 py-2 text-sm font-medium text-primary-foreground hover:bg-primary/90"
           >
             Create rule
           </button>
@@ -1112,13 +1113,13 @@ function AlertsTab({ orgId, config }: { orgId: string; config: RankConfig }) {
         </div>
       ) : (
         <>
-          <h3 className="mt-6 text-sm font-semibold text-neutral-900">Rules</h3>
+          <h3 className="mt-6 text-sm font-semibold text-foreground">Rules</h3>
           {rules.length === 0 ? (
-            <p className="mt-2 text-xs text-neutral-500">No alert rules yet.</p>
+            <p className="mt-2 text-xs text-muted-foreground">No alert rules yet.</p>
           ) : (
-            <div className="mt-2 overflow-x-auto rounded-xl border border-neutral-200 bg-white">
+            <div className="mt-2 overflow-x-auto rounded-xl border border-border bg-card">
               <table className="w-full text-left text-sm">
-                <thead className="bg-neutral-50 text-xs text-neutral-500 uppercase">
+                <thead className="bg-muted/40 text-xs text-muted-foreground uppercase">
                   <tr>
                     <th className="px-4 py-2">Type</th>
                     <th className="px-4 py-2">Threshold</th>
@@ -1130,7 +1131,7 @@ function AlertsTab({ orgId, config }: { orgId: string; config: RankConfig }) {
                 </thead>
                 <tbody>
                   {rules.map((r) => (
-                    <tr key={r.id} className="border-t border-neutral-100">
+                    <tr key={r.id} className="border-t border-border">
                       <td className="px-4 py-2 capitalize">{r.alertType.replace(/_/g, ' ')}</td>
                       <td className="px-4 py-2">{r.threshold ?? '—'}</td>
                       <td className="px-4 py-2">{r.enabled === 1 ? 'Yes' : 'No'}</td>
@@ -1138,7 +1139,7 @@ function AlertsTab({ orgId, config }: { orgId: string; config: RankConfig }) {
                         <button
                           type="button"
                           onClick={() => void toggleRule(r)}
-                          className="text-brand-700 hover:underline"
+                          className="text-primary hover:underline"
                         >
                           {r.enabled === 1 ? 'Disable' : 'Enable'}
                         </button>
@@ -1150,13 +1151,13 @@ function AlertsTab({ orgId, config }: { orgId: string; config: RankConfig }) {
             </div>
           )}
 
-          <h3 className="mt-6 text-sm font-semibold text-neutral-900">Events</h3>
+          <h3 className="mt-6 text-sm font-semibold text-foreground">Events</h3>
           {events.length === 0 ? (
-            <p className="mt-2 text-xs text-neutral-500">No alert events recorded.</p>
+            <p className="mt-2 text-xs text-muted-foreground">No alert events recorded.</p>
           ) : (
-            <div className="mt-2 overflow-x-auto rounded-xl border border-neutral-200 bg-white">
+            <div className="mt-2 overflow-x-auto rounded-xl border border-border bg-card">
               <table className="w-full text-left text-sm">
-                <thead className="bg-neutral-50 text-xs text-neutral-500 uppercase">
+                <thead className="bg-muted/40 text-xs text-muted-foreground uppercase">
                   <tr>
                     <th className="px-4 py-2">Type</th>
                     <th className="px-4 py-2">Message</th>
@@ -1169,10 +1170,10 @@ function AlertsTab({ orgId, config }: { orgId: string; config: RankConfig }) {
                 </thead>
                 <tbody>
                   {events.map((e) => (
-                    <tr key={e.id} className="border-t border-neutral-100">
+                    <tr key={e.id} className="border-t border-border">
                       <td className="px-4 py-2 capitalize">{e.eventType.replace(/_/g, ' ')}</td>
                       <td className="px-4 py-2">{e.message}</td>
-                      <td className="px-4 py-2 text-xs text-neutral-500">
+                      <td className="px-4 py-2 text-xs text-muted-foreground">
                         {formatDate(e.createdAt)}
                       </td>
                       <td className="px-4 py-2">{e.acknowledged === 1 ? 'Acknowledged' : 'New'}</td>
@@ -1181,7 +1182,7 @@ function AlertsTab({ orgId, config }: { orgId: string; config: RankConfig }) {
                           <button
                             type="button"
                             onClick={() => void acknowledge(e.id)}
-                            className="text-brand-700 hover:underline"
+                            className="text-primary hover:underline"
                           >
                             Acknowledge
                           </button>
@@ -1273,17 +1274,17 @@ function SettingsTab({
 
   return (
     <div>
-      <div className="rounded-xl border border-neutral-200 bg-white p-4">
-        <h3 className="text-sm font-semibold text-neutral-900">New configuration</h3>
+      <div className="rounded-xl border border-border bg-card p-4">
+        <h3 className="text-sm font-semibold text-foreground">New configuration</h3>
         <div className="mt-3">
           <CreateConfigForm orgId={orgId} projectId={projectId} onCreated={onChanged} />
         </div>
       </div>
 
-      <h3 className="mt-6 text-sm font-semibold text-neutral-900">Configurations</h3>
-      <div className="mt-2 overflow-x-auto rounded-xl border border-neutral-200 bg-white">
+      <h3 className="mt-6 text-sm font-semibold text-foreground">Configurations</h3>
+      <div className="mt-2 overflow-x-auto rounded-xl border border-border bg-card">
         <table className="w-full text-left text-sm">
-          <thead className="bg-neutral-50 text-xs text-neutral-500 uppercase">
+          <thead className="bg-muted/40 text-xs text-muted-foreground uppercase">
             <tr>
               <th className="px-4 py-2">Name</th>
               <th className="px-4 py-2">Domain</th>
@@ -1300,14 +1301,16 @@ function SettingsTab({
           </thead>
           <tbody>
             {configs.map((c) => (
-              <tr key={c.id} className="border-t border-neutral-100">
-                <td className="px-4 py-2 font-medium text-neutral-900">{c.name}</td>
+              <tr key={c.id} className="border-t border-border">
+                <td className="px-4 py-2 font-medium text-foreground">{c.name}</td>
                 <td className="px-4 py-2">{c.targetDomain}</td>
                 <td className="px-4 py-2">{c.locationName}</td>
                 <td className="px-4 py-2">{languageName(c.languageCode)}</td>
                 <td className="px-4 py-2 capitalize">{c.deviceType}</td>
                 <td className="px-4 py-2 capitalize">{c.frequency}</td>
-                <td className="px-4 py-2 text-xs text-neutral-500">{formatDate(c.nextRunAt)}</td>
+                <td className="px-4 py-2 text-xs text-muted-foreground">
+                  {formatDate(c.nextRunAt)}
+                </td>
                 <td className="px-4 py-2 capitalize">{c.status}</td>
                 <td className="px-4 py-2 text-right">
                   <div className="flex justify-end gap-2 text-xs">
@@ -1315,14 +1318,14 @@ function SettingsTab({
                       type="button"
                       onClick={() => void exportCsv(c)}
                       disabled={exporting}
-                      className="text-brand-700 hover:underline disabled:opacity-50"
+                      className="text-primary hover:underline disabled:opacity-50"
                     >
                       {exporting ? 'Exporting…' : 'Export CSV'}
                     </button>
                     <button
                       type="button"
                       onClick={() => void toggleStatus(c)}
-                      className="text-neutral-500 hover:underline"
+                      className="text-muted-foreground hover:underline"
                     >
                       {c.status === 'active' ? 'Pause' : 'Resume'}
                     </button>
@@ -1398,24 +1401,24 @@ function CreateConfigForm({
   return (
     <div className="grid gap-3 md:grid-cols-2">
       <div>
-        <label className="block text-xs font-medium text-neutral-600" htmlFor="rc-name">
+        <label className="block text-xs font-medium text-muted-foreground" htmlFor="rc-name">
           Configuration name
         </label>
         <input
           id="rc-name"
-          className="mt-1 w-full rounded-md border border-neutral-300 px-3 py-2 text-sm"
+          className="mt-1 w-full rounded-md border border-input px-3 py-2 text-sm"
           value={name}
           onChange={(e) => setName(e.target.value)}
           placeholder="Main domain — US"
         />
       </div>
       <div>
-        <label className="block text-xs font-medium text-neutral-600" htmlFor="rc-domain">
+        <label className="block text-xs font-medium text-muted-foreground" htmlFor="rc-domain">
           Target domain
         </label>
         <input
           id="rc-domain"
-          className="mt-1 w-full rounded-md border border-neutral-300 px-3 py-2 text-sm"
+          className="mt-1 w-full rounded-md border border-input px-3 py-2 text-sm"
           value={targetDomain}
           onChange={(e) => setTargetDomain(e.target.value)}
           placeholder="example.com"
@@ -1423,12 +1426,12 @@ function CreateConfigForm({
       </div>
       <div className="grid grid-cols-2 gap-3">
         <div>
-          <label className="block text-xs font-medium text-neutral-600" htmlFor="rc-location">
+          <label className="block text-xs font-medium text-muted-foreground" htmlFor="rc-location">
             Location
           </label>
           <select
             id="rc-location"
-            className="mt-1 w-full rounded-md border border-neutral-300 px-3 py-2 text-sm"
+            className="mt-1 w-full rounded-md border border-input px-3 py-2 text-sm"
             value={locationCode}
             onChange={(e) => setLocationCode(Number(e.target.value))}
           >
@@ -1440,12 +1443,12 @@ function CreateConfigForm({
           </select>
         </div>
         <div>
-          <label className="block text-xs font-medium text-neutral-600" htmlFor="rc-language">
+          <label className="block text-xs font-medium text-muted-foreground" htmlFor="rc-language">
             Language
           </label>
           <select
             id="rc-language"
-            className="mt-1 w-full rounded-md border border-neutral-300 px-3 py-2 text-sm"
+            className="mt-1 w-full rounded-md border border-input px-3 py-2 text-sm"
             value={languageCode}
             onChange={(e) => setLanguageCode(e.target.value)}
           >
@@ -1459,10 +1462,10 @@ function CreateConfigForm({
       </div>
       <div className="grid grid-cols-3 gap-3">
         <div>
-          <span className="block text-xs font-medium text-neutral-600">Device</span>
+          <span className="block text-xs font-medium text-muted-foreground">Device</span>
           <select
             aria-label="Device type"
-            className="mt-1 w-full rounded-md border border-neutral-300 px-3 py-2 text-sm"
+            className="mt-1 w-full rounded-md border border-input px-3 py-2 text-sm"
             value={deviceType}
             onChange={(e) => setDeviceType(e.target.value as 'desktop' | 'mobile')}
           >
@@ -1471,10 +1474,10 @@ function CreateConfigForm({
           </select>
         </div>
         <div>
-          <span className="block text-xs font-medium text-neutral-600">Frequency</span>
+          <span className="block text-xs font-medium text-muted-foreground">Frequency</span>
           <select
             aria-label="Check frequency"
-            className="mt-1 w-full rounded-md border border-neutral-300 px-3 py-2 text-sm"
+            className="mt-1 w-full rounded-md border border-input px-3 py-2 text-sm"
             value={frequency}
             onChange={(e) => setFrequency(e.target.value as 'daily' | 'weekly')}
           >
@@ -1483,7 +1486,7 @@ function CreateConfigForm({
           </select>
         </div>
         <div>
-          <label className="block text-xs font-medium text-neutral-600" htmlFor="rc-depth">
+          <label className="block text-xs font-medium text-muted-foreground" htmlFor="rc-depth">
             Depth
           </label>
           <input
@@ -1491,7 +1494,7 @@ function CreateConfigForm({
             type="number"
             min={10}
             max={700}
-            className="mt-1 w-full rounded-md border border-neutral-300 px-3 py-2 text-sm"
+            className="mt-1 w-full rounded-md border border-input px-3 py-2 text-sm"
             value={depth}
             onChange={(e) => setDepth(Number(e.target.value))}
           />
@@ -1508,7 +1511,7 @@ function CreateConfigForm({
           type="button"
           onClick={() => void submit()}
           disabled={saving}
-          className="rounded-md bg-brand-600 px-4 py-2 text-sm font-medium text-white hover:bg-brand-700 disabled:opacity-50"
+          className="rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:bg-primary/90 disabled:opacity-50"
         >
           {saving ? 'Creating…' : 'Create configuration'}
         </button>

@@ -12,6 +12,8 @@ export type ApiErrorCode =
   | 'forbidden'
   | 'not_found'
   | 'conflict'
+  | 'quota_exceeded'
+  | 'provider_not_configured'
   | 'rate_limited'
   | 'internal_error'
   | 'not_implemented';
@@ -23,6 +25,8 @@ const STATUS_BY_CODE: Record<ApiErrorCode, number> = {
   forbidden: 403,
   not_found: 404,
   conflict: 409,
+  quota_exceeded: 402,
+  provider_not_configured: 503,
   rate_limited: 429,
   internal_error: 500,
   not_implemented: 503,

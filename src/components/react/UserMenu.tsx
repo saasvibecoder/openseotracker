@@ -47,29 +47,30 @@ export default function UserMenu({ name, email }: UserMenuProps) {
         onClick={() => setOpen((v) => !v)}
         aria-haspopup="menu"
         aria-expanded={open}
-        className="flex items-center gap-2 rounded-full focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
+        aria-label={`Account menu for ${name}`}
+        className="flex items-center gap-2 rounded-full focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
       >
-        <span className="flex h-8 w-8 items-center justify-center rounded-full bg-brand-600 text-xs font-semibold text-white">
+        <span className="flex h-8 w-8 items-center justify-center rounded-full bg-primary text-xs font-semibold text-primary-foreground">
           {initials || '?'}
         </span>
-        <span className="hidden text-sm text-neutral-700 sm:block">{name}</span>
+        <span className="hidden text-sm text-foreground sm:block">{name}</span>
       </button>
 
       {open && (
         <div
           role="menu"
-          className="absolute right-0 z-10 mt-2 w-56 rounded-md border border-neutral-200 bg-white py-1 shadow-lg"
+          className="absolute right-0 z-10 mt-2 w-56 rounded-md border border-border bg-popover py-1 text-popover-foreground shadow-overlay"
         >
-          <div className="border-b border-neutral-100 px-4 py-2">
-            <p className="truncate text-sm font-medium text-neutral-900">{name}</p>
-            <p className="truncate text-xs text-neutral-500">{email}</p>
+          <div className="border-b border-border px-4 py-2">
+            <p className="truncate text-sm font-medium text-foreground">{name}</p>
+            <p className="truncate text-xs text-muted-foreground">{email}</p>
           </div>
-          {error && <p className="px-4 py-2 text-xs text-red-600">{error}</p>}
+          {error && <p className="px-4 py-2 text-xs text-destructive">{error}</p>}
           <button
             type="button"
             role="menuitem"
             onClick={logout}
-            className="block w-full px-4 py-2 text-left text-sm text-neutral-700 hover:bg-neutral-100"
+            className="block w-full px-4 py-2 text-left text-sm text-foreground hover:bg-muted"
           >
             Sign out
           </button>

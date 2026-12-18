@@ -13,16 +13,16 @@ export function FormField({ label, error, hint, children }: FormFieldProps) {
   const invalid = Boolean(error);
   return (
     <div>
-      <label htmlFor={id} className="mb-1 block text-sm font-medium text-neutral-700">
+      <label htmlFor={id} className="mb-1 block text-sm font-medium text-foreground">
         {label}
       </label>
       {children(id, invalid)}
       {error ? (
-        <p className="mt-1 text-xs text-red-600" role="alert">
+        <p className="mt-1 text-xs text-destructive" role="alert">
           {error}
         </p>
       ) : hint ? (
-        <p className="mt-1 text-xs text-neutral-500">{hint}</p>
+        <p className="mt-1 text-xs text-muted-foreground">{hint}</p>
       ) : null}
     </div>
   );
@@ -56,10 +56,10 @@ export function TextInput({
       id={id}
       type={type}
       aria-invalid={invalid || undefined}
-      className={`w-full rounded-md border px-3 py-2 text-sm shadow-sm focus:ring-2 focus:outline-none ${
+      className={`w-full rounded-md border px-3 py-2 text-sm shadow-card focus:ring-2 focus:outline-none ${
         invalid
-          ? 'border-red-400 focus:border-red-500 focus:ring-red-500/30'
-          : 'border-neutral-300 focus:border-brand-500 focus:ring-brand-500/30'
+          ? 'border-destructive focus:border-destructive focus:ring-destructive/40'
+          : 'border-input focus:border-primary focus:ring-ring/40'
       }`}
       {...rest}
       onChange={
@@ -78,7 +78,7 @@ export function SubmitButton({ pending, children }: { pending?: boolean; childre
     <button
       type="submit"
       disabled={pending}
-      className="w-full cursor-pointer rounded-md bg-brand-600 px-4 py-2 text-sm font-medium text-white transition hover:bg-brand-700 disabled:cursor-not-allowed disabled:opacity-60"
+      className="w-full cursor-pointer rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition hover:bg-primary/90 disabled:cursor-not-allowed disabled:opacity-60"
     >
       {pending ? 'Working…' : children}
     </button>
@@ -88,7 +88,7 @@ export function SubmitButton({ pending, children }: { pending?: boolean; childre
 export function FormError({ message }: { message?: string | null }) {
   if (!message) return null;
   return (
-    <p className="rounded-md bg-red-50 px-3 py-2 text-sm text-red-700" role="alert">
+    <p className="rounded-md bg-destructive/10 px-3 py-2 text-sm text-destructive" role="alert">
       {message}
     </p>
   );

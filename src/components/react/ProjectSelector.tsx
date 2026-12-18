@@ -56,7 +56,7 @@ export default function ProjectSelector({ orgId }: { orgId: string | null }) {
   }
 
   if (error) {
-    return <p className="px-1 py-2 text-xs text-red-600">{error}</p>;
+    return <p className="px-1 py-2 text-xs text-destructive">{error}</p>;
   }
 
   return (
@@ -66,7 +66,7 @@ export default function ProjectSelector({ orgId }: { orgId: string | null }) {
         onClick={() => setOpen((v) => !v)}
         aria-haspopup="listbox"
         aria-expanded={open}
-        className="flex w-full items-center justify-between rounded-md border border-neutral-200 bg-white px-3 py-2 text-sm text-neutral-700 hover:bg-neutral-50"
+        className="flex w-full items-center justify-between rounded-md border border-border bg-card px-3 py-2 text-sm text-foreground hover:bg-muted"
       >
         <span className="truncate">{orgId && projects === null ? 'Loading…' : 'Projects'}</span>
         <svg
@@ -84,10 +84,10 @@ export default function ProjectSelector({ orgId }: { orgId: string | null }) {
       {open && (
         <div
           role="listbox"
-          className="absolute bottom-full left-0 z-10 mb-1 w-full rounded-md border border-neutral-200 bg-white py-1 shadow-lg"
+          className="absolute bottom-full left-0 z-10 mb-1 w-full rounded-md border border-border bg-card py-1 shadow-lg"
         >
           {orgId === null || projects === null || projects.length === 0 ? (
-            <p className="px-3 py-2 text-xs text-neutral-500">
+            <p className="px-3 py-2 text-xs text-muted-foreground">
               No projects yet. Create one on the projects page.
             </p>
           ) : (
@@ -98,7 +98,7 @@ export default function ProjectSelector({ orgId }: { orgId: string | null }) {
                 role="option"
                 aria-selected={false}
                 onClick={() => select(project.id)}
-                className="block w-full truncate px-3 py-2 text-left text-sm text-neutral-700 hover:bg-neutral-100"
+                className="block w-full truncate px-3 py-2 text-left text-sm text-foreground hover:bg-muted"
               >
                 {project.name}
               </button>

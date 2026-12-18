@@ -14,6 +14,12 @@ export type ProviderErrorCode =
   | 'PROVIDER_UNAVAILABLE'
   | 'PROVIDER_TIMEOUT'
   | 'NO_RESULTS'
+  | 'AI_UNAUTHORIZED'
+  | 'AI_RATE_LIMITED'
+  | 'AI_TIMEOUT'
+  | 'AI_UNAVAILABLE'
+  | 'AI_BAD_REQUEST'
+  | 'AI_UNKNOWN'
   | 'UNKNOWN_PROVIDER_ERROR';
 
 export class ProviderError extends Error {
@@ -132,6 +138,256 @@ export interface KeywordResearchProvider {
 }
 
 // ---------------------------------------------------------------------------
+// Backlinks provider (Phase 6) — DataForSEO Backlinks API
+// ---------------------------------------------------------------------------
+
+export type BacklinkStatusType = 'all' | 'live' | 'lost';
+export type TimeseriesGroupRange = 'day' | 'week' | 'month';
+
+export interface BacklinkSummaryInput {
+  target: string;
+  includeSubdomains?: boolean;
+  includeIndirectLinks?: boolean;
+  backlinkStatusType?: BacklinkStatusType;
+  excludeInternalBacklinks?: boolean;
+}
+
+/** All numeric metrics are null when the provider did not return them. */
+export interface NormalizedBacklinkSummary {
+  target: string;
+  backlinks: number | null;
+  referringDomains: number | null;
+  referringMainDomains: number | null;
+  referringPages: number | null;
+  referringIps: number | null;
+  referringSubnets: number | null;
+  dofollowBacklinks: number | null;
+  nofollowBacklinks: number | null;
+  brokenBacklinks: number | null;
+  brokenPages: number | null;
+  newBacklinks: number | null;
+  lostBacklinks: number | null;
+  newReferringDomains: number | null;
+  lostReferringDomains: number | null;
+  backlinkRank: number | null;
+  backlinkSpamScore: number | null;
+  targetSpamScore: number | null;
+  linkTypes: Record<string, number>;
+  linkFlags: Record<string, number>;
+  tldDistribution: Record<string, number>;
+  platformTypes: Record<string, number>;
+  semanticLocations: Record<string, number>;
+  crawledPages: number | null;
+}
+
+export interface BacklinkRecordsInput {
+  target: string;
+  limit?: number;
+  offset?: number;
+  backlinkStatusType?: BacklinkStatusType;
+  includeSubdomains?: boolean;
+  includeIndirectLinks?: boolean;
+  excludeInternalBacklinks?: boolean;
+  /** 'new' or 'lost' restrict the listing to those links. */
+  statusFilter?: 'new' | 'lost';
+  /** Provider filter: only links whose target matches `domain`. */
+  targetDomainFilter?: string;
+}
+
+export interface NormalizedBacklinkRecord {
+  sourceUrl: string;
+  sourceDomain: string;
+  targetUrl: string;
+  anchorText: string | null;
+  linkType: string | null;
+  linkAttributes: Record<string, unknown> | null;
+  dofollow: boolean | null;
+  backlinkRank: number | null;
+  pageFromRank: number | null;
+  domainFromRank: number | null;
+  spamScore: number | null;
+  semanticLocation: string | null;
+  isNew: boolean | null;
+  isLost: boolean | null;
+  isBroken: boolean | null;
+  firstSeen: string | null;
+  lastSeen: string | null;
+  raw: Record<string, unknown>;
+}
+
+export interface NormalizedBacklinkPage {
+  target: string;
+  total: number | null;
+  nextOffset: number | null;
+  items: NormalizedBacklinkRecord[];
+}
+
+export interface ReferringDomainsInput {
+  target: string;
+  limit?: number;
+  offset?: number;
+  backlinkStatusType?: BacklinkStatusType;
+  includeSubdomains?: boolean;
+  excludeInternalBacklinks?: boolean;
+}
+
+export interface NormalizedReferringDomain {
+  domain: string;
+  normalizedDomain: string;
+  domainRank: number | null;
+  backlinksCount: number | null;
+  referringPagesCount: number | null;
+  dofollowCount: number | null;
+  nofollowCount: number | null;
+  spamScore: number | null;
+  country: string | null;
+  tld: string | null;
+  platformType: string | null;
+  firstSeen: string | null;
+  lastSeen: string | null;
+  raw: Record<string, unknown>;
+}
+
+export interface NormalizedReferringDomainPage {
+  target: string;
+  total: number | null;
+  nextOffset: number | null;
+  items: NormalizedReferringDomain[];
+}
+
+export interface AnchorTextsInput {
+  target: string;
+  limit?: number;
+  offset?: number;
+  backlinkStatusType?: BacklinkStatusType;
+  includeSubdomains?: boolean;
+}
+
+export interface NormalizedAnchor {
+  anchorText: string;
+  backlinksCount: number | null;
+  referringDomainsCount: number | null;
+  referringPagesCount: number | null;
+  dofollowCount: number | null;
+  nofollowCount: number | null;
+  firstSeen: string | null;
+  lastSeen: string | null;
+  rank: number | null;
+  raw: Record<string, unknown>;
+}
+
+export interface NormalizedAnchorPage {
+  target: string;
+  total: number | null;
+  nextOffset: number | null;
+  items: NormalizedAnchor[];
+}
+
+export interface BacklinkCompetitorsInput {
+  target: string;
+  limit?: number;
+}
+
+export interface NormalizedBacklinkCompetitor {
+  domain: string;
+  normalizedDomain: string;
+  competitorRank: number | null;
+  intersectingReferringDomains: number | null;
+  backlinks: number | null;
+  providerDataDate: string | null;
+  raw: Record<string, unknown>;
+}
+
+export interface DomainIntersectionInput {
+  /** Ordered targets; index 0 is conventionally the analyzed target. */
+  targets: string[];
+  limit?: number;
+  excludeTargets?: string[];
+  includeSubdomains?: boolean;
+  excludeInternalBacklinks?: boolean;
+}
+
+export interface NormalizedDomainIntersectionItem {
+  domain: string;
+  normalizedDomain: string;
+  domainRank: number | null;
+  /** Backlink counts per 1-based target index, e.g. { "1": 12, "2": 3 }. */
+  targetBacklinkCounts: Record<string, number>;
+  firstSeen: string | null;
+  lastSeen: string | null;
+  raw: Record<string, unknown>;
+}
+
+export interface PageIntersectionInput {
+  /** Target pages/domains to compare against (competitors). */
+  targets: string[];
+  limit?: number;
+  includeSubdomains?: boolean;
+  excludeInternalBacklinks?: boolean;
+}
+
+export interface NormalizedPageIntersectionItem {
+  domain: string;
+  normalizedDomain: string;
+  sourceUrl: string | null;
+  /** Backlink detail per 1-based target index. */
+  targetLinks: Record<
+    string,
+    { targetUrl: string | null; anchorText: string | null; dofollow: boolean | null }
+  >;
+  domainRank: number | null;
+  pageFromRank: number | null;
+  spamScore: number | null;
+  firstSeen: string | null;
+  lastSeen: string | null;
+  raw: Record<string, unknown>;
+}
+
+export interface BacklinkTimeseriesInput {
+  target: string;
+  dateFrom: string;
+  dateTo: string;
+  groupRange: TimeseriesGroupRange;
+}
+
+export interface NormalizedTimeseriesPoint {
+  date: string;
+  backlinks: number | null;
+  referringDomains: number | null;
+  raw: Record<string, unknown>;
+}
+
+export interface NormalizedNewLostPoint {
+  date: string;
+  newBacklinks: number | null;
+  lostBacklinks: number | null;
+  newReferringDomains: number | null;
+  lostReferringDomains: number | null;
+  raw: Record<string, unknown>;
+}
+
+/**
+ * Backlinks provider surface (DataForSEO Backlinks API v3).
+ * Implemented by the same DataForSEOProvider used for keyword research.
+ */
+export interface BacklinksProvider {
+  readonly name: string;
+  takeLastUsage?(): ProviderUsageInfo | null;
+  getBacklinkSummary(input: BacklinkSummaryInput): Promise<NormalizedBacklinkSummary>;
+  getBacklinks(input: BacklinkRecordsInput): Promise<NormalizedBacklinkPage>;
+  getReferringDomains(input: ReferringDomainsInput): Promise<NormalizedReferringDomainPage>;
+  getAnchorTexts(input: AnchorTextsInput): Promise<NormalizedAnchorPage>;
+  discoverBacklinkCompetitors(
+    input: BacklinkCompetitorsInput,
+  ): Promise<NormalizedBacklinkCompetitor[]>;
+  getDomainIntersection(
+    input: DomainIntersectionInput,
+  ): Promise<NormalizedDomainIntersectionItem[]>;
+  getPageIntersection(input: PageIntersectionInput): Promise<NormalizedPageIntersectionItem[]>;
+  getBacklinkTimeseries(input: BacklinkTimeseriesInput): Promise<NormalizedTimeseriesPoint[]>;
+  getNewLostBacklinkTimeseries(input: BacklinkTimeseriesInput): Promise<NormalizedNewLostPoint[]>;
+}
+
 // Competitor analysis (Phase 4) — DataForSEO Labs
 // ---------------------------------------------------------------------------
 

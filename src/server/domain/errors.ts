@@ -47,3 +47,23 @@ export class ConflictError extends DomainError {
     this.name = 'ConflictError';
   }
 }
+
+/** Thrown when a plan's hard usage limit would be exceeded. */
+export class QuotaExceededError extends DomainError {
+  constructor(
+    message: string,
+    public readonly metric: string,
+    public readonly limit: number,
+  ) {
+    super(message);
+    this.name = 'QuotaExceededError';
+  }
+}
+
+/** Thrown when a billing operation requires a configured payment provider. */
+export class ProviderNotConfiguredError extends DomainError {
+  constructor(message = 'Payment provider is not configured') {
+    super(message);
+    this.name = 'ProviderNotConfiguredError';
+  }
+}

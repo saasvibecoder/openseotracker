@@ -75,3 +75,8 @@ as 422 with per-field `details: [{ path, message }]`.
   `/configs/:id/runs` (GET), `/runs/:id` (GET), `/configs/:id/exports` (POST),
   `/exports/:id` (GET), `/exports/:id/download` (GET). Long analyses return
   `202 { run }` and are polled via the runs endpoints.
+- Backlink analysis (Phase 6): `/api/backlinks/*` — full list in Doc/BACKLINK-ANALYSIS.md §6
+- AI integration (Phase 7): `/api/ai/providers*`, `/api/ai-visibility/*`,
+  `/api/assistant/*`, `/api/mcp` (JSON-RPC 2.0, bearer token) — full list in
+  Doc/AI-INTEGRATION.md §8
+- Billing/usage (Phase 8): `/api/billing/*` (incl. signature-verified `/api/billing/webhooks/stripe`), `/api/usage`, `/api/admin/jobs/metrics` — full list in Doc/BILLING.md §3. New error codes: `quota_exceeded` (402), `provider_not_configured` (503).

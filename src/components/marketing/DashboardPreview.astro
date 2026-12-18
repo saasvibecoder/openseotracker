@@ -1,0 +1,100 @@
+---
+/**
+ * Static, Astro-rendered mock of the OpenSeoTracker dashboard for the hero.
+ * All figures below are DEMONSTRATION DATA, clearly labelled in the UI.
+ * They must never be replaced with real customer metrics.
+ */
+const keywords = [
+  { term: 'rank tracking tool', position: 4, change: 2 },
+  { term: 'seo site audit', position: 7, change: -1 },
+  { term: 'backlink monitor', position: 12, change: 3 },
+];
+
+const demoSeries = [38, 42, 40, 47, 51, 49, 55, 58, 54, 61, 64, 62];
+const max = Math.max(...demoSeries);
+const points = demoSeries
+  .map((v, i) => `${(i / (demoSeries.length - 1)) * 100},${100 - (v / max) * 90}`)
+  .join(' ');
+---
+
+<div class="overflow-hidden rounded-xl border border-border bg-card shadow-overlay">
+  <div class="flex items-center gap-1.5 border-b border-border px-4 py-3">
+    <span class="h-2.5 w-2.5 rounded-full bg-destructive/60"></span>
+    <span class="h-2.5 w-2.5 rounded-full bg-warning/60"></span>
+    <span class="h-2.5 w-2.5 rounded-full bg-success/60"></span>
+    <span class="ml-3 truncate text-xs text-muted-foreground">OpenSeoTracker — Dashboard</span>
+    <span class="ml-auto rounded-full border border-border px-2 py-0.5 text-[10px] font-medium tracking-wide text-muted-foreground uppercase">
+      Demonstration data
+    </span>
+  </div>
+
+  <div class="grid grid-cols-3 gap-3 p-4">
+    {[
+      { label: 'Tracked keywords', value: '128' },
+      { label: 'Avg. position', value: '8.4' },
+      { label: 'In top 10', value: '46' },
+    ].map((card) => (
+      <div class="rounded-lg border border-border bg-background p-3">
+        <p class="text-[11px] text-muted-foreground">{card.label}</p>
+        <p class="mt-1 text-xl font-bold text-foreground">{card.value}</p>
+      </div>
+    ))}
+  </div>
+
+  <div class="px-4 pb-2">
+    <div class="rounded-lg border border-border bg-background p-4">
+      <div class="flex items-center justify-between">
+        <p class="text-xs font-medium text-foreground">Visibility trend</p>
+        <p class="text-[11px] text-muted-foreground">Last 12 weeks · demo</p>
+      </div>
+      <svg
+        viewBox="0 0 100 100"
+        preserveAspectRatio="none"
+        class="mt-3 h-24 w-full"
+        aria-hidden="true"
+      >
+        <polyline
+          points={points}
+          fill="none"
+          stroke="var(--color-brand-500)"
+          stroke-width="2.5"
+          stroke-linejoin="round"
+          vector-effect="non-scaling-stroke"
+        />
+      </svg>
+    </div>
+  </div>
+
+  <div class="p-4">
+    <div class="overflow-hidden rounded-lg border border-border bg-background">
+      <table class="w-full text-left text-xs">
+        <thead>
+          <tr class="border-b border-border text-muted-foreground">
+            <th class="px-3 py-2 font-medium">Keyword</th>
+            <th class="px-3 py-2 font-medium">Position</th>
+            <th class="px-3 py-2 font-medium">Change</th>
+          </tr>
+        </thead>
+        <tbody>
+          {keywords.map((row) => (
+            <tr class="border-b border-border last:border-0">
+              <td class="px-3 py-2 text-foreground">{row.term}</td>
+              <td class="px-3 py-2 font-medium text-foreground">#{row.position}</td>
+              <td
+                class:list={[
+                  'px-3 py-2 font-medium',
+                  row.change >= 0 ? 'text-success' : 'text-destructive',
+                ]}
+              >
+                {row.change >= 0 ? `+${row.change}` : row.change}
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    <p class="mt-3 text-center text-[11px] text-muted-foreground">
+      Interface preview with demonstration data — not live customer metrics.
+    </p>
+  </div>
+</div>

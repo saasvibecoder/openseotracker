@@ -2,6 +2,25 @@ import type { ZodSafeParseResult } from 'zod';
 import { keywordItemSchema, serpResultSchema } from './schemas';
 
 import {
+  backlinkCompetitorsRequest,
+  backlinkSummaryRequest,
+  backlinksRequest,
+  anchorsRequest,
+  domainIntersectionRequest,
+  normalizeAnchorsPage,
+  normalizeBacklinkCompetitors,
+  normalizeBacklinkPage,
+  normalizeBacklinkSummary,
+  normalizeDomainIntersection,
+  normalizeNewLostTimeseries,
+  normalizePageIntersection,
+  normalizeReferringDomainsPage,
+  normalizeTimeseries,
+  pageIntersectionRequest,
+  referringDomainsRequest,
+  timeseriesRequest,
+} from './backlinks';
+import {
   classifyHttp,
   extractTaskResult,
   metricsRequest,
@@ -45,13 +64,30 @@ import {
 import { ProviderConcurrencyLimiter } from '../concurrency';
 import {
   ProviderError,
+  type AnchorTextsInput,
+  type BacklinkCompetitorsInput,
+  type BacklinkRecordsInput,
+  type BacklinkSummaryInput,
+  type BacklinkTimeseriesInput,
+  type DomainIntersectionInput,
   type KeywordMetricsInput,
   type KeywordResearchProvider,
   type KeywordSuggestionsInput,
+  type NormalizedAnchorPage,
+  type NormalizedBacklinkCompetitor,
+  type NormalizedBacklinkPage,
+  type NormalizedBacklinkSummary,
+  type NormalizedDomainIntersectionItem,
   type NormalizedKeywordResult,
+  type NormalizedNewLostPoint,
+  type NormalizedPageIntersectionItem,
+  type NormalizedReferringDomainPage,
   type NormalizedSerpResult,
+  type NormalizedTimeseriesPoint,
+  type PageIntersectionInput,
   type ProviderConnectionResult,
   type ProviderUsageInfo,
+  type ReferringDomainsInput,
   type SerpResearchInput,
 } from '../types';
 
@@ -218,6 +254,80 @@ export class DataForSEOProvider implements KeywordResearchProvider, CompetitorAn
       this.name,
       retrievedAt,
     );
+  }
+
+  // -------------------------------------------------------------------------
+  // Backlinks API (Phase 6) — same client, auth, limiter and retry policy.
+  // -------------------------------------------------------------------------
+
+  async getBacklinkSummary(input: BacklinkSummaryInput): Promise<NormalizedBacklinkSummary> {
+    const outcome = await this.call('/backlinks/summary/live', backlinkSummaryRequest(input));
+    return normalizeBacklinkSummary(outcome.result[0] ?? {}, input.target);
+  }
+
+  async getBacklinks(input: BacklinkRecordsInput): Promise<NormalizedBacklinkPage> {
+    const outcome = await this.call('/backlinks/backlinks/live', backlinksRequest(input));
+    return normalizeBacklinkPage(outcome.result[0] ?? {}, input.target);
+  }
+
+  async getReferringDomains(input: ReferringDomainsInput): Promise<NormalizedReferringDomainPage> {
+    const outcome = await this.call(
+      '/backlinks/referring_domains/live',
+      referringDomainsRequest(input),
+    );
+    return normalizeReferringDomainsPage(outcome.result[0] ?? {}, input.target);
+  }
+
+  async getAnchorTexts(input: AnchorTextsInput): Promise<NormalizedAnchorPage> {
+    const outcome = await this.call('/backlinks/anchors/live', anchorsRequest(input));
+    return normalizeAnchorsPage(outcome.result[0] ?? {}, input.target);
+  }
+
+  async discoverBacklinkCompetitors(
+    input: BacklinkCompetitorsInput,
+  ): Promise<NormalizedBacklinkCompetitor[]> {
+    const outcome = await this.call(
+      '/backlinks/competitors/live',
+      backlinkCompetitorsRequest(input),
+    );
+    return normalizeBacklinkCompetitors(outcome.result);
+  }
+
+  async getDomainIntersection(
+    input: DomainIntersectionInput,
+  ): Promise<NormalizedDomainIntersectionItem[]> {
+    const outcome = await this.call(
+      '/backlinks/domain_intersection/live',
+      domainIntersectionRequest(input),
+    );
+    return normalizeDomainIntersection(outcome.result, input.targets.length);
+  }
+
+  async getPageIntersection(
+    input: PageIntersectionInput,
+  ): Promise<NormalizedPageIntersectionItem[]> {
+    const outcome = await this.call(
+      '/backlinks/page_intersection/live',
+      pageIntersectionRequest(input),
+    );
+    return normalizePageIntersection(outcome.result, input.targets.length);
+  }
+
+  async getBacklinkTimeseries(
+    input: BacklinkTimeseriesInput,
+  ): Promise<NormalizedTimeseriesPoint[]> {
+    const outcome = await this.call('/backlinks/timeseries_summary/live', timeseriesRequest(input));
+    return normalizeTimeseries(outcome.result);
+  }
+
+  async getNewLostBacklinkTimeseries(
+    input: BacklinkTimeseriesInput,
+  ): Promise<NormalizedNewLostPoint[]> {
+    const outcome = await this.call(
+      '/backlinks/timeseries_new_lost_summary/live',
+      timeseriesRequest(input),
+    );
+    return normalizeNewLostTimeseries(outcome.result);
   }
 
   async validateConnection(): Promise<ProviderConnectionResult> {
