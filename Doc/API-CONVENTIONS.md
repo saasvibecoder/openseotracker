@@ -63,3 +63,15 @@ as 422 with per-field `details: [{ path, message }]`.
 - Auth/tenant: `/api/auth/*`, `/api/me`, `/api/organizations*`, `/api/audit-events`, `/api/jobs/*`
 - Keyword research (Phase 2): `/api/keyword-research/*`, `/api/admin/providers/dataforseo/test`
 - Rank tracking (Phase 3): `/api/rank-tracking/*` — full list in Doc/RANK-TRACKING.md §7
+- Competitor analysis (Phase 4): `/api/competitor-analysis/configs` (POST/GET),
+  `/configs/:id` (GET/PATCH/DELETE), `/configs/:id/status` (POST),
+  `/configs/:id/discover` (POST), `/configs/:id/discoveries` (GET),
+  `/discoveries/:id` (GET), `/configs/:id/discovery-results/:rid/review` (POST),
+  `/configs/:id/competitors` (GET/POST), `/competitors/:id` (PATCH/DELETE),
+  `/configs/:id/domain-comparison` (POST), `/configs/:id/keyword-collection`
+  (POST), `/configs/:id/keyword-gap` (POST), `/configs/:id/historical` (POST),
+  `/configs/:id/overview` (GET), `/configs/:id/gaps` (GET),
+  `/configs/:id/opportunities` (GET), `/opportunities/:id` (PATCH),
+  `/configs/:id/runs` (GET), `/runs/:id` (GET), `/configs/:id/exports` (POST),
+  `/exports/:id` (GET), `/exports/:id/download` (GET). Long analyses return
+  `202 { run }` and are polled via the runs endpoints.

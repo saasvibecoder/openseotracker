@@ -58,6 +58,35 @@ import {
   handleUpdateRankConfig,
   handleUpdateRankKeyword,
 } from './rank-tracking-handlers';
+import {
+  handleAddCompetitor,
+  handleCreateCompetitorConfig,
+  handleCreateCompetitorExport,
+  handleDeleteCompetitor,
+  handleDeleteCompetitorConfig,
+  handleDownloadCompetitorExport,
+  handleGetCompetitorConfig,
+  handleGetCompetitorExport,
+  handleGetCompetitorOverview,
+  handleGetCompetitorGaps,
+  handleGetCompetitorRun,
+  handleListCompetitorConfigs,
+  handleListCompetitorDiscoveries,
+  handleListCompetitorOpportunities,
+  handleListCompetitorRuns,
+  handleListCompetitors,
+  handleListDiscoveryResults,
+  handleReviewDiscoveryResult,
+  handleSetCompetitorConfigStatus,
+  handleStartCompetitorDiscovery,
+  handleStartDomainComparison,
+  handleStartHistorical,
+  handleStartKeywordCollection,
+  handleStartKeywordGap,
+  handleUpdateCompetitor,
+  handleUpdateCompetitorConfig,
+  handleUpdateCompetitorOpportunity,
+} from './competitor-analysis-handlers';
 import { jsonError } from './responses';
 import type { Logger } from '@/server/logging';
 
@@ -169,6 +198,19 @@ const EXACT_ROUTES: ExactRoute[] = [
     method: 'POST',
     path: '/api/rank-tracking/exports',
     handler: handleCreateRankExport,
+    auth: 'required',
+  },
+  // --- Competitor analysis (Phase 4) ---
+  {
+    method: 'POST',
+    path: '/api/competitor-analysis/configs',
+    handler: handleCreateCompetitorConfig,
+    auth: 'required',
+  },
+  {
+    method: 'GET',
+    path: '/api/competitor-analysis/configs',
+    handler: handleListCompetitorConfigs,
     auth: 'required',
   },
 ];
@@ -296,8 +338,162 @@ const RANK_PARAM_ROUTES: ParamRoute[] = [
   },
 ];
 
+const COMPETITOR_PARAM_ROUTES: ParamRoute[] = [
+  {
+    method: 'GET',
+    pattern: /^\/api\/competitor-analysis\/configs\/([^/]+)$/,
+    handler: handleGetCompetitorConfig,
+    auth: 'required',
+  },
+  {
+    method: 'PATCH',
+    pattern: /^\/api\/competitor-analysis\/configs\/([^/]+)$/,
+    handler: handleUpdateCompetitorConfig,
+    auth: 'required',
+  },
+  {
+    method: 'DELETE',
+    pattern: /^\/api\/competitor-analysis\/configs\/([^/]+)$/,
+    handler: handleDeleteCompetitorConfig,
+    auth: 'required',
+  },
+  {
+    method: 'POST',
+    pattern: /^\/api\/competitor-analysis\/configs\/([^/]+)\/status$/,
+    handler: handleSetCompetitorConfigStatus,
+    auth: 'required',
+  },
+  {
+    method: 'POST',
+    pattern: /^\/api\/competitor-analysis\/configs\/([^/]+)\/discover$/,
+    handler: handleStartCompetitorDiscovery,
+    auth: 'required',
+  },
+  {
+    method: 'GET',
+    pattern: /^\/api\/competitor-analysis\/configs\/([^/]+)\/discoveries$/,
+    handler: handleListCompetitorDiscoveries,
+    auth: 'required',
+  },
+  {
+    method: 'GET',
+    pattern: /^\/api\/competitor-analysis\/configs\/([^/]+)\/competitors$/,
+    handler: handleListCompetitors,
+    auth: 'required',
+  },
+  {
+    method: 'POST',
+    pattern: /^\/api\/competitor-analysis\/configs\/([^/]+)\/competitors$/,
+    handler: handleAddCompetitor,
+    auth: 'required',
+  },
+  {
+    method: 'POST',
+    pattern: /^\/api\/competitor-analysis\/configs\/([^/]+)\/domain-comparison$/,
+    handler: handleStartDomainComparison,
+    auth: 'required',
+  },
+  {
+    method: 'POST',
+    pattern: /^\/api\/competitor-analysis\/configs\/([^/]+)\/keyword-collection$/,
+    handler: handleStartKeywordCollection,
+    auth: 'required',
+  },
+  {
+    method: 'POST',
+    pattern: /^\/api\/competitor-analysis\/configs\/([^/]+)\/keyword-gap$/,
+    handler: handleStartKeywordGap,
+    auth: 'required',
+  },
+  {
+    method: 'POST',
+    pattern: /^\/api\/competitor-analysis\/configs\/([^/]+)\/historical$/,
+    handler: handleStartHistorical,
+    auth: 'required',
+  },
+  {
+    method: 'GET',
+    pattern: /^\/api\/competitor-analysis\/configs\/([^/]+)\/opportunities$/,
+    handler: handleListCompetitorOpportunities,
+    auth: 'required',
+  },
+  {
+    method: 'GET',
+    pattern: /^\/api\/competitor-analysis\/configs\/([^/]+)\/overview$/,
+    handler: handleGetCompetitorOverview,
+    auth: 'required',
+  },
+  {
+    method: 'GET',
+    pattern: /^\/api\/competitor-analysis\/configs\/([^/]+)\/gaps$/,
+    handler: handleGetCompetitorGaps,
+    auth: 'required',
+  },
+  {
+    method: 'GET',
+    pattern: /^\/api\/competitor-analysis\/configs\/([^/]+)\/runs$/,
+    handler: handleListCompetitorRuns,
+    auth: 'required',
+  },
+  {
+    method: 'POST',
+    pattern: /^\/api\/competitor-analysis\/configs\/([^/]+)\/exports$/,
+    handler: handleCreateCompetitorExport,
+    auth: 'required',
+  },
+  {
+    method: 'GET',
+    pattern: /^\/api\/competitor-analysis\/discoveries\/([^/]+)$/,
+    handler: handleListDiscoveryResults,
+    auth: 'required',
+  },
+  {
+    method: 'POST',
+    pattern: /^\/api\/competitor-analysis\/configs\/([^/]+)\/discovery-results\/([^/]+)\/review$/,
+    handler: handleReviewDiscoveryResult,
+    auth: 'required',
+  },
+  {
+    method: 'PATCH',
+    pattern: /^\/api\/competitor-analysis\/competitors\/([^/]+)$/,
+    handler: handleUpdateCompetitor,
+    auth: 'required',
+  },
+  {
+    method: 'DELETE',
+    pattern: /^\/api\/competitor-analysis\/competitors\/([^/]+)$/,
+    handler: handleDeleteCompetitor,
+    auth: 'required',
+  },
+  {
+    method: 'GET',
+    pattern: /^\/api\/competitor-analysis\/runs\/([^/]+)$/,
+    handler: handleGetCompetitorRun,
+    auth: 'required',
+  },
+  {
+    method: 'PATCH',
+    pattern: /^\/api\/competitor-analysis\/opportunities\/([^/]+)$/,
+    handler: handleUpdateCompetitorOpportunity,
+    auth: 'required',
+  },
+  {
+    method: 'GET',
+    pattern: /^\/api\/competitor-analysis\/exports\/([^/]+)\/download$/,
+    handler: handleDownloadCompetitorExport,
+    auth: 'required',
+  },
+  {
+    method: 'GET',
+    pattern: /^\/api\/competitor-analysis\/exports\/([^/]+)$/,
+    handler: handleGetCompetitorExport,
+    auth: 'required',
+  },
+];
+
 const PARAM_ROUTES: ParamRoute[] = [
   ...RANK_PARAM_ROUTES,
+  ...COMPETITOR_PARAM_ROUTES,
   {
     method: 'GET',
     pattern: /^\/api\/keyword-research\/exports\/([^/]+)\/download$/,

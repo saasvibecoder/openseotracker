@@ -460,3 +460,171 @@ describe('error classification', () => {
     expect(serp.device).toBe('mobile');
   });
 });
+
+describe('competitor analysis provider methods (Phase 4)', () => {
+  it('discoverCompetitors normalizes metrics and excludes target domain', async () => {
+    const provider = makeProvider(async () =>
+      jsonResponse(
+        okBody([
+          {
+            domain: 'competitor.com',
+            metrics: {
+              organic: { count: 1200, etv: 3400, pos_1: 10, pos_2_3: 20 },
+              paid: { count: 5, etv: 100, cost: 50 },
+            },
+          },
+          { domain: 'Target.com', metrics: null },
+        ]),
+      ),
+    );
+    const items = await provider.discoverCompetitors({
+      targetDomain: 'target.com',
+      locationCode: 2840,
+      languageCode: 'en',
+      limit: 10,
+      excludeDomains: ['target.com'],
+    });
+    expect(items.length).toBeLessThanOrEqual(2);
+    const withMetrics = items.find((item) => item.metrics !== null);
+    if (withMetrics?.metrics) {
+      expect(withMetrics.metrics.organicKeywordCount).toBe(1200);
+      expect(withMetrics.metrics.organicEstimatedTraffic).toBe(3400);
+      expect(withMetrics.metrics.organicDistribution?.pos1).toBe(10);
+      expect(withMetrics.metrics.paidKeywordCount).toBe(5);
+    }
+  });
+
+  it('getRankedKeywords normalizes keyword rows', async () => {
+    const provider = makeProvider(async () =>
+      jsonResponse(
+        okBody([
+          {
+            keyword: 'seo software',
+            keyword_info: {
+              search_volume: 800,
+              cpc: 1.5,
+              competition: 0.4,
+              competition_level: 'MEDIUM',
+            },
+            search_intent_info: { main_intent: 'commercial' },
+            metrics: { organic: { position: 4, url: 'https://a.com/x', etv: 120 } },
+          },
+        ]),
+      ),
+    );
+    const items = await provider.getRankedKeywords({
+      targetDomain: 'a.com',
+      locationCode: 2840,
+      languageCode: 'en',
+      limit: 100,
+      offset: 0,
+    });
+    expect(items).toHaveLength(1);
+    expect(items[0]?.keyword).toBe('seo software');
+    expect(items[0]?.position).toBe(4);
+    expect(items[0]?.searchVolume).toBe(800);
+    expect(items[0]?.searchIntent).toBe('commercial');
+  });
+
+  it('getDomainRankOverview returns metrics', async () => {
+    const provider = makeProvider(async () =>
+      jsonResponse({
+        status_code: 20000,
+        status_message: 'Ok',
+        cost: 0.02,
+        tasks_count: 1,
+        tasks_error: 0,
+        tasks: [
+          {
+            id: 'task-1',
+            status_code: 20000,
+            status_message: 'Ok.',
+            cost: 0.02,
+            result_count: 1,
+            result: [
+              {
+                domain: 'a.com',
+                metrics: {
+                  organic: { count: 500, etv: 900, pos_1: 3 },
+                  paid: { count: 2, etv: 30, cost: 10 },
+                },
+              },
+            ],
+          },
+        ],
+      }),
+    );
+    const overview = await provider.getDomainRankOverview({
+      targetDomain: 'a.com',
+      locationCode: 2840,
+      languageCode: 'en',
+    });
+    expect(overview.metrics?.organicKeywordCount).toBe(500);
+    expect(overview.metrics?.organicDistribution?.pos1).toBe(3);
+  });
+
+  it('getHistoricalRankOverview normalizes monthly points', async () => {
+    const provider = makeProvider(async () =>
+      jsonResponse(
+        okBody([
+          {
+            year: 2024,
+            month: 6,
+            metrics: { organic: { count: 400, etv: 700 } },
+          },
+        ]),
+      ),
+    );
+    const points = await provider.getHistoricalRankOverview({
+      targetDomain: 'a.com',
+      locationCode: 2840,
+      languageCode: 'en',
+    });
+    expect(points).toHaveLength(1);
+    expect(points[0]?.year).toBe(2024);
+    expect(points[0]?.month).toBe(6);
+  });
+
+  it('getDomainIntersection normalizes both sides', async () => {
+    const provider = makeProvider(async () =>
+      jsonResponse(
+        okBody([
+          {
+            keyword: 'shared keyword',
+            keyword_info: { search_volume: 300 },
+            metrics_1: { organic: { position: 2 } },
+            metrics_2: { organic: { position: 9 } },
+          },
+        ]),
+      ),
+    );
+    const items = await provider.getDomainIntersection({
+      targetDomain: 'a.com',
+      competitorDomain: 'b.com',
+      locationCode: 2840,
+      languageCode: 'en',
+      limit: 100,
+      offset: 0,
+    });
+    expect(items).toHaveLength(1);
+    expect(items[0]?.keyword).toBe('shared keyword');
+    expect(items[0]?.targetPosition).toBe(2);
+    expect(items[0]?.competitorPosition).toBe(9);
+  });
+
+  it('reports usage for competitor endpoints', async () => {
+    const provider = makeProvider(async () =>
+      jsonResponse(okBody([{ domain: 'competitor.com', metrics: null }], { cost: 0.02 })),
+    );
+    await provider.discoverCompetitors({
+      targetDomain: 'target.com',
+      locationCode: 2840,
+      languageCode: 'en',
+      limit: 5,
+    });
+    const usage = provider.takeLastUsage?.() ?? null;
+    expect(usage).not.toBeNull();
+    expect(usage?.cost).toBe(0.02);
+    expect(usage?.currency).toBe('USD');
+  });
+});

@@ -48,6 +48,13 @@ layer (min length 12).
   `tests/integration/rank-tracking.test.ts`); rank check mutations require
   `project:create` (member+); CSV downloads are authenticated and
   `private, no-store`, never public R2 URLs (Doc/RANK-TRACKING.md §9).
+- Phase 4 (competitor analysis) reuses the same controls: configs, competitor
+  registry, discovery results, runs, gaps, opportunities and exports are all
+  org-scoped server-side; job executors take org/project from the job row
+  (tampered-payload test in `tests/integration/competitor-analysis.test.ts`);
+  mutations require `project:create` (member+), reads `project:read`;
+  competitor exports download through the authenticated CSV endpoint only —
+  R2 keys are never exposed (Doc/COMPETITOR-ANALYSIS.md §10).
 
 ## Environment and secrets
 

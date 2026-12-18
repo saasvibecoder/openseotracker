@@ -5,12 +5,43 @@ import {
   classifyHttp,
   extractTaskResult,
   metricsRequest,
+  normalizeCompetitorItem,
+  normalizeDomainOverview,
+  normalizeHistoricalItem,
+  normalizeIntersectionItem,
   normalizeKeywordItem,
+  normalizeRankedKeywordItem,
+  normalizeSerpCompetitorItem,
   normalizeSerpResult,
+  competitorsRequest,
+  domainIntersectionRequest,
+  domainRankOverviewRequest,
+  rankedKeywordsRequest,
+  serpCompetitorsRequest,
   serpRequest,
   suggestionsRequest,
 } from './normalize';
 import type { ApiEnvelope, KeywordItemRaw, TaskRaw } from './schemas';
+import type {
+  CompetitorAnalysisProvider,
+  CompetitorDiscoveryInput,
+  DomainIntersectionInput,
+  DomainOverviewInput,
+  NormalizedCompetitor,
+  NormalizedDomainOverview,
+  NormalizedHistoricalOverviewPoint,
+  NormalizedIntersectionKeyword,
+  NormalizedRankedKeyword,
+  RankedKeywordsInput,
+  SerpCompetitorsInput,
+} from '../types';
+import {
+  domainIntersectionItemSchema,
+  domainRankOverviewResultSchema,
+  historicalRankOverviewItemSchema,
+  rankedKeywordsItemSchema,
+  serpCompetitorsItemSchema,
+} from './schemas';
 import { ProviderConcurrencyLimiter } from '../concurrency';
 import {
   ProviderError,
@@ -49,7 +80,7 @@ export interface DataForSEOConfig {
   timeoutMs?: number;
 }
 
-export class DataForSEOProvider implements KeywordResearchProvider {
+export class DataForSEOProvider implements KeywordResearchProvider, CompetitorAnalysisProvider {
   readonly name = 'dataforseo';
   private readonly limiter: ProviderConcurrencyLimiter;
   private readonly fetchImpl: typeof fetch;
@@ -218,6 +249,135 @@ export class DataForSEOProvider implements KeywordResearchProvider {
         durationMs: this.now() - started,
       };
     }
+  }
+
+  // -------------------------------------------------------------------------
+  // Competitor analysis (Phase 4) — DataForSEO Labs endpoints. Same HTTP
+  // client, auth, retries, concurrency limiter and usage tracking as above.
+  // -------------------------------------------------------------------------
+
+  async discoverCompetitors(input: CompetitorDiscoveryInput): Promise<NormalizedCompetitor[]> {
+    if (input.limit < 1 || input.limit > 1000) {
+      throw new ProviderError(
+        'INVALID_REQUEST',
+        'Discovery limit must be between 1 and 1000',
+        false,
+      );
+    }
+    const outcome = await this.call(
+      '/dataforseo_labs/google/competitors_domain/live',
+      competitorsRequest(input),
+    );
+    const retrievedAt = Math.floor(this.now() / 1000);
+    const items = (outcome.result[0]?.items ?? []) as unknown[];
+    const excluded = new Set((input.excludeDomains ?? []).map((d) => d.toLowerCase()));
+    return items
+      .map((raw) => normalizeCompetitorItem(raw, this.name, retrievedAt))
+      .filter((c): c is NormalizedCompetitor => c !== null)
+      .filter((c) => c.domain.toLowerCase() !== input.targetDomain.toLowerCase())
+      .filter((c) => !excluded.has(c.domain.toLowerCase()));
+  }
+
+  async getRankedKeywords(input: RankedKeywordsInput): Promise<NormalizedRankedKeyword[]> {
+    if (input.limit < 1 || input.limit > 1000) {
+      throw new ProviderError(
+        'INVALID_REQUEST',
+        'Ranked keywords limit must be between 1 and 1000',
+        false,
+      );
+    }
+    const outcome = await this.call(
+      '/dataforseo_labs/google/ranked_keywords/live',
+      rankedKeywordsRequest(input),
+    );
+    const retrievedAt = Math.floor(this.now() / 1000);
+    const items = (outcome.result[0]?.items ?? []) as unknown[];
+    return items
+      .map((raw) => {
+        const parsed = rankedKeywordsItemSchema.safeParse(raw);
+        return parsed.success ? normalizeRankedKeywordItem(parsed.data, retrievedAt) : null;
+      })
+      .filter((v): v is NormalizedRankedKeyword => v !== null);
+  }
+
+  async getDomainIntersection(
+    input: DomainIntersectionInput,
+  ): Promise<NormalizedIntersectionKeyword[]> {
+    if (input.limit < 1 || input.limit > 1000) {
+      throw new ProviderError(
+        'INVALID_REQUEST',
+        'Intersection limit must be between 1 and 1000',
+        false,
+      );
+    }
+    const outcome = await this.call(
+      '/dataforseo_labs/google/domain_intersection/live',
+      domainIntersectionRequest(input),
+    );
+    const retrievedAt = Math.floor(this.now() / 1000);
+    const items = (outcome.result[0]?.items ?? []) as unknown[];
+    return items
+      .map((raw) => {
+        const parsed = domainIntersectionItemSchema.safeParse(raw);
+        return parsed.success ? normalizeIntersectionItem(parsed.data, retrievedAt) : null;
+      })
+      .filter((v): v is NormalizedIntersectionKeyword => v !== null);
+  }
+
+  async getDomainRankOverview(input: DomainOverviewInput): Promise<NormalizedDomainOverview> {
+    const outcome = await this.call(
+      '/dataforseo_labs/google/domain_rank_overview/live',
+      domainRankOverviewRequest(input),
+    );
+    const retrievedAt = Math.floor(this.now() / 1000);
+    const first = outcome.result[0] ?? {};
+    const parsed = domainRankOverviewResultSchema.safeParse(first);
+    if (!parsed.success) {
+      throw new ProviderError(
+        'UNKNOWN_PROVIDER_ERROR',
+        'DataForSEO domain rank overview result did not match the expected shape',
+        false,
+      );
+    }
+    return normalizeDomainOverview(parsed.data, retrievedAt);
+  }
+
+  async getHistoricalRankOverview(
+    input: DomainOverviewInput,
+  ): Promise<NormalizedHistoricalOverviewPoint[]> {
+    const outcome = await this.call(
+      '/dataforseo_labs/google/historical_rank_overview/live',
+      domainRankOverviewRequest(input),
+    );
+    const items = (outcome.result[0]?.items ?? []) as unknown[];
+    return items
+      .map((raw) => {
+        const parsed = historicalRankOverviewItemSchema.safeParse(raw);
+        return parsed.success ? normalizeHistoricalItem(parsed.data) : null;
+      })
+      .filter((v): v is NormalizedHistoricalOverviewPoint => v !== null);
+  }
+
+  async getSerpCompetitors(input: SerpCompetitorsInput): Promise<NormalizedCompetitor[]> {
+    if (input.limit < 1 || input.limit > 700) {
+      throw new ProviderError(
+        'INVALID_REQUEST',
+        'SERP competitors limit must be between 1 and 700',
+        false,
+      );
+    }
+    const outcome = await this.call(
+      '/dataforseo_labs/google/serp_competitors/live',
+      serpCompetitorsRequest(input),
+    );
+    const retrievedAt = Math.floor(this.now() / 1000);
+    const items = (outcome.result[0]?.items ?? []) as unknown[];
+    return items
+      .map((raw) => {
+        const parsed = serpCompetitorsItemSchema.safeParse(raw);
+        return parsed.success ? normalizeSerpCompetitorItem(parsed.data, retrievedAt) : null;
+      })
+      .filter((v): v is NormalizedCompetitor => v !== null);
   }
 
   private async call(

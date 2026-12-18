@@ -16,6 +16,16 @@ import type {
   providerUsageEvents,
   researchExports,
   rankTrackingConfigs,
+  competitorAnalysisConfigs,
+  competitorDomains,
+  competitorDiscoveryRuns,
+  competitorDiscoveryResults,
+  competitorDomainSnapshots,
+  competitorKeywordSnapshots,
+  competitorAnalysisRuns,
+  competitorKeywordGaps,
+  competitorOpportunities,
+  competitorExports,
   trackedKeywords,
   rankSnapshots,
   rankSerpItems,
@@ -59,3 +69,13 @@ export type RankAlertRule = typeof rankAlertRules.$inferSelect;
 export type RankAlertEvent = typeof rankAlertEvents.$inferSelect;
 export type RankTrackingSchedule = typeof rankTrackingSchedules.$inferSelect;
 export type RankExport = typeof rankExports.$inferSelect;
+export type CompetitorAnalysisConfig = typeof competitorAnalysisConfigs.$inferSelect;
+export type CompetitorDomain = typeof competitorDomains.$inferSelect;
+export type CompetitorDiscoveryRun = typeof competitorDiscoveryRuns.$inferSelect;
+export type CompetitorDiscoveryResult = typeof competitorDiscoveryResults.$inferSelect;
+export type CompetitorDomainSnapshot = typeof competitorDomainSnapshots.$inferSelect;
+export type CompetitorKeywordSnapshot = typeof competitorKeywordSnapshots.$inferSelect;
+export type CompetitorAnalysisRun = typeof competitorAnalysisRuns.$inferSelect;
+export type CompetitorKeywordGap = typeof competitorKeywordGaps.$inferSelect;
+export type CompetitorOpportunity = typeof competitorOpportunities.$inferSelect;
+export type CompetitorExport = typeof competitorExports.$inferSelect;

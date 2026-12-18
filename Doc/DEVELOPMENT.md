@@ -49,7 +49,9 @@ server picks 4322 — stop the old one with `pnpm exec astro dev stop`.
 - `tests/integration/**` — real D1 via a node:sqlite adapter + SQL seed helper
   (`tests/helpers/`); auth flows, org/project management, the 10 cross-tenant
   isolation scenarios, job lifecycle, shared-service proofs, Phase 2 keyword
-  research, and Phase 3 rank tracking (checks, scheduling, alerts, exports).
+  research, Phase 3 rank tracking (checks, scheduling, alerts, exports), and
+  Phase 4 competitor analysis (discovery, comparison, gap, historical,
+  exports, queue idempotency).
 - `tests/e2e/**` — Playwright: registration, login, protected routes, 404,
   island hydration (menu open/close), sign-out.
 

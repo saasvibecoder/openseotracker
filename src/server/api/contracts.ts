@@ -269,3 +269,123 @@ export type AddRankCompetitorRequest = z.infer<typeof addRankCompetitorRequest>;
 export type CreateRankAlertRuleRequest = z.infer<typeof createRankAlertRuleRequest>;
 export type UpdateRankAlertRuleRequest = z.infer<typeof updateRankAlertRuleRequest>;
 export type CreateRankExportRequest = z.infer<typeof createRankExportRequest>;
+
+// --- Competitor analysis (Phase 4) ------------------------------------------
+
+export const competitorSettingsSchema = z
+  .object({
+    discoveryLimit: z.number().int().min(1).max(100).optional(),
+    keywordCollectionLimit: z.number().int().min(1).max(1000).optional(),
+    minSearchVolume: z.number().int().min(0).max(10_000_000).optional(),
+    minRankingPosition: z.number().int().min(1).max(100).optional(),
+    matchMode: z.enum(['root', 'subdomain']).optional(),
+    cacheTtlSeconds: z.number().int().min(0).max(604_800).optional(),
+  })
+  .strict();
+
+export const createCompetitorConfigRequest = z.object({
+  orgId: z.string().min(1),
+  projectId: z.string().min(1),
+  name: z.string().min(1).max(120),
+  targetDomain: z.string().min(3).max(253),
+  locationCode: z.number().int().min(1).max(100000),
+  languageCode: z.string().min(2).max(10),
+  settings: competitorSettingsSchema.optional(),
+});
+
+export const updateCompetitorConfigRequest = z
+  .object({
+    orgId: z.string().min(1),
+    name: z.string().min(1).max(120).optional(),
+    targetDomain: z.string().min(3).max(253).optional(),
+    locationCode: z.number().int().min(1).max(100000).optional(),
+    languageCode: z.string().min(2).max(10).optional(),
+    settings: competitorSettingsSchema.optional(),
+  })
+  .refine((v) => Object.keys(v).length > 1, { message: 'At least one field is required' });
+
+export const competitorConfigStatusRequest = z.object({
+  orgId: z.string().min(1),
+  status: z.enum(['active', 'paused']),
+});
+
+export const discoverCompetitorsRequest = z.object({
+  orgId: z.string().min(1),
+});
+
+export const addCompetitorRequest = z.object({
+  orgId: z.string().min(1),
+  domain: z.string().min(3).max(253),
+  displayName: z.string().min(1).max(120).nullish(),
+  competitorType: z
+    .enum(['direct', 'organic', 'marketplace', 'directory', 'publisher', 'other'])
+    .optional(),
+});
+
+export const reviewDiscoveryResultRequest = z.object({
+  orgId: z.string().min(1),
+  relevance: z.enum(['relevant', 'irrelevant', 'ignored']),
+});
+
+export const updateCompetitorRequest = z
+  .object({
+    orgId: z.string().min(1),
+    displayName: z.string().max(120).nullish(),
+    competitorType: z
+      .enum(['direct', 'organic', 'marketplace', 'directory', 'publisher', 'other'])
+      .optional(),
+    relevanceStatus: z.enum(['pending', 'relevant', 'irrelevant', 'ignored']).optional(),
+    monitoringStatus: z.enum(['monitored', 'paused', 'not_monitored']).optional(),
+  })
+  .refine((v) => Object.keys(v).length > 1, { message: 'At least one field is required' });
+
+export const competitorDomainComparisonRequest = z.object({
+  orgId: z.string().min(1),
+  competitorIds: z.array(z.string().min(1)).max(50).optional(),
+  forceRefresh: z.boolean().default(false),
+});
+
+export const competitorKeywordCollectionRequest = z.object({
+  orgId: z.string().min(1),
+  domain: z.string().min(3).max(253).optional(),
+});
+
+export const competitorKeywordGapRequest = z.object({
+  orgId: z.string().min(1),
+  competitorIds: z.array(z.string().min(1)).max(50).optional(),
+  collectMissing: z.boolean().default(true),
+});
+
+export const competitorHistoricalRequest = z.object({
+  orgId: z.string().min(1),
+  competitorIds: z.array(z.string().min(1)).max(50).optional(),
+});
+
+export const createCompetitorExportRequest = z.object({
+  orgId: z.string().min(1),
+  exportType: z.enum([
+    'discovered_competitors',
+    'domain_comparison',
+    'keyword_gaps',
+    'shared_keywords',
+    'competitor_keywords',
+    'opportunities',
+    'historical_metrics',
+  ]),
+  analysisRunId: z.string().min(1).nullish(),
+});
+
+export const updateCompetitorOpportunityRequest = z
+  .object({
+    orgId: z.string().min(1),
+    status: z.enum(['new', 'reviewed', 'saved', 'dismissed']).optional(),
+    priority: z.number().int().min(0).max(100).nullish(),
+    notes: z.string().max(2000).nullish(),
+  })
+  .refine((v) => Object.keys(v).length > 1, { message: 'At least one field is required' });
+
+export type CreateCompetitorConfigRequest = z.infer<typeof createCompetitorConfigRequest>;
+export type UpdateCompetitorConfigRequest = z.infer<typeof updateCompetitorConfigRequest>;
+export type AddCompetitorRequest = z.infer<typeof addCompetitorRequest>;
+export type CreateCompetitorExportRequest = z.infer<typeof createCompetitorExportRequest>;
+export type UpdateCompetitorOpportunityRequest = z.infer<typeof updateCompetitorOpportunityRequest>;

@@ -694,3 +694,447 @@ export const rankExports = sqliteTable(
     index('rank_exports_config_idx').on(t.trackingConfigId),
   ],
 );
+
+// ---------------------------------------------------------------------------
+// Phase 4 — Competitor analysis
+// ---------------------------------------------------------------------------
+
+/**
+ * Competitor analysis configuration: one target domain + its market and
+ * collection limits. Analysis runs, discovered competitors and snapshots all
+ * hang off this entity.
+ */
+export const competitorAnalysisConfigs = sqliteTable(
+  'competitor_analysis_configs',
+  {
+    id: text('id').primaryKey(),
+    orgId: text('org_id')
+      .notNull()
+      .references(() => organizations.id, { onDelete: 'cascade' }),
+    projectId: text('project_id')
+      .notNull()
+      .references(() => projects.id, { onDelete: 'cascade' }),
+    userId: text('user_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    name: text('name').notNull(),
+    targetDomain: text('target_domain').notNull(),
+    searchEngine: text('search_engine').notNull().default('google'),
+    locationCode: integer('location_code').notNull(),
+    locationName: text('location_name').notNull(),
+    languageCode: text('language_code').notNull(),
+    settings: text('settings', { mode: 'json' }).notNull().default('{}'),
+    status: text('status', { enum: ['active', 'paused'] })
+      .notNull()
+      .default('active'),
+    createdAt: integer('created_at').notNull(),
+    updatedAt: integer('updated_at').notNull(),
+  },
+  (t) => [
+    index('competitor_configs_org_created_idx').on(t.orgId, t.createdAt),
+    index('competitor_configs_project_idx').on(t.projectId),
+  ],
+);
+
+/**
+ * Canonical competitor registry for competitor analysis. Separate from the
+ * Phase 3 rank-tracking registry, which has a NOT NULL FK to
+ * rank_tracking_configs and different lifecycle semantics.
+ */
+export const competitorDomains = sqliteTable(
+  'competitor_domains',
+  {
+    id: text('id').primaryKey(),
+    orgId: text('org_id')
+      .notNull()
+      .references(() => organizations.id, { onDelete: 'cascade' }),
+    projectId: text('project_id')
+      .notNull()
+      .references(() => projects.id, { onDelete: 'cascade' }),
+    analysisConfigId: text('analysis_config_id')
+      .notNull()
+      .references(() => competitorAnalysisConfigs.id, { onDelete: 'cascade' }),
+    domain: text('domain').notNull(),
+    originalDomain: text('original_domain'),
+    displayName: text('display_name'),
+    competitorType: text('competitor_type', {
+      enum: ['direct', 'organic', 'marketplace', 'directory', 'publisher', 'other'],
+    })
+      .notNull()
+      .default('organic'),
+    discoverySource: text('discovery_source', { enum: ['manual', 'discovery'] })
+      .notNull()
+      .default('manual'),
+    relevanceStatus: text('relevance_status', {
+      enum: ['pending', 'relevant', 'irrelevant', 'ignored'],
+    })
+      .notNull()
+      .default('pending'),
+    monitoringStatus: text('monitoring_status', {
+      enum: ['monitored', 'paused', 'not_monitored'],
+    })
+      .notNull()
+      .default('not_monitored'),
+    firstDiscoveredAt: integer('first_discovered_at').notNull(),
+    lastDiscoveredAt: integer('last_discovered_at'),
+    createdAt: integer('created_at').notNull(),
+    updatedAt: integer('updated_at').notNull(),
+  },
+  (t) => [
+    uniqueIndex('competitor_domains_config_domain_uq').on(t.analysisConfigId, t.domain),
+    index('competitor_domains_org_idx').on(t.orgId),
+    index('competitor_domains_config_monitoring_idx').on(t.analysisConfigId, t.monitoringStatus),
+  ],
+);
+
+/** One provider discovery execution for a configuration. */
+export const competitorDiscoveryRuns = sqliteTable(
+  'competitor_discovery_runs',
+  {
+    id: text('id').primaryKey(),
+    orgId: text('org_id')
+      .notNull()
+      .references(() => organizations.id, { onDelete: 'cascade' }),
+    projectId: text('project_id')
+      .notNull()
+      .references(() => projects.id, { onDelete: 'cascade' }),
+    analysisConfigId: text('analysis_config_id')
+      .notNull()
+      .references(() => competitorAnalysisConfigs.id, { onDelete: 'cascade' }),
+    targetDomain: text('target_domain').notNull(),
+    locationCode: integer('location_code').notNull(),
+    languageCode: text('language_code').notNull(),
+    status: text('status', { enum: ['pending', 'running', 'completed', 'failed'] })
+      .notNull()
+      .default('pending'),
+    provider: text('provider'),
+    providerTaskId: text('provider_task_id'),
+    resultCount: integer('result_count'),
+    providerCost: text('provider_cost'),
+    currency: text('currency'),
+    startedAt: integer('started_at'),
+    completedAt: integer('completed_at'),
+    errorCode: text('error_code'),
+    createdAt: integer('created_at').notNull(),
+  },
+  (t) => [
+    index('competitor_discovery_runs_config_idx').on(t.analysisConfigId, t.createdAt),
+    index('competitor_discovery_runs_org_idx').on(t.orgId, t.createdAt),
+  ],
+);
+
+/** Persisted discovery candidates for the review/approval flow. */
+export const competitorDiscoveryResults = sqliteTable(
+  'competitor_discovery_results',
+  {
+    id: text('id').primaryKey(),
+    orgId: text('org_id')
+      .notNull()
+      .references(() => organizations.id, { onDelete: 'cascade' }),
+    projectId: text('project_id')
+      .notNull()
+      .references(() => projects.id, { onDelete: 'cascade' }),
+    discoveryRunId: text('discovery_run_id')
+      .notNull()
+      .references(() => competitorDiscoveryRuns.id, { onDelete: 'cascade' }),
+    analysisConfigId: text('analysis_config_id')
+      .notNull()
+      .references(() => competitorAnalysisConfigs.id, { onDelete: 'cascade' }),
+    domain: text('domain').notNull(),
+    metrics: text('metrics', { mode: 'json' }),
+    relevanceStatus: text('relevance_status', {
+      enum: ['pending', 'relevant', 'irrelevant', 'ignored'],
+    })
+      .notNull()
+      .default('pending'),
+    createdAt: integer('created_at').notNull(),
+  },
+  (t) => [
+    uniqueIndex('competitor_discovery_results_run_domain_uq').on(t.discoveryRunId, t.domain),
+    index('competitor_discovery_results_config_idx').on(t.analysisConfigId),
+  ],
+);
+
+/**
+ * Immutable domain-level metric observations. `sourceType` separates
+ * OpenSeoTracker-collected snapshots from provider-supplied history.
+ */
+export const competitorDomainSnapshots = sqliteTable(
+  'competitor_domain_snapshots',
+  {
+    id: text('id').primaryKey(),
+    orgId: text('org_id')
+      .notNull()
+      .references(() => organizations.id, { onDelete: 'cascade' }),
+    projectId: text('project_id')
+      .notNull()
+      .references(() => projects.id, { onDelete: 'cascade' }),
+    analysisConfigId: text('analysis_config_id')
+      .notNull()
+      .references(() => competitorAnalysisConfigs.id, { onDelete: 'cascade' }),
+    competitorDomainId: text('competitor_domain_id').references(() => competitorDomains.id, {
+      onDelete: 'set null',
+    }),
+    domain: text('domain').notNull(),
+    locationCode: integer('location_code').notNull(),
+    languageCode: text('language_code').notNull(),
+    organicKeywordCount: integer('organic_keyword_count'),
+    organicEstimatedTraffic: integer('organic_estimated_traffic'),
+    organicPositionDistribution: text('organic_position_distribution', { mode: 'json' }),
+    paidKeywordCount: integer('paid_keyword_count'),
+    paidEstimatedTraffic: integer('paid_estimated_traffic'),
+    estimatedPaidTrafficCost: integer('estimated_paid_traffic_cost'),
+    sourceType: text('source_type', { enum: ['openseotracker', 'provider_historical'] }).notNull(),
+    provider: text('provider'),
+    providerObservedAt: integer('provider_observed_at'),
+    retrievedAt: integer('retrieved_at').notNull(),
+    providerTaskId: text('provider_task_id'),
+    createdAt: integer('created_at').notNull(),
+  },
+  (t) => [
+    index('competitor_domain_snapshots_domain_time_idx').on(
+      t.analysisConfigId,
+      t.domain,
+      t.retrievedAt,
+    ),
+    index('competitor_domain_snapshots_org_idx').on(t.orgId, t.createdAt),
+  ],
+);
+
+/**
+ * Immutable keyword-level ranking observations for a domain, keyed to the
+ * shared keyword entity when one exists.
+ */
+export const competitorKeywordSnapshots = sqliteTable(
+  'competitor_keyword_snapshots',
+  {
+    id: text('id').primaryKey(),
+    orgId: text('org_id')
+      .notNull()
+      .references(() => organizations.id, { onDelete: 'cascade' }),
+    projectId: text('project_id')
+      .notNull()
+      .references(() => projects.id, { onDelete: 'cascade' }),
+    analysisConfigId: text('analysis_config_id')
+      .notNull()
+      .references(() => competitorAnalysisConfigs.id, { onDelete: 'cascade' }),
+    competitorDomainId: text('competitor_domain_id').references(() => competitorDomains.id, {
+      onDelete: 'cascade',
+    }),
+    domain: text('domain').notNull(),
+    keywordId: text('keyword_id').references(() => keywordResearches.id, {
+      onDelete: 'set null',
+    }),
+    keyword: text('keyword').notNull(),
+    normalizedKeyword: text('normalized_keyword').notNull(),
+    locationCode: integer('location_code').notNull(),
+    languageCode: text('language_code').notNull(),
+    organicPosition: integer('organic_position'),
+    rankingUrl: text('ranking_url'),
+    searchVolume: integer('search_volume'),
+    cpc: text('cpc'),
+    competition: text('competition'),
+    searchIntent: text('search_intent'),
+    estimatedTraffic: integer('estimated_traffic'),
+    sourceType: text('source_type', { enum: ['openseotracker', 'provider_historical'] }).notNull(),
+    providerObservedAt: integer('provider_observed_at'),
+    retrievedAt: integer('retrieved_at').notNull(),
+    providerTaskId: text('provider_task_id'),
+    createdAt: integer('created_at').notNull(),
+  },
+  (t) => [
+    index('competitor_keyword_snapshots_domain_kw_idx').on(
+      t.analysisConfigId,
+      t.domain,
+      t.normalizedKeyword,
+    ),
+    index('competitor_keyword_snapshots_org_idx').on(t.orgId, t.createdAt),
+    index('competitor_keyword_snapshots_kw_idx').on(t.normalizedKeyword),
+  ],
+);
+
+/** One competitor-analysis execution (discovery, overview, gap, …). */
+export const competitorAnalysisRuns = sqliteTable(
+  'competitor_analysis_runs',
+  {
+    id: text('id').primaryKey(),
+    orgId: text('org_id')
+      .notNull()
+      .references(() => organizations.id, { onDelete: 'cascade' }),
+    projectId: text('project_id')
+      .notNull()
+      .references(() => projects.id, { onDelete: 'cascade' }),
+    userId: text('user_id').references(() => users.id, { onDelete: 'set null' }),
+    analysisConfigId: text('analysis_config_id')
+      .notNull()
+      .references(() => competitorAnalysisConfigs.id, { onDelete: 'cascade' }),
+    runType: text('run_type', {
+      enum: [
+        'discovery',
+        'domain_overview',
+        'ranked_keywords',
+        'keyword_gap',
+        'historical',
+        'export',
+      ],
+    }).notNull(),
+    targetDomain: text('target_domain').notNull(),
+    status: text('status', { enum: ['pending', 'running', 'completed', 'failed'] })
+      .notNull()
+      .default('pending'),
+    parameters: text('parameters', { mode: 'json' }),
+    resultSummary: text('result_summary', { mode: 'json' }),
+    providerCost: text('provider_cost'),
+    currency: text('currency'),
+    startedAt: integer('started_at'),
+    completedAt: integer('completed_at'),
+    errorCode: text('error_code'),
+    createdAt: integer('created_at').notNull(),
+  },
+  (t) => [
+    index('competitor_analysis_runs_config_idx').on(t.analysisConfigId, t.createdAt),
+    index('competitor_analysis_runs_org_idx').on(t.orgId, t.createdAt),
+  ],
+);
+
+/** Persisted keyword comparison rows for a gap analysis run. */
+export const competitorKeywordGaps = sqliteTable(
+  'competitor_keyword_gaps',
+  {
+    id: text('id').primaryKey(),
+    orgId: text('org_id')
+      .notNull()
+      .references(() => organizations.id, { onDelete: 'cascade' }),
+    projectId: text('project_id')
+      .notNull()
+      .references(() => projects.id, { onDelete: 'cascade' }),
+    analysisRunId: text('analysis_run_id')
+      .notNull()
+      .references(() => competitorAnalysisRuns.id, { onDelete: 'cascade' }),
+    analysisConfigId: text('analysis_config_id')
+      .notNull()
+      .references(() => competitorAnalysisConfigs.id, { onDelete: 'cascade' }),
+    keywordId: text('keyword_id'),
+    targetDomain: text('target_domain').notNull(),
+    competitorDomain: text('competitor_domain').notNull(),
+    keyword: text('keyword').notNull(),
+    normalizedKeyword: text('normalized_keyword').notNull(),
+    keywordCategory: text('keyword_category', {
+      enum: ['shared', 'missing', 'target_unique', 'competitor_unique'],
+    }).notNull(),
+    targetPosition: integer('target_position'),
+    competitorPosition: integer('competitor_position'),
+    searchVolume: integer('search_volume'),
+    cpc: text('cpc'),
+    searchIntent: text('search_intent'),
+    positionDifference: integer('position_difference'),
+    opportunityScore: integer('opportunity_score'),
+    scoreVersion: text('score_version'),
+    createdAt: integer('created_at').notNull(),
+  },
+  (t) => [
+    index('competitor_keyword_gaps_run_idx').on(t.analysisRunId, t.keywordCategory),
+    index('competitor_keyword_gaps_config_kw_idx').on(t.analysisConfigId, t.normalizedKeyword),
+    index('competitor_keyword_gaps_org_idx').on(t.orgId),
+  ],
+);
+
+/** Opportunity pipeline entries derived from gap analysis runs. */
+export const competitorOpportunities = sqliteTable(
+  'competitor_opportunities',
+  {
+    id: text('id').primaryKey(),
+    orgId: text('org_id')
+      .notNull()
+      .references(() => organizations.id, { onDelete: 'cascade' }),
+    projectId: text('project_id')
+      .notNull()
+      .references(() => projects.id, { onDelete: 'cascade' }),
+    analysisConfigId: text('analysis_config_id')
+      .notNull()
+      .references(() => competitorAnalysisConfigs.id, { onDelete: 'cascade' }),
+    keywordId: text('keyword_id'),
+    keyword: text('keyword').notNull(),
+    sourceCompetitorDomainId: text('source_competitor_domain_id').references(
+      () => competitorDomains.id,
+      { onDelete: 'set null' },
+    ),
+    opportunityType: text('opportunity_type', {
+      enum: [
+        'missing_keyword',
+        'weak_ranking',
+        'competitor_advantage',
+        'shared_improvement',
+        'high_volume',
+        'commercial_intent',
+        'long_tail',
+      ],
+    }).notNull(),
+    opportunityScore: integer('opportunity_score'),
+    scoreVersion: text('score_version'),
+    status: text('status', { enum: ['new', 'reviewed', 'saved', 'dismissed'] })
+      .notNull()
+      .default('new'),
+    priority: integer('priority'),
+    notes: text('notes'),
+    createdAt: integer('created_at').notNull(),
+    updatedAt: integer('updated_at').notNull(),
+  },
+  (t) => [
+    uniqueIndex('competitor_opportunities_config_keyword_type_uq').on(
+      t.analysisConfigId,
+      t.keyword,
+      t.opportunityType,
+    ),
+    index('competitor_opportunities_config_status_idx').on(t.analysisConfigId, t.status),
+    index('competitor_opportunities_org_idx').on(t.orgId),
+  ],
+);
+
+/** Metadata for competitor-analysis CSV exports (rows live in R2 or D1). */
+export const competitorExports = sqliteTable(
+  'competitor_exports',
+  {
+    id: text('id').primaryKey(),
+    orgId: text('org_id')
+      .notNull()
+      .references(() => organizations.id, { onDelete: 'cascade' }),
+    projectId: text('project_id')
+      .notNull()
+      .references(() => projects.id, { onDelete: 'cascade' }),
+    userId: text('user_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    analysisConfigId: text('analysis_config_id')
+      .notNull()
+      .references(() => competitorAnalysisConfigs.id, { onDelete: 'cascade' }),
+    analysisRunId: text('analysis_run_id'),
+    exportType: text('export_type', {
+      enum: [
+        'discovered_competitors',
+        'domain_comparison',
+        'keyword_gaps',
+        'shared_keywords',
+        'competitor_keywords',
+        'opportunities',
+        'historical_metrics',
+      ],
+    }).notNull(),
+    format: text('format', { enum: ['csv'] })
+      .notNull()
+      .default('csv'),
+    status: text('status', { enum: ['pending', 'completed', 'failed'] })
+      .notNull()
+      .default('pending'),
+    storageKey: text('storage_key'),
+    fileName: text('file_name'),
+    rowCount: integer('row_count'),
+    fileSize: integer('file_size'),
+    createdAt: integer('created_at').notNull(),
+    completedAt: integer('completed_at'),
+  },
+  (t) => [
+    index('competitor_exports_org_created_idx').on(t.orgId, t.createdAt),
+    index('competitor_exports_config_idx').on(t.analysisConfigId),
+  ],
+);
