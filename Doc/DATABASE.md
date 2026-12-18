@@ -254,6 +254,30 @@ Twelve tables for the AI modules (details in Doc/AI-INTEGRATION.md); migration
 
 All rows are organization-scoped with FKs to `organizations` (cascade delete).
 
+## Phase 8 tables (billing + usage)
+
+Seven tables for billing and usage metering (details in Doc/BILLING.md and
+Doc/USAGE-TRACKING.md); migration `0008_phase8_billing_usage.sql`:
+
+- `subscription_plans` — commercial plan catalog (mirrored from the
+  centralized config in `src/server/billing/plans.ts`), limits/features as
+  JSON, unique slug.
+- `subscriptions` — one current subscription per org plus history
+  (active|trialing|past_due|canceled|grace|expired); paid plans supersede
+  Free (superseded rows become `expired`); unique provider subscription id.
+- `billing_customers` — provider customer mapping, unique per
+  `(org, provider)`.
+- `invoices` — provider-reported invoices, unique per
+  `(provider, provider_invoice_id)`.
+- `billing_events` — webhook delivery ledger, unique per
+  `(provider, provider_event_id)` for idempotent processing.
+- `usage_counters` — per `(org, metric, period_start)` consumed/reserved
+  counters; the atomic conditional UPDATE is the quota hard limit.
+- `usage_reservations` — reserve/commit/release records with idempotency
+  keys and status.
+
+All rows are organization-scoped with FKs to `organizations` (cascade delete).
+
 ## Migrations
 
 ```bash

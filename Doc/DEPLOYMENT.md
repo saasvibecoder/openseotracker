@@ -96,3 +96,11 @@ Then register an account through the UI and confirm a job round-trip
 
 `pnpm lint && pnpm typecheck && pnpm test && pnpm e2e && pnpm build` on every
 PR; deploy steps stay manual until Cloudflare credentials exist in CI secrets.
+
+## Secrets (Phase 8 billing)
+
+Optional — enable only when connecting Stripe (Doc/BILLING.md §6):
+`STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET` (secrets) and `PLAN_PRICE_IDS`
+(JSON var mapping each paid plan to its provider price ids). Checkout and the
+portal return a safe `provider_not_configured` error while these are unset;
+webhook deliveries without a configured secret are rejected.

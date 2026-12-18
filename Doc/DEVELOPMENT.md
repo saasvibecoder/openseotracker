@@ -62,7 +62,10 @@ server picks 4322 — stop the old one with `pnpm exec astro dev stop`.
   backlink analysis (runs, idempotency, records, alerts, exports, isolation) —
   see `tests/integration/backlinks.test.ts` — and Phase 7 AI integration
   (providers with encrypted keys, AI visibility runs/scheduling, assistant tool
-  loop, MCP tokens and JSON-RPC) — see `tests/integration/ai.test.ts`.
+  loop, MCP tokens and JSON-RPC) — see `tests/integration/ai.test.ts` — and
+  Phase 8 billing/usage (subscription lifecycle, signed webhook fixtures,
+  idempotent events, quota reserve/commit/release, concurrent hard limits) —
+  see `tests/integration/billing.test.ts`.
 - `tests/e2e/**` — Playwright: registration, login, protected routes, 404,
   island hydration (menu open/close), sign-out, project CRUD, org switcher.
 - Site-audit crawler security and sitemap/HTML parsing have dedicated unit

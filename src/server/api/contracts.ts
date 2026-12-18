@@ -546,3 +546,19 @@ export type AddAiCompetitorRequest = z.infer<typeof addAiCompetitorRequest>;
 export type CreateMcpKeyRequest = z.infer<typeof createMcpKeyRequest>;
 export type CreateAssistantConversationRequest = z.infer<typeof createAssistantConversationRequest>;
 export type PostAssistantMessageRequest = z.infer<typeof postAssistantMessageRequest>;
+
+// --- Phase 8: billing + usage --------------------------------------------------------
+
+export const createCheckoutRequest = z.object({
+  orgId: z.string().min(1),
+  planSlug: z.enum(['starter', 'professional', 'agency']),
+  interval: z.enum(['monthly', 'yearly']),
+  successUrl: z.string().url().max(500),
+  cancelUrl: z.string().url().max(500),
+});
+
+export const usageOverviewRequest = z.object({
+  orgId: z.string().min(1),
+});
+
+export type CreateCheckoutRequest = z.infer<typeof createCheckoutRequest>;

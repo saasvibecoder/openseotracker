@@ -13,6 +13,7 @@ import type { Principal } from '@/server/domain/principal';
 import type { ProjectRepository } from '@/server/infrastructure/db/tenant-repositories';
 import type { Project } from '@/db/schema';
 import type { AuditService } from './audit-service';
+import type { UsageService } from './usage-service';
 
 function slugify(name: string): string {
   return (
@@ -27,6 +28,7 @@ export class ProjectService {
   constructor(
     private readonly projects: ProjectRepository,
     private readonly audit: AuditService,
+    private readonly quota?: UsageService,
   ) {}
 
   async create(
@@ -35,6 +37,12 @@ export class ProjectService {
     input: { name: string; slug?: string | undefined; description?: string | null | undefined },
   ): Promise<Project> {
     assertCan(principal, orgId, 'project:create');
+
+    if (this.quota) {
+      const entitlements = await this.quota.resolveEntitlements(orgId);
+      const current = (await this.projects.listByOrg(orgId)).length;
+      this.quota.enforceCountLimit('projects', current, 1, entitlements);
+    }
 
     const explicit = input.slug?.trim();
     const base = explicit || slugify(input.name);

@@ -1873,3 +1873,158 @@ export const mcpApiKeys = sqliteTable(
     index('mcp_api_keys_org_idx').on(t.orgId),
   ],
 );
+
+// --- Phase 8: billing ----------------------------------------------------------------
+
+export const subscriptionPlans = sqliteTable(
+  'subscription_plans',
+  {
+    id: text('id').primaryKey(),
+    slug: text('slug').notNull().unique(),
+    name: text('name').notNull(),
+    description: text('description').notNull(),
+    priceMonthlyCents: integer('price_monthly_cents').notNull(),
+    priceYearlyCents: integer('price_yearly_cents').notNull(),
+    currency: text('currency').notNull(),
+    provider: text('provider').notNull(),
+    providerPriceIds: text('provider_price_ids', { mode: 'json' }).notNull(),
+    features: text('features', { mode: 'json' }).notNull(),
+    limits: text('limits', { mode: 'json' }).notNull(),
+    isActive: integer('is_active', { mode: 'boolean' }).notNull(),
+    createdAt: integer('created_at').notNull(),
+    updatedAt: integer('updated_at').notNull(),
+  },
+  (t) => [index('subscription_plans_active_idx').on(t.isActive)],
+);
+
+export const subscriptions = sqliteTable(
+  'subscriptions',
+  {
+    id: text('id').primaryKey(),
+    orgId: text('org_id')
+      .notNull()
+      .references(() => organizations.id, { onDelete: 'cascade' }),
+    planId: text('plan_id')
+      .notNull()
+      .references(() => subscriptionPlans.id),
+    provider: text('provider').notNull(),
+    providerCustomerId: text('provider_customer_id'),
+    providerSubscriptionId: text('provider_subscription_id'),
+    status: text('status').notNull(),
+    billingInterval: text('billing_interval').notNull(),
+    currentPeriodStart: integer('current_period_start'),
+    currentPeriodEnd: integer('current_period_end'),
+    trialStart: integer('trial_start'),
+    trialEnd: integer('trial_end'),
+    cancelAtPeriodEnd: integer('cancel_at_period_end', { mode: 'boolean' }).notNull(),
+    cancelledAt: integer('cancelled_at'),
+    createdAt: integer('created_at').notNull(),
+    updatedAt: integer('updated_at').notNull(),
+  },
+  (t) => [
+    index('subscriptions_org_idx').on(t.orgId, t.status),
+    uniqueIndex('subscriptions_provider_sub_idx').on(t.providerSubscriptionId),
+  ],
+);
+
+export const billingCustomers = sqliteTable(
+  'billing_customers',
+  {
+    id: text('id').primaryKey(),
+    orgId: text('org_id')
+      .notNull()
+      .references(() => organizations.id, { onDelete: 'cascade' }),
+    provider: text('provider').notNull(),
+    providerCustomerId: text('provider_customer_id').notNull(),
+    createdAt: integer('created_at').notNull(),
+    updatedAt: integer('updated_at').notNull(),
+  },
+  (t) => [uniqueIndex('billing_customers_org_provider_idx').on(t.orgId, t.provider)],
+);
+
+export const invoices = sqliteTable(
+  'invoices',
+  {
+    id: text('id').primaryKey(),
+    orgId: text('org_id')
+      .notNull()
+      .references(() => organizations.id, { onDelete: 'cascade' }),
+    subscriptionId: text('subscription_id').references(() => subscriptions.id, {
+      onDelete: 'set null',
+    }),
+    provider: text('provider').notNull(),
+    providerInvoiceId: text('provider_invoice_id').notNull(),
+    amountCents: integer('amount_cents').notNull(),
+    currency: text('currency').notNull(),
+    status: text('status').notNull(),
+    invoiceUrl: text('invoice_url'),
+    paidAt: integer('paid_at'),
+    dueAt: integer('due_at'),
+    createdAt: integer('created_at').notNull(),
+  },
+  (t) => [
+    uniqueIndex('invoices_provider_invoice_idx').on(t.provider, t.providerInvoiceId),
+    index('invoices_org_idx').on(t.orgId, t.createdAt),
+  ],
+);
+
+export const billingEvents = sqliteTable(
+  'billing_events',
+  {
+    id: text('id').primaryKey(),
+    orgId: text('org_id').references(() => organizations.id, { onDelete: 'set null' }),
+    provider: text('provider').notNull(),
+    providerEventId: text('provider_event_id').notNull(),
+    eventType: text('event_type').notNull(),
+    processingStatus: text('processing_status').notNull(),
+    payload: text('payload', { mode: 'json' }).notNull(),
+    processedAt: integer('processed_at'),
+    errorMessage: text('error_message'),
+    createdAt: integer('created_at').notNull(),
+  },
+  (t) => [
+    uniqueIndex('billing_events_provider_event_idx').on(t.provider, t.providerEventId),
+    index('billing_events_status_idx').on(t.processingStatus),
+  ],
+);
+
+// --- Phase 8: usage metering ---------------------------------------------------------
+
+export const usageCounters = sqliteTable(
+  'usage_counters',
+  {
+    id: text('id').primaryKey(),
+    orgId: text('org_id')
+      .notNull()
+      .references(() => organizations.id, { onDelete: 'cascade' }),
+    metric: text('metric').notNull(),
+    periodStart: integer('period_start').notNull(),
+    periodEnd: integer('period_end').notNull(),
+    consumed: integer('consumed').notNull(),
+    reserved: integer('reserved').notNull(),
+    updatedAt: integer('updated_at').notNull(),
+  },
+  (t) => [uniqueIndex('usage_counters_org_metric_period_idx').on(t.orgId, t.metric, t.periodStart)],
+);
+
+export const usageReservations = sqliteTable(
+  'usage_reservations',
+  {
+    id: text('id').primaryKey(),
+    orgId: text('org_id')
+      .notNull()
+      .references(() => organizations.id, { onDelete: 'cascade' }),
+    jobId: text('job_id'),
+    metric: text('metric').notNull(),
+    quantity: integer('quantity').notNull(),
+    status: text('status').notNull(),
+    idempotencyKey: text('idempotency_key'),
+    createdAt: integer('created_at').notNull(),
+    committedAt: integer('committed_at'),
+    releasedAt: integer('released_at'),
+  },
+  (t) => [
+    uniqueIndex('usage_reservations_idem_idx').on(t.idempotencyKey),
+    index('usage_reservations_org_metric_idx').on(t.orgId, t.metric, t.status),
+  ],
+);

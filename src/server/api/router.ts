@@ -141,6 +141,16 @@ import {
   handleUpdateAiVisibilityConfig,
 } from './ai-handlers';
 import { handleMcpEndpoint } from './mcp-endpoint';
+import {
+  handleCreateCheckout,
+  handleCreatePortalSession,
+  handleGetSubscription,
+  handleJobMetrics,
+  handleListInvoices,
+  handleListPlans,
+  handlePaymentWebhook,
+  handleUsageOverview,
+} from './billing-handlers';
 import type { Logger } from '@/server/logging';
 
 /**
@@ -323,6 +333,54 @@ const EXACT_ROUTES: ExactRoute[] = [
     auth: 'required',
   },
   ...AI_EXACT_ROUTES,
+  {
+    method: 'GET',
+    path: '/api/billing/plans',
+    handler: handleListPlans,
+    auth: 'required',
+  },
+  {
+    method: 'GET',
+    path: '/api/billing/subscription',
+    handler: handleGetSubscription,
+    auth: 'required',
+  },
+  {
+    method: 'POST',
+    path: '/api/billing/checkout',
+    handler: handleCreateCheckout,
+    auth: 'required',
+  },
+  {
+    method: 'POST',
+    path: '/api/billing/portal',
+    handler: handleCreatePortalSession,
+    auth: 'required',
+  },
+  {
+    method: 'GET',
+    path: '/api/billing/invoices',
+    handler: handleListInvoices,
+    auth: 'required',
+  },
+  {
+    method: 'POST',
+    path: '/api/billing/webhooks/stripe',
+    handler: handlePaymentWebhook,
+    auth: 'none',
+  },
+  {
+    method: 'GET',
+    path: '/api/usage',
+    handler: handleUsageOverview,
+    auth: 'required',
+  },
+  {
+    method: 'GET',
+    path: '/api/admin/jobs/metrics',
+    handler: handleJobMetrics,
+    auth: 'required',
+  },
 ];
 
 const RANK_PARAM_ROUTES: ParamRoute[] = [

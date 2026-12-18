@@ -176,6 +176,14 @@ export class TrackedKeywordRepository {
     return row ?? null;
   }
 
+  async countByOrg(orgId: string): Promise<number> {
+    const rows = await this.db
+      .select({ id: trackedKeywords.id })
+      .from(trackedKeywords)
+      .where(eq(trackedKeywords.orgId, orgId));
+    return rows.length;
+  }
+
   async listByConfig(orgId: string, configId: string): Promise<TrackedKeyword[]> {
     return this.db
       .select()

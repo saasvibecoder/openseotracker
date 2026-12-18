@@ -50,6 +50,18 @@ import {
 } from '@/server/application/ai-visibility-service';
 import { AiAssistantService } from '@/server/application/ai-assistant-service';
 import { McpService } from '@/server/application/mcp-service';
+import { BillingService } from '@/server/application/billing-service';
+import { UsageService } from '@/server/application/usage-service';
+import {
+  BillingCustomerRepository,
+  BillingEventRepository,
+  BillingPlanRepository,
+  InvoiceRepository,
+  SubscriptionRepository,
+  UsageCounterRepository,
+  UsageReservationRepository,
+} from '@/server/infrastructure/db/billing-repository';
+import { buildBillingProvider, type BillingProvider } from '@/server/billing/stripe';
 import {
   AiConversationRepository,
   AiMessageRepository,
@@ -177,6 +189,9 @@ export interface Services {
   aiVisibilityScheduling: AiVisibilitySchedulingService;
   aiAssistant: AiAssistantService;
   mcp: McpService;
+  billing: BillingService;
+  usage: UsageService;
+  billingWebhookVerifier: BillingProvider | null;
 }
 
 export function buildServices(env: RuntimeEnv, queue: Queue): Services {
@@ -184,6 +199,42 @@ export function buildServices(env: RuntimeEnv, queue: Queue): Services {
 
   const auditEvents = new AuditEventRepository(db);
   const audit = new AuditService(auditEvents);
+
+  const billingProvider = buildBillingProvider({
+    secretKey: env.STRIPE_SECRET_KEY,
+    webhookSecret: env.STRIPE_WEBHOOK_SECRET,
+  });
+  let planPriceIds: Record<string, { monthly?: string; yearly?: string }> = {};
+  try {
+    planPriceIds = JSON.parse(env.PLAN_PRICE_IDS || '{}') as typeof planPriceIds;
+  } catch {
+    planPriceIds = {};
+  }
+  const billingRepos = {
+    plans: new BillingPlanRepository(db),
+    subscriptions: new SubscriptionRepository(db),
+    customers: new BillingCustomerRepository(db),
+    invoices: new InvoiceRepository(db),
+    events: new BillingEventRepository(db),
+    counters: new UsageCounterRepository(db),
+    reservations: new UsageReservationRepository(db),
+  };
+  const billing = new BillingService(
+    billingRepos.plans,
+    billingRepos.subscriptions,
+    billingRepos.customers,
+    billingRepos.invoices,
+    billingRepos.events,
+    audit,
+    billingProvider,
+    planPriceIds,
+  );
+  const usage = new UsageService(
+    billingRepos.plans,
+    billingRepos.subscriptions,
+    billingRepos.counters,
+    billingRepos.reservations,
+  );
 
   const auth = new AuthService(
     new UserRepository(db),
@@ -210,7 +261,7 @@ export function buildServices(env: RuntimeEnv, queue: Queue): Services {
     new MembershipRepository(db),
     audit,
   );
-  const projects = new ProjectService(new ProjectRepository(db), audit);
+  const projects = new ProjectService(new ProjectRepository(db), audit, usage);
 
   const keywordResearches = new KeywordResearchRepository(db);
   const providerUsage = new ProviderUsageRepository(db);
@@ -245,6 +296,7 @@ export function buildServices(env: RuntimeEnv, queue: Queue): Services {
     rankCompetitorsRepo,
     rankAlertsRepo,
     providerUsage,
+    usage,
   );
   registerRankCheckExecutor(jobs, rankCheck);
 
@@ -255,6 +307,7 @@ export function buildServices(env: RuntimeEnv, queue: Queue): Services {
     rankSnapshotsRepo,
     keywordResearches,
     projects,
+    usage,
   );
   const rankScheduling = new RankSchedulingService(
     rankConfigsRepo,
@@ -546,6 +599,9 @@ export function buildServices(env: RuntimeEnv, queue: Queue): Services {
     aiVisibilityScheduling,
     aiAssistant,
     mcp,
+    billing,
+    usage,
+    billingWebhookVerifier: billingProvider,
   };
 }
 

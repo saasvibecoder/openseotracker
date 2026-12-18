@@ -21,21 +21,36 @@ export async function handleKeywordSuggestions(
 ): Promise<Response> {
   const principal = requirePrincipal(ctx);
   const input = parseJsonBody(runKeywordSuggestionsRequest, await readJson(request));
-  const result = await ctx.services.keywordResearch.runSuggestions(principal, input);
+  const result = await withResearchQuota(
+    ctx,
+    input.orgId,
+    `${input.keyword}:${input.locationCode}`,
+    () => ctx.services.keywordResearch.runSuggestions(principal, input),
+  );
   return jsonOk(result);
 }
 
 export async function handleKeywordMetrics(request: Request, ctx: ApiContext): Promise<Response> {
   const principal = requirePrincipal(ctx);
   const input = parseJsonBody(runKeywordMetricsRequest, await readJson(request));
-  const result = await ctx.services.keywordResearch.runMetrics(principal, input);
+  const result = await withResearchQuota(
+    ctx,
+    input.orgId,
+    `metrics:${input.keywords.join('|')}:${input.locationCode}`,
+    () => ctx.services.keywordResearch.runMetrics(principal, input),
+  );
   return jsonOk(result);
 }
 
 export async function handleSerpResearch(request: Request, ctx: ApiContext): Promise<Response> {
   const principal = requirePrincipal(ctx);
   const input = parseJsonBody(runSerpResearchRequest, await readJson(request));
-  const result = await ctx.services.keywordResearch.runSerp(principal, input);
+  const result = await withResearchQuota(
+    ctx,
+    input.orgId,
+    `serp:${input.keyword}:${input.locationCode}`,
+    () => ctx.services.keywordResearch.runSerp(principal, input),
+  );
   return jsonOk(result);
 }
 
@@ -148,4 +163,32 @@ export async function handleDataForSeoTest(request: Request, ctx: ApiContext): P
     });
   }
   return jsonOk(await provider.validateConnection());
+}
+
+/**
+ * Server-side quota enforcement for keyword research (Phase 8). The org's
+ * plan allowance is checked atomically before the provider call; failed
+ * operations release the reservation so users are never charged for requests
+ * that did not succeed.
+ */
+async function withResearchQuota<T>(
+  ctx: ApiContext,
+  orgId: string,
+  operationKey: string,
+  operation: () => Promise<T>,
+): Promise<T> {
+  const quota = ctx.services.usage;
+  if (!quota) return operation();
+  const minute = Math.floor(Date.now() / 60_000);
+  const reservation = await quota.reserve(orgId, 'keyword_research_requests', 1, {
+    idempotencyKey: `kw-research:quota:${orgId}:${operationKey}:${minute}`,
+  });
+  try {
+    const result = await operation();
+    await quota.commit(orgId, reservation);
+    return result;
+  } catch (error) {
+    await quota.release(orgId, reservation);
+    throw error;
+  }
 }

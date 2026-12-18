@@ -31,6 +31,21 @@ export class JobService {
     this.executors.set(type, executor);
   }
 
+  async stats(orgId: string): Promise<{
+    totals: Record<string, number>;
+    byType: { type: string; status: string; count: number }[];
+  }> {
+    const rows = await this.jobs.statsByOrg(orgId);
+    const totals: Record<string, number> = {};
+    for (const row of rows) {
+      totals[row.status] = (totals[row.status] ?? 0) + row.count;
+    }
+    return {
+      totals,
+      byType: rows.map((row) => ({ type: row.type, status: row.status, count: row.count })),
+    };
+  }
+
   async createJob(input: {
     orgId: string;
     projectId?: string | null;

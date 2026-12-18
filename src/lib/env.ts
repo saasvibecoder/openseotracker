@@ -23,9 +23,12 @@ const secretsSchema = z.object({
   ENCRYPTION_KEY: z.string().min(32, 'ENCRYPTION_KEY must be at least 32 characters'),
   DATAFORSEO_LOGIN: optionalSecret(z.string().min(1)),
   DATAFORSEO_PASSWORD: optionalSecret(z.string().min(1)),
+  STRIPE_SECRET_KEY: optionalSecret(z.string().min(1)),
+  STRIPE_WEBHOOK_SECRET: optionalSecret(z.string().min(1)),
 });
 
 export type Secrets = z.infer<typeof secretsSchema>;
+export type PlanPriceIds = Record<string, { monthly?: string; yearly?: string }>;
 
 /** The runtime env once secrets have been validated at startup. */
 export type RuntimeEnv = AppBindings;
