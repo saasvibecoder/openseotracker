@@ -29,6 +29,9 @@ export default defineConfig(({ mode }) => ({
       ENCRYPTION_KEY: bindings.secret(),
       DATAFORSEO_LOGIN: bindings.secret(),
       DATAFORSEO_PASSWORD: bindings.secret(),
+      STRIPE_SECRET_KEY: bindings.secret(),
+      STRIPE_WEBHOOK_SECRET: bindings.secret(),
+      PLAN_PRICE_IDS: bindings.text('{}'),
     },
   },
 }));

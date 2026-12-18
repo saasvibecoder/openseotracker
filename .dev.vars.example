@@ -5,5 +5,7 @@ ENCRYPTION_KEY=dev-only-encryption-key-change-me-0123456789abcdef
 
 # DataForSEO API credentials (Phase 2 keyword research).
 # Optional: without them, keyword research returns provider_not_configured.
+# Delete these lines if you do not use DataForSEO — do not leave them empty
+# (empty values are accepted but omitting the keys is cleaner).
 DATAFORSEO_LOGIN=your-dataforseo-login
 DATAFORSEO_PASSWORD=your-dataforseo-password

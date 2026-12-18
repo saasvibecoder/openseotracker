@@ -134,22 +134,32 @@ reachable through the authenticated
 membership and org-scopes the lookup on every request. No public or pre-signed
 URLs are ever issued for research exports.
 
-## Future crawler: SSRF requirements (documented only — NOT built)
+## Crawler SSRF protection (Phase 5, implemented)
 
-The Phase 1+ crawler must, before any fetch:
+The Phase 5 site-audit crawler fetches user-supplied URLs, so every outbound
+request — including every redirect hop — is validated by
+`CrawlerSecurityService` (`src/server/domain/crawler-security.ts`):
 
-1. Resolve the hostname and reject private/reserved ranges
-   (RFC 1918, loopback, link-local 169.254/16 including the Cloudflare
-   metadata range, CGNAT 100.64/10, ::1, fc00::/7, fe80::/10, 0.0.0.0/8,
-   multicast, broadcast).
-2. Re-verify the connected peer IP after redirects — every hop, not just the
-   first URL; disable auto-redirect and validate each Location manually.
-3. Allow only http/https on ports 80/443 (optionally 8080/8443); never file:,
-   data:, gopher, etc.
-4. Enforce response size caps and total-time budgets; stream-and-abort rather
-   than buffering unbounded bodies.
-5. Honor robots.txt and per-org crawl policy; never crawl authenticated
-   session-scoped content with user credentials.
-6. Run crawler fetches from a dedicated execution context so a compromised
-   fetch cannot reach internal bindings; treat fetched content as untrusted
-   input (never eval, sanitize before storage).
+1. Only `http`/`https` on ports 80, 443, 8080, 8443; embedded credentials
+   rejected; hosts normalized (IDN → punycode).
+2. DNS resolution through an injected resolver; resolved IPs classified
+   (IPv4 + IPv6, including hex-mapped forms): loopback, private (RFC 1918),
+   link-local (169.254/16 including the Cloudflare metadata range), CGNAT
+   100.64/10, unspecified 0.0.0.0/8, multicast, reserved and IPv6 equivalents
+   are rejected before the fetch.
+3. Redirects are never followed automatically: the crawler fetches with
+   `redirect: 'manual'` and every `Location` hop is re-validated, with a
+   maximum redirect depth and loop detection.
+4. Response size caps and timeouts; over-size responses are aborted rather
+   than buffered; non-HTML bodies never reach the HTML analysis pipeline.
+5. robots.txt and per-config path policy are honored (crawl politeness —
+   explicitly **not** an SSRF or authorization control).
+6. Fetched content is treated as untrusted input; JavaScript is never
+   executed, forms are never submitted, no credentials are sent to targets.
+
+**Residual risk — DNS rebinding.** The DNS check happens before the fetch;
+Workers provide no egress hook that pins the connection to the validated IP,
+so a hostile DNS server answering differently on the second resolution is
+mitigated but not fully eliminated. Do not point the crawler at untrusted,
+attacker-controlled domains until an egress control exists. Crawler details:
+Doc/SITE-AUDIT.md.

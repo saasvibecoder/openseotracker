@@ -269,3 +269,296 @@ export type AddRankCompetitorRequest = z.infer<typeof addRankCompetitorRequest>;
 export type CreateRankAlertRuleRequest = z.infer<typeof createRankAlertRuleRequest>;
 export type UpdateRankAlertRuleRequest = z.infer<typeof updateRankAlertRuleRequest>;
 export type CreateRankExportRequest = z.infer<typeof createRankExportRequest>;
+
+// --- Phase 5: site audits -----------------------------------------------------
+
+const pathPattern = z
+  .string()
+  .max(500)
+  .refine((v) => !v.includes('..') && !v.includes('\0'), { message: 'Invalid path pattern' });
+
+export const createSiteAuditConfigRequest = z.object({
+  orgId: z.string().min(1),
+  projectId: z.string().min(1),
+  name: z.string().min(1).max(200),
+  targetUrl: z.string().url(),
+  crawlLimit: z.number().int().min(1).max(1000).optional(),
+  maxDepth: z.number().int().min(0).max(10).optional(),
+  includeSubdomains: z.boolean().optional(),
+  respectRobots: z.boolean().optional(),
+  sitemapUrl: z.string().url().nullish(),
+  excludedPaths: z.array(pathPattern).max(50).optional(),
+  includedPaths: z.array(pathPattern).max(50).optional(),
+  crawlFrequency: z.enum(['manual', 'daily', 'weekly']).optional(),
+});
+
+export const updateSiteAuditConfigRequest = z
+  .object({
+    orgId: z.string().min(1),
+    name: z.string().min(1).max(200).optional(),
+    crawlLimit: z.number().int().min(1).max(1000).optional(),
+    maxDepth: z.number().int().min(0).max(10).optional(),
+    includeSubdomains: z.boolean().optional(),
+    respectRobots: z.boolean().optional(),
+    sitemapUrl: z.string().url().nullish(),
+    excludedPaths: z.array(pathPattern).max(50).optional(),
+    includedPaths: z.array(pathPattern).max(50).optional(),
+    crawlFrequency: z.enum(['manual', 'daily', 'weekly']).optional(),
+    status: z.enum(['active', 'paused']).optional(),
+  })
+  .refine((v) => Object.keys(v).length > 1, { message: 'At least one field is required' });
+
+export const startSiteAuditRequest = z.object({
+  orgId: z.string().min(1),
+});
+
+export const siteAuditIssueUpdateRequest = z
+  .object({
+    orgId: z.string().min(1),
+    projectId: z.string().min(1),
+    status: z.enum(['open', 'resolved', 'ignored', 'reopened']).optional(),
+    internalNotes: z.string().max(5000).nullish(),
+  })
+  .refine((v) => Object.keys(v).length > 2, { message: 'At least one field is required' });
+
+export const createSiteAuditExportRequest = z.object({
+  orgId: z.string().min(1),
+  projectId: z.string().min(1),
+  format: z.enum(['csv_issues', 'csv_pages', 'pdf', 'json']),
+});
+
+export type CreateSiteAuditConfigRequest = z.infer<typeof createSiteAuditConfigRequest>;
+export type UpdateSiteAuditConfigRequest = z.infer<typeof updateSiteAuditConfigRequest>;
+export type StartSiteAuditRequest = z.infer<typeof startSiteAuditRequest>;
+export type SiteAuditIssueUpdateRequest = z.infer<typeof siteAuditIssueUpdateRequest>;
+export type CreateSiteAuditExportRequest = z.infer<typeof createSiteAuditExportRequest>;
+
+// --- Phase 6: backlink analysis -------------------------------------------------
+
+const backlinkRunTypeSchema = z.enum([
+  'summary',
+  'full_backlink_analysis',
+  'referring_domains',
+  'anchors',
+  'competitor_discovery',
+  'backlink_gap',
+  'historical_analysis',
+]);
+
+export const createBacklinkConfigRequest = z.object({
+  orgId: z.string().min(1),
+  projectId: z.string().min(1),
+  name: z.string().min(1).max(200),
+  target: z.string().min(1).max(500),
+  targetType: z.enum(['domain', 'subdomain', 'page']),
+  domainMatchingMode: z.enum(['exact', 'subdomain']).optional(),
+  includeSubdomains: z.boolean().optional(),
+  includeIndirectLinks: z.boolean().optional(),
+  backlinkStatusType: z.enum(['all', 'live', 'lost']).optional(),
+  frequency: z.enum(['manual', 'daily', 'weekly']),
+  maxBacklinks: z.number().int().min(1).max(1000).optional(),
+  maxReferringDomains: z.number().int().min(1).max(1000).optional(),
+  maxAnchors: z.number().int().min(1).max(1000).optional(),
+});
+
+export const updateBacklinkConfigRequest = z
+  .object({
+    orgId: z.string().min(1),
+    name: z.string().min(1).max(200).optional(),
+    frequency: z.enum(['manual', 'daily', 'weekly']).optional(),
+    maxBacklinks: z.number().int().min(1).max(1000).optional(),
+    maxReferringDomains: z.number().int().min(1).max(1000).optional(),
+    maxAnchors: z.number().int().min(1).max(1000).optional(),
+    includeSubdomains: z.boolean().optional(),
+    includeIndirectLinks: z.boolean().optional(),
+    backlinkStatusType: z.enum(['all', 'live', 'lost']).optional(),
+    status: z.enum(['active', 'paused']).optional(),
+  })
+  .refine((v) => Object.keys(v).length > 1, { message: 'At least one field is required' });
+
+export const startBacklinkAnalysisRequest = z.object({
+  orgId: z.string().min(1),
+  runType: backlinkRunTypeSchema,
+});
+
+export const addBacklinkCompetitorRequest = z.object({
+  orgId: z.string().min(1),
+  domain: z.string().min(1).max(253),
+  classification: z.enum(['direct', 'intersecting', 'monitoring']).optional(),
+});
+
+export const updateBacklinkCompetitorRequest = z.object({
+  orgId: z.string().min(1),
+  status: z.enum(['active', 'paused']),
+});
+
+export const updateBacklinkOpportunityRequest = z
+  .object({
+    orgId: z.string().min(1),
+    status: z
+      .enum(['new', 'reviewing', 'contacted', 'acquired', 'rejected', 'archived'])
+      .optional(),
+    priority: z.enum(['low', 'medium', 'high']).optional(),
+    notes: z.string().max(5000).nullish(),
+    assignedTo: z.string().min(1).nullish(),
+  })
+  .refine((v) => Object.keys(v).length > 1, { message: 'At least one field is required' });
+
+export const createBacklinkAlertRuleRequest = z.object({
+  orgId: z.string().min(1),
+  configId: z.string().min(1),
+  alertType: z.enum([
+    'backlink_loss',
+    'backlink_gain',
+    'referring_domain_loss',
+    'new_referring_domain',
+    'dofollow_loss',
+    'competitor_growth',
+    'spam_score_increase',
+    'broken_backlink',
+  ]),
+  threshold: z.number().int().min(1).max(100000),
+});
+
+export const updateBacklinkAlertRuleRequest = z
+  .object({
+    orgId: z.string().min(1),
+    threshold: z.number().int().min(1).max(100000).optional(),
+    enabled: z.boolean().optional(),
+  })
+  .refine((v) => Object.keys(v).length > 1, { message: 'At least one field is required' });
+
+export const createBacklinkExportRequest = z.object({
+  orgId: z.string().min(1),
+  configId: z.string().min(1),
+  exportKind: z.enum(['backlinks', 'referring_domains', 'anchors', 'gaps', 'opportunities']),
+});
+
+export type CreateBacklinkConfigRequest = z.infer<typeof createBacklinkConfigRequest>;
+export type UpdateBacklinkConfigRequest = z.infer<typeof updateBacklinkConfigRequest>;
+export type StartBacklinkAnalysisRequest = z.infer<typeof startBacklinkAnalysisRequest>;
+export type AddBacklinkCompetitorRequest = z.infer<typeof addBacklinkCompetitorRequest>;
+export type UpdateBacklinkCompetitorRequest = z.infer<typeof updateBacklinkCompetitorRequest>;
+export type UpdateBacklinkOpportunityRequest = z.infer<typeof updateBacklinkOpportunityRequest>;
+export type CreateBacklinkAlertRuleRequest = z.infer<typeof createBacklinkAlertRuleRequest>;
+export type UpdateBacklinkAlertRuleRequest = z.infer<typeof updateBacklinkAlertRuleRequest>;
+export type CreateBacklinkExportRequest = z.infer<typeof createBacklinkExportRequest>;
+
+// --- Phase 7: AI providers, AI visibility, assistant, MCP ----------------------
+
+export const createAiProviderRequest = z.object({
+  orgId: z.string().min(1),
+  provider: z.enum(['openai', 'anthropic', 'gemini', 'openai_compatible']),
+  label: z.string().min(1).max(100),
+  apiKey: z.string().min(8).max(500),
+  baseUrl: z.string().max(500).optional(),
+  defaultModel: z.string().max(100).optional(),
+});
+
+export const updateAiProviderRequest = z
+  .object({
+    orgId: z.string().min(1),
+    label: z.string().min(1).max(100).optional(),
+    enabled: z.boolean().optional(),
+    apiKey: z.string().min(8).max(500).optional(),
+    baseUrl: z.string().max(500).nullable().optional(),
+    defaultModel: z.string().max(100).nullable().optional(),
+  })
+  .refine((v) => Object.keys(v).length > 1, { message: 'At least one field is required' });
+
+export const createAiVisibilityConfigRequest = z.object({
+  orgId: z.string().min(1),
+  projectId: z.string().min(1),
+  name: z.string().min(1).max(200),
+  targetBrand: z.string().min(2).max(200),
+  targetDomain: z.string().min(4).max(300),
+  engines: z
+    .array(z.enum(['openai', 'anthropic', 'gemini', 'openai_compatible']))
+    .min(1)
+    .max(4),
+  frequency: z.enum(['daily', 'weekly', 'manual']).default('weekly'),
+});
+
+export const updateAiVisibilityConfigRequest = z
+  .object({
+    orgId: z.string().min(1),
+    name: z.string().min(1).max(200).optional(),
+    targetBrand: z.string().min(2).max(200).optional(),
+    targetDomain: z.string().min(4).max(300).optional(),
+    engines: z
+      .array(z.enum(['openai', 'anthropic', 'gemini', 'openai_compatible']))
+      .min(1)
+      .max(4)
+      .optional(),
+    frequency: z.enum(['daily', 'weekly', 'manual']).optional(),
+    status: z.enum(['active', 'paused']).optional(),
+  })
+  .refine((v) => Object.keys(v).length > 1, { message: 'At least one field is required' });
+
+export const addAiPromptsRequest = z.object({
+  orgId: z.string().min(1),
+  prompts: z
+    .array(
+      z.object({
+        prompt: z.string().min(3).max(500),
+        category: z.enum(['branded', 'comparison', 'recommendation', 'informational']).optional(),
+      }),
+    )
+    .min(1)
+    .max(50),
+});
+
+export const updateAiPromptRequest = z.object({
+  orgId: z.string().min(1),
+  status: z.enum(['active', 'paused']),
+});
+
+export const addAiCompetitorRequest = z.object({
+  orgId: z.string().min(1),
+  name: z.string().min(2).max(200),
+  domain: z.string().max(300).nullable().optional(),
+});
+
+export const createMcpKeyRequest = z.object({
+  orgId: z.string().min(1),
+  name: z.string().min(1).max(100),
+  projectId: z.string().min(1).nullable().optional(),
+});
+
+export const createAssistantConversationRequest = z.object({
+  orgId: z.string().min(1),
+  projectId: z.string().min(1).nullable().optional(),
+  title: z.string().max(200).optional(),
+});
+
+export const postAssistantMessageRequest = z.object({
+  orgId: z.string().min(1),
+  content: z.string().min(1).max(8000),
+});
+
+export type CreateAiProviderRequest = z.infer<typeof createAiProviderRequest>;
+export type UpdateAiProviderRequest = z.infer<typeof updateAiProviderRequest>;
+export type CreateAiVisibilityConfigRequest = z.infer<typeof createAiVisibilityConfigRequest>;
+export type UpdateAiVisibilityConfigRequest = z.infer<typeof updateAiVisibilityConfigRequest>;
+export type AddAiPromptsRequest = z.infer<typeof addAiPromptsRequest>;
+export type UpdateAiPromptRequest = z.infer<typeof updateAiPromptRequest>;
+export type AddAiCompetitorRequest = z.infer<typeof addAiCompetitorRequest>;
+export type CreateMcpKeyRequest = z.infer<typeof createMcpKeyRequest>;
+export type CreateAssistantConversationRequest = z.infer<typeof createAssistantConversationRequest>;
+export type PostAssistantMessageRequest = z.infer<typeof postAssistantMessageRequest>;
+
+// --- Phase 8: billing + usage --------------------------------------------------------
+
+export const createCheckoutRequest = z.object({
+  orgId: z.string().min(1),
+  planSlug: z.enum(['starter', 'professional', 'agency']),
+  interval: z.enum(['monthly', 'yearly']),
+  successUrl: z.string().url().max(500),
+  cancelUrl: z.string().url().max(500),
+});
+
+export const usageOverviewRequest = z.object({
+  orgId: z.string().min(1),
+});
+
+export type CreateCheckoutRequest = z.infer<typeof createCheckoutRequest>;

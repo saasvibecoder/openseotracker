@@ -5,8 +5,8 @@ import Button from '@/components/ui/Button.astro';
 ---
 
 <AuthLayout title="Log in — OpenSeoTracker">
-  <h1 class="text-xl font-semibold text-neutral-900">Log in</h1>
-  <p class="mt-1 text-sm text-neutral-500">Welcome back.</p>
+  <h1 class="text-xl font-semibold text-foreground">Log in</h1>
+  <p class="mt-1 text-sm text-muted-foreground">Welcome back.</p>
 
   <form id="login-form" class="mt-6 space-y-4" method="post" action="/api/auth/login" novalidate>
     <p
@@ -25,9 +25,9 @@ import Button from '@/components/ui/Button.astro';
     <Button full>Log in</Button>
   </form>
 
-  <p class="mt-6 text-center text-sm text-neutral-500">
+  <p class="mt-6 text-center text-sm text-muted-foreground">
     No account?
-    <a href="/register" class="font-medium text-brand-700 hover:underline">
+    <a href="/register" class="font-medium text-primary hover:underline">
       Create one
     </a>
   </p>

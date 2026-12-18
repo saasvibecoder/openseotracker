@@ -1,0 +1,36 @@
+---
+import AppLayout from '@/layouts/AppLayout.astro';
+import AiVisibility from '@/components/react/AiVisibility';
+
+const principal = Astro.locals.principal;
+if (!principal) return Astro.redirect('/login?next=/dashboard/ai-visibility');
+
+const user = { name: principal.name, email: principal.email };
+const orgId = Astro.url.searchParams.get('orgId') ?? principal.membership?.orgId ?? null;
+const projectId = Astro.url.searchParams.get('projectId');
+---
+
+<AppLayout
+  title="AI Visibility — OpenSeoTracker"
+  breadcrumbs={[{ label: 'Dashboard', href: '/dashboard' }, { label: 'AI Visibility' }]}
+  user={user}
+>
+  <div class="mx-auto max-w-6xl">
+    <h1 class="text-2xl font-bold tracking-tight text-foreground">AI Visibility</h1>
+    <p class="mt-1 text-sm text-muted-foreground">
+      Monitor how your brand and domain appear in AI-generated answers across the engines configured
+      for your organization: mentions, sentiment, citations, and share of voice. All figures come
+      from persisted research runs.
+    </p>
+
+    <div class="mt-8">
+      {orgId ? (
+        <AiVisibility client:load orgId={orgId} projectId={projectId} />
+      ) : (
+        <p class="rounded-md bg-muted px-4 py-3 text-sm text-muted-foreground">
+          No organization available. Create one first.
+        </p>
+      )}
+    </div>
+  </div>
+</AppLayout>

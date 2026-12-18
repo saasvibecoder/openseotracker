@@ -15,14 +15,20 @@ export type AppBindings = InferEnv<WorkerConfig>;
 /** Alias kept for worker entrypoints that receive the raw runtime env. */
 export type Env = AppBindings;
 
+const optionalSecret = <T extends z.ZodType>(schema: T) =>
+  z.preprocess((value) => (value === '' ? undefined : value), schema.optional());
+
 const secretsSchema = z.object({
   SESSION_SECRET: z.string().min(32, 'SESSION_SECRET must be at least 32 characters'),
   ENCRYPTION_KEY: z.string().min(32, 'ENCRYPTION_KEY must be at least 32 characters'),
-  DATAFORSEO_LOGIN: z.string().min(1).optional(),
-  DATAFORSEO_PASSWORD: z.string().min(1).optional(),
+  DATAFORSEO_LOGIN: optionalSecret(z.string().min(1)),
+  DATAFORSEO_PASSWORD: optionalSecret(z.string().min(1)),
+  STRIPE_SECRET_KEY: optionalSecret(z.string().min(1)),
+  STRIPE_WEBHOOK_SECRET: optionalSecret(z.string().min(1)),
 });
 
 export type Secrets = z.infer<typeof secretsSchema>;
+export type PlanPriceIds = Record<string, { monthly?: string; yearly?: string }>;
 
 /** The runtime env once secrets have been validated at startup. */
 export type RuntimeEnv = AppBindings;

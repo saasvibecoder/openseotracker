@@ -35,6 +35,7 @@ import type { JobService } from './job-service';
 import type { ProjectService } from './project-service';
 import type { StorageAdapter } from '@/server/infrastructure/storage';
 import type { KeywordResearchProvider, ProviderError } from '@/server/providers/types';
+import type { Reservation, UsageService } from '@/server/application/usage-service';
 import type { RankAlertRule, RankExport as RankExportRecord } from '@/db/schema';
 
 export const RANK_CHECK_JOB_TYPE = 'rank.check';
@@ -257,6 +258,7 @@ export class TrackedKeywordService {
     private readonly snapshots: RankSnapshotRepository,
     private readonly researches: KeywordResearchRepository,
     private readonly projects: ProjectService,
+    private readonly quota?: UsageService,
   ) {}
 
   async add(
@@ -307,6 +309,11 @@ export class TrackedKeywordService {
       inputs.map((i) => i.normalizedKeyword),
     );
     const fresh = inputs.filter((i) => !existing.has(i.normalizedKeyword));
+    if (this.quota && fresh.length > 0) {
+      const entitlements = await this.quota.resolveEntitlements(orgId);
+      const current = await this.keywords.countByOrg(orgId);
+      this.quota.enforceCountLimit('tracked_keywords', current, fresh.length, entitlements);
+    }
     const { inserted, skipped } = await this.keywords.insertMany(fresh);
     return { inserted, skipped: skipped + (inputs.length - fresh.length) };
   }
@@ -427,6 +434,7 @@ export class RankCheckService {
     private readonly competitors: TrackedCompetitorRepository,
     private readonly alerts: RankAlertRepository,
     private readonly usage: ProviderUsageRepository,
+    private readonly quota?: UsageService,
   ) {}
 
   /** Shared by the HTTP "check now" endpoint and the queue executor. */
@@ -446,13 +454,29 @@ export class RankCheckService {
       throw new NotFoundError('Tracked keyword not found in this configuration');
     }
 
-    const serp = await this.provider.getSerp({
-      keyword: keyword.keyword,
-      locationCode: config.locationCode,
-      languageCode: config.languageCode,
-      device: config.deviceType,
-      depth: config.observationDepth,
-    });
+    let rankCheckReservation: Reservation | null = null;
+    if (this.quota) {
+      rankCheckReservation = await this.quota.reserve(input.orgId, 'rank_checks', 1, {
+        idempotencyKey: `rank-check:quota:${input.configId}:${input.keywordId}:${Math.floor(Date.now() / 60000)}`,
+      });
+    }
+
+    let serp: Awaited<ReturnType<KeywordResearchProvider['getSerp']>>;
+    try {
+      serp = await this.provider.getSerp({
+        keyword: keyword.keyword,
+        locationCode: config.locationCode,
+        languageCode: config.languageCode,
+        device: config.deviceType,
+        depth: config.observationDepth,
+      });
+      if (this.quota && rankCheckReservation)
+        await this.quota.commit(input.orgId, rankCheckReservation);
+    } catch (error) {
+      if (this.quota && rankCheckReservation)
+        await this.quota.release(input.orgId, rankCheckReservation);
+      throw error;
+    }
     const usageInfo = takeUsage(this.provider);
 
     const previous = await this.snapshots.latestBefore(keyword.id, Math.floor(Date.now() / 1000));

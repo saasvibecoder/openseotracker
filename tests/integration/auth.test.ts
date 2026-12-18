@@ -81,18 +81,18 @@ describe('authentication', () => {
       ctx.auth.login({ email: 'login@test.local', password: 'password-12chars' }),
     ).resolves.toHaveProperty('token');
 
-    const unknownEmail = ctx.auth.login({
-      email: 'nosuchuser@test.local',
-      password: 'password-12chars',
-    });
-    const wrongPassword = ctx.auth.login({
-      email: 'login@test.local',
-      password: 'wrong-password!',
-    });
-    await expect(unknownEmail).rejects.toBeInstanceOf(UnauthorizedError);
-    await expect(wrongPassword).rejects.toBeInstanceOf(UnauthorizedError);
-    await expect(unknownEmail).rejects.toMatchObject({ message: 'Invalid email or password' });
-    await expect(wrongPassword).rejects.toMatchObject({ message: 'Invalid email or password' });
+    const [unknownEmail, wrongPassword] = await Promise.all([
+      ctx.auth
+        .login({ email: 'nosuchuser@test.local', password: 'password-12chars' })
+        .catch((error: unknown) => error),
+      ctx.auth
+        .login({ email: 'login@test.local', password: 'wrong-password!' })
+        .catch((error: unknown) => error),
+    ]);
+    expect(unknownEmail).toBeInstanceOf(UnauthorizedError);
+    expect(wrongPassword).toBeInstanceOf(UnauthorizedError);
+    expect((unknownEmail as Error).message).toBe((wrongPassword as Error).message);
+    expect((unknownEmail as Error).message).toBe('Invalid email or password');
   });
 
   it('logout invalidates the session', async () => {

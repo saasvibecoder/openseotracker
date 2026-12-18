@@ -104,7 +104,7 @@ export default function ProjectsManager({ orgId, canManage }: ProjectsManagerPro
   return (
     <section aria-label="Projects">
       <div className="flex items-center justify-between">
-        <h2 className="text-lg font-semibold text-neutral-900">Projects</h2>
+        <h2 className="text-lg font-semibold text-foreground">Projects</h2>
         {canManage && (
           <button
             type="button"
@@ -112,7 +112,7 @@ export default function ProjectsManager({ orgId, canManage }: ProjectsManagerPro
               setActionError(null);
               setCreating(true);
             }}
-            className="rounded-md bg-brand-600 px-3 py-2 text-sm font-medium text-white hover:bg-brand-700"
+            className="rounded-md bg-primary px-3 py-2 text-sm font-medium text-primary-foreground hover:bg-primary/90"
           >
             New project
           </button>
@@ -126,20 +126,20 @@ export default function ProjectsManager({ orgId, canManage }: ProjectsManagerPro
       )}
 
       {creating && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-neutral-900/40 p-4">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-foreground/40 p-4">
           <div
             ref={dialogRef}
             role="dialog"
             aria-modal="true"
             aria-labelledby="new-project-title"
-            className="w-full max-w-md rounded-xl border border-neutral-200 bg-white p-6 shadow-xl"
+            className="w-full max-w-md rounded-xl border border-border bg-card p-6 shadow-xl"
           >
-            <h3 id="new-project-title" className="text-lg font-semibold text-neutral-900">
+            <h3 id="new-project-title" className="text-lg font-semibold text-foreground">
               New project
             </h3>
             <form onSubmit={createProject} className="mt-4 space-y-4">
               <label className="block">
-                <span className="text-sm font-medium text-neutral-700">Name</span>
+                <span className="text-sm font-medium text-foreground">Name</span>
                 <input
                   type="text"
                   required
@@ -147,17 +147,17 @@ export default function ProjectsManager({ orgId, canManage }: ProjectsManagerPro
                   maxLength={160}
                   value={name}
                   onChange={(e) => setName(e.target.value)}
-                  className="mt-1 w-full rounded-md border border-neutral-300 px-3 py-2 text-sm focus:border-brand-500 focus:outline-none"
+                  className="mt-1 w-full rounded-md border border-input px-3 py-2 text-sm focus:border-primary focus:outline-none"
                 />
               </label>
               <label className="block">
-                <span className="text-sm font-medium text-neutral-700">Description (optional)</span>
+                <span className="text-sm font-medium text-foreground">Description (optional)</span>
                 <textarea
                   maxLength={1000}
                   rows={3}
                   value={description}
                   onChange={(e) => setDescription(e.target.value)}
-                  className="mt-1 w-full rounded-md border border-neutral-300 px-3 py-2 text-sm focus:border-brand-500 focus:outline-none"
+                  className="mt-1 w-full rounded-md border border-input px-3 py-2 text-sm focus:border-primary focus:outline-none"
                 />
               </label>
               {actionError && <p className="text-sm text-red-600">{actionError}</p>}
@@ -165,14 +165,14 @@ export default function ProjectsManager({ orgId, canManage }: ProjectsManagerPro
                 <button
                   type="button"
                   onClick={() => setCreating(false)}
-                  className="rounded-md border border-neutral-300 px-3 py-2 text-sm text-neutral-700 hover:bg-neutral-50"
+                  className="rounded-md border border-input px-3 py-2 text-sm text-foreground hover:bg-muted/40"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={busy}
-                  className="rounded-md bg-brand-600 px-3 py-2 text-sm font-medium text-white hover:bg-brand-700 disabled:opacity-50"
+                  className="rounded-md bg-primary px-3 py-2 text-sm font-medium text-primary-foreground hover:bg-primary/90 disabled:opacity-50"
                 >
                   {busy ? 'Creating…' : 'Create project'}
                 </button>
@@ -193,9 +193,9 @@ export default function ProjectsManager({ orgId, canManage }: ProjectsManagerPro
             }
           />
         ) : (
-          <div className="overflow-hidden rounded-xl border border-neutral-200 bg-white">
+          <div className="overflow-hidden rounded-xl border border-border bg-card">
             <table className="w-full text-left text-sm">
-              <thead className="border-b border-neutral-200 bg-neutral-50 text-xs tracking-wide text-neutral-500 uppercase">
+              <thead className="border-b border-border bg-muted/40 text-xs tracking-wide text-muted-foreground uppercase">
                 <tr>
                   <th scope="col" className="px-4 py-3">
                     Name
@@ -215,10 +215,10 @@ export default function ProjectsManager({ orgId, canManage }: ProjectsManagerPro
               </thead>
               <tbody>
                 {(projects ?? []).map((project) => (
-                  <tr key={project.id} className="border-b border-neutral-100 last:border-0">
-                    <td className="px-4 py-3 font-medium text-neutral-900">{project.name}</td>
-                    <td className="px-4 py-3 text-neutral-500">{project.slug}</td>
-                    <td className="max-w-xs truncate px-4 py-3 text-neutral-500">
+                  <tr key={project.id} className="border-b border-border last:border-0">
+                    <td className="px-4 py-3 font-medium text-foreground">{project.name}</td>
+                    <td className="px-4 py-3 text-muted-foreground">{project.slug}</td>
+                    <td className="max-w-xs truncate px-4 py-3 text-muted-foreground">
                       {project.description ?? '—'}
                     </td>
                     {canManage && (
@@ -227,7 +227,7 @@ export default function ProjectsManager({ orgId, canManage }: ProjectsManagerPro
                           type="button"
                           disabled={busy}
                           onClick={() => deleteProject(project)}
-                          className="rounded-md border border-neutral-200 px-2 py-1 text-xs text-red-600 hover:bg-red-50 disabled:opacity-50"
+                          className="rounded-md border border-border px-2 py-1 text-xs text-red-600 hover:bg-red-50 disabled:opacity-50"
                         >
                           Delete
                         </button>

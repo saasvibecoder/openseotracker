@@ -13,6 +13,11 @@ const NAV_ITEMS: NavItem[] = [
   { label: 'Projects', href: '/dashboard/projects' },
   { label: 'Keyword Research', href: '/dashboard/keyword-research' },
   { label: 'Rank Tracking', href: '/dashboard/rank-tracking' },
+  { label: 'Site Audit', href: '/dashboard/site-audit' },
+  { label: 'Backlinks', href: '/dashboard/backlinks' },
+  { label: 'AI Visibility', href: '/dashboard/ai-visibility' },
+  { label: 'AI Assistant', href: '/dashboard/assistant' },
+  { label: 'Billing', href: '/dashboard/billing' },
   { label: 'Settings', href: '/settings', disabled: true },
 ];
 
@@ -30,7 +35,7 @@ export default function Sidebar({ currentPath }: { currentPath: string }) {
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="fixed top-3 left-3 z-40 rounded-md border border-neutral-200 bg-white p-2 shadow-sm md:hidden"
+        className="fixed top-3 left-3 z-40 rounded-md border border-border bg-card p-2 text-foreground shadow-card md:hidden"
         aria-label="Open navigation"
       >
         <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true">
@@ -48,23 +53,23 @@ export default function Sidebar({ currentPath }: { currentPath: string }) {
           type="button"
           aria-label="Close navigation"
           onClick={close}
-          className="fixed inset-0 z-40 bg-neutral-900/40 md:hidden"
+          className="fixed inset-0 z-40 bg-foreground/40 md:hidden"
         />
       )}
 
       <aside
-        className={`fixed inset-y-0 left-0 z-50 flex w-64 transform flex-col border-r border-neutral-200 bg-white transition-transform md:static md:translate-x-0 ${
+        className={`fixed inset-y-0 left-0 z-50 flex w-64 transform flex-col border-r border-border bg-card transition-transform md:static md:translate-x-0 ${
           open ? 'translate-x-0' : '-translate-x-full'
         }`}
       >
-        <div className="flex h-16 items-center justify-between border-b border-neutral-200 px-4">
-          <a href="/dashboard" className="text-lg font-bold tracking-tight text-brand-700">
+        <div className="flex h-16 items-center justify-between border-b border-border px-4">
+          <a href="/dashboard" className="text-lg font-bold tracking-tight text-primary">
             OpenSeoTracker
           </a>
           <button
             type="button"
             onClick={close}
-            className="rounded p-1 text-neutral-500 hover:text-neutral-900 md:hidden"
+            className="cursor-pointer rounded p-1 text-muted-foreground hover:text-foreground md:hidden"
             aria-label="Close navigation"
           >
             <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
@@ -84,7 +89,7 @@ export default function Sidebar({ currentPath }: { currentPath: string }) {
               <span
                 key={item.href}
                 title="Coming in a later phase"
-                className="block cursor-not-allowed rounded-md px-3 py-2 text-neutral-400"
+                className="block cursor-not-allowed rounded-md px-3 py-2 text-muted-foreground/60"
               >
                 {item.label}
               </span>
@@ -94,10 +99,10 @@ export default function Sidebar({ currentPath }: { currentPath: string }) {
                 href={item.href}
                 onClick={close}
                 aria-current={isActive(currentPath, item.href) ? 'page' : undefined}
-                className={`block rounded-md px-3 py-2 ${
+                className={`block rounded-md px-3 py-2 transition-colors ${
                   isActive(currentPath, item.href)
-                    ? 'bg-brand-50 font-medium text-brand-700'
-                    : 'text-neutral-600 hover:bg-neutral-100 hover:text-neutral-900'
+                    ? 'bg-accent font-medium text-accent-foreground'
+                    : 'text-muted-foreground hover:bg-muted hover:text-foreground'
                 }`}
               >
                 {item.label}
@@ -106,7 +111,7 @@ export default function Sidebar({ currentPath }: { currentPath: string }) {
           )}
         </nav>
 
-        <div className="space-y-3 border-t border-neutral-200 p-3">
+        <div className="space-y-3 border-t border-border p-3">
           <OrgSwitcher currentPath={currentPath} />
           <ProjectSelectorSlot currentPath={currentPath} />
         </div>

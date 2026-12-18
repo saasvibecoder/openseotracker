@@ -5,14 +5,14 @@ the source of truth; the queue only carries `{ jobId }` pointers.
 
 ## Pieces
 
-| Piece          | File                                             | Role                                                                         |
-| -------------- | ------------------------------------------------ | ---------------------------------------------------------------------------- |
-| JobService     | `src/server/application/job-service.ts`          | create / dispatch / claim / complete / fail / handleMessage / requeueStale   |
-| JobRepository  | `src/server/infrastructure/db/job-repository.ts` | D1 persistence                                                               |
-| Queue producer | `src/server/infrastructure/queue.ts`             | thin `send` abstraction                                                      |
-| Executors      | `src/server/jobs/executors.ts`                   | `type → executor` registry, registered in the composition root               |
-| Consumer       | `workers/jobs/main.ts`                           | queue consumer + cron, builds the SAME services via `composition.ts`         |
-| Cron           | `src/server/jobs/cron.ts`                        | task list: `jobs.requeue_stale`, `rank_tracking.dispatch_due` (every 15 min) |
+| Piece          | File                                             | Role                                                                                                                                                     |
+| -------------- | ------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| JobService     | `src/server/application/job-service.ts`          | create / dispatch / claim / complete / fail / handleMessage / requeueStale                                                                               |
+| JobRepository  | `src/server/infrastructure/db/job-repository.ts` | D1 persistence                                                                                                                                           |
+| Queue producer | `src/server/infrastructure/queue.ts`             | thin `send` abstraction                                                                                                                                  |
+| Executors      | `src/server/jobs/executors.ts`                   | `type → executor` registry, registered in the composition root                                                                                           |
+| Consumer       | `workers/jobs/main.ts`                           | queue consumer + cron, builds the SAME services via `composition.ts`                                                                                     |
+| Cron           | `src/server/jobs/cron.ts`                        | task list: `jobs.requeue_stale`, `rank_tracking.dispatch_due`, `site_audit.resume`, `backlink.dispatch_due`, `ai_visibility.dispatch_due` (every 15 min) |
 
 ## Lifecycle
 
@@ -68,3 +68,33 @@ creation answers 202.
   `RankCheckService.execute` — the same service the HTTP "check now" endpoint
   uses. Idempotency key `rank-check:<configId>:<keywordId>:<scheduledFor>` for
   cron-dispatched jobs; duplicate queue deliveries are acked without re-run.
+- Phase 5 adds the site-audit pipeline (Doc/SITE-AUDIT.md): eight job types
+  `audit.initialize`, `audit.discover`, `audit.frontier`, `audit.crawl-page`,
+  `audit.analyze-page`, `audit.check-links`, `audit.aggregate`,
+  `audit.generate-report`, executed by `registerSiteAuditExecutors`
+  (composition root). Every dispatch is idempotency-keyed
+  (`audit:<stage>:<runId>[:<pageId>]`), every executor takes org/project from
+  the job row (a tampered queue payload cannot crawl for another tenant), and
+  each stage persists progress before dispatching the next, so interrupted
+  audits are resumed by the `site_audit.resume` cron task with fresh keys.
+  Cancellation: the run is marked `cancelled` and in-flight stages stop early.
+- Phase 6 adds the backlink pipeline (Doc/BACKLINK-ANALYSIS.md §5): seven job
+  types (`backlink_summary`, `backlink_collection`,
+  `referring_domain_collection`, `anchor_collection`,
+  `backlink_competitor_discovery`, `backlink_gap_analysis`,
+  `backlink_historical_analysis`), executed by `registerBacklinkExecutors`
+  (composition root). Run-driven dispatches are idempotency-keyed
+  `backlink:<runType>:<runId>`, cron-dispatched runs
+  `backlink:scheduled:<configId>:<nextRunAt>`; org/project are taken from the
+  job row, so a tampered queue payload cannot analyze another tenant's domain.
+  The `backlink.dispatch_due` cron task advances schedules and dispatches due
+  runs with fresh keys.
+- Phase 7 adds the AI visibility pipeline (Doc/AI-INTEGRATION.md §6): job type
+  `ai_visibility.run`, executed by `registerAiVisibilityExecutor`. Scheduled
+  dispatches are idempotency-keyed `ai-visibility:scheduled:<configId>:<nextRunAt>`
+  (manual runs `ai-visibility:run:<runId>`); org/project come from the job row,
+  so a tampered queue payload cannot read another tenant's config. Duplicate
+  queue deliveries are deduplicated by the job idempotency key plus the unique
+  `(run, prompt, engine)` response rows. The `ai_visibility.dispatch_due` cron
+  task advances schedules and dispatches due runs with fresh keys; configs with
+  no active prompts are re-based instead of dispatching an empty run.

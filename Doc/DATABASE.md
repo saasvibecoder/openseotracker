@@ -153,6 +153,129 @@ Added by `0003_chilly_thunderbolt.sql` (verified against local D1):
 - `rank_exports` — CSV export metadata (separate from Phase 2
   `research_exports`, which has a hard FK to `keyword_researches`).
 
+## Phase 5 tables (site audit)
+
+Seven tables for the technical SEO site-audit module (details in
+Doc/SITE-AUDIT.md); migration `0004_stiff_marvex.sql`:
+
+- `site_audit_configs` — crawl settings per project: normalized target domain,
+  crawl limit (≤1000), max depth (≤10), subdomain/robots/sitemap options,
+  include/exclude path globs, crawl frequency, status (active|paused).
+- `site_audit_runs` — one execution per config: status
+  (pending|running|completed|failed|cancelled), started/completed timestamps,
+  discovered/crawled/failed page counters, severity totals, duration, error.
+- `site_audit_pages` — immutable per-URL crawl observations: normalized URL,
+  parent/canonical, HTTP status, content type, title/meta/h1/robots
+  directives, word count, response time/size, crawl depth, indexability.
+  Indexed by `(audit_id, normalized_url)` for dedup-safe persistence.
+- `site_audit_issues` — detected issues: type/category/severity from the
+  documented `ISSUE_SEVERITY` map, status (open|resolved|ignored), SHA-256
+  `fingerprint` (type + normalized URL) indexed for recurrence matching,
+  first/last detected timestamps.
+- `site_audit_links` — link graph per run: source page → destination URL
+  (nullable destination page), link type, anchor, follow flag, HTTP status.
+- `site_audit_sitemaps` — discovery results per run: URL, type, status,
+  discovered/valid counts, error.
+- `site_audit_reports` — generated artifacts: format (csv|json|pdf), R2
+  storage key, size, status, expiry. Large artifacts live in R2
+  (`org/<orgId>/project/<projectId>/site-audit-exports/…`), never in D1.
+
+All rows are organization-scoped with FKs to `organizations` (cascade delete).
+
+## Phase 6 tables (backlink analysis)
+
+Fourteen tables for the backlink-analysis module (details in
+Doc/BACKLINK-ANALYSIS.md); migrations `0005_safe_ravenous.sql` +
+`0006_flat_vector.sql`:
+
+- `backlink_configs` — one analysis configuration per project: target domain,
+  crawl depth/limit, frequency, status (active|paused).
+- `backlink_analysis_runs` — immutable run records: run type (summary,
+  collection, referring domains, anchors, competitor discovery, gap analysis,
+  historical), status, provider-reported cost, counts.
+- `backlink_summary_snapshots` — immutable profile summaries (backlink count,
+  domain rank, spam score, …). Missing provider metrics stay `NULL`.
+- `backlinks` — immutable individual backlink records with a SHA-256 `dedup_key`
+  (source/target/anchor) to keep duplicate provider records from
+  double-counting.
+- `referring_domains` — immutable referring-domain observations.
+- `anchor_text_snapshots` — immutable anchor observations, categorized into the
+  fixed `ANCHOR_CATEGORIES` taxonomy (empty text normalized to `(empty)`).
+- `backlink_competitor_profiles` — provider-discovered competitors per config
+  (unique per `(config, domain)`), with saved research ids.
+- `backlink_gap_snapshots` — domain-intersection observations per competitor:
+  target-has-link flag, competitor link count, classification
+  (`shared|target_only|competitor_only|multi_competitor`).
+- `backlink_opportunities` — scored link-building opportunities with the
+  documented model-v1 score, version stamp and status.
+- `backlink_tracking_schedules` — cron bookkeeping per config (unique per
+  config), with a due index for the `backlink.dispatch_due` task.
+- `backlink_alert_rules` — alert rules per config (new referring domain, rank
+  drop, lost link), optionally scoped to one competitor.
+- `backlink_alert_events` — fired alerts; unique per
+  `(rule, subject, event_type)` for dedup.
+- `backlink_exports` — CSV export metadata (same lifecycle as Phase 2
+  `research_exports`); R2-backed for large results.
+- `backlink_provider_history` — saved raw profiles per run; the source for
+  historical comparison between runs.
+
+All rows are organization-scoped with FKs to `organizations` (cascade delete).
+
+## Phase 7 tables (AI integration)
+
+Twelve tables for the AI modules (details in Doc/AI-INTEGRATION.md); migration
+`0007_damp_post.sql`:
+
+- `ai_provider_configs` — per-org AI engine credentials (openai,
+  openai_compatible, anthropic, gemini) with the API key **encrypted at rest**
+  (AES-256-GCM); the plaintext key is never returned by the API.
+- `ai_visibility_configs` — per-project monitoring setup: target brand +
+  normalized target domain, enabled engines (JSON), frequency
+  (manual|daily|weekly), status (active|paused).
+- `ai_visibility_prompts` — monitored prompts per config (unique per
+  `(config, normalized_prompt)`), max 100 per config.
+- `ai_visibility_runs` — run records (manual|scheduled) with per-engine
+  status counts and a safe error message.
+- `ai_visibility_responses` — raw provider answers, unique per
+  `(run, prompt, engine)` so duplicate queue deliveries cannot duplicate rows;
+  per-response error text and token usage as reported by the provider.
+- `ai_visibility_mentions` — brand/competitor mentions with the documented
+  lexicon sentiment classification.
+- `ai_visibility_citations` — cited URLs per response with a
+  `is_target_domain` flag.
+- `ai_visibility_competitors` — compared competitor brands (unique per
+  `(config, normalized_brand)`, self-target rejected).
+- `ai_visibility_schedules` — cron bookkeeping per config (unique per config),
+  due index for the `ai_visibility.dispatch_due` task.
+- `ai_conversations` / `ai_messages` — assistant conversations owned by the
+  creating user and org; messages persist user/assistant/tool roles.
+- `mcp_api_keys` — MCP personal tokens stored **SHA-256 hashed** with org and
+  role; revoked keys are rejected.
+
+All rows are organization-scoped with FKs to `organizations` (cascade delete).
+
+## Phase 8 tables (billing + usage)
+
+Seven tables for billing and usage metering (details in Doc/BILLING.md and
+Doc/USAGE-TRACKING.md); migration `0008_phase8_billing_usage.sql`:
+
+- `subscription_plans` — commercial plan catalog (mirrored from the
+  centralized config in `src/server/billing/plans.ts`), limits/features as
+  JSON, unique slug.
+- `subscriptions` — one current subscription per org plus history
+  (active|trialing|past_due|canceled|grace|expired); paid plans supersede
+  Free (superseded rows become `expired`); unique provider subscription id.
+- `billing_customers` — provider customer mapping, unique per
+  `(org, provider)`.
+- `invoices` — provider-reported invoices, unique per
+  `(provider, provider_invoice_id)`.
+- `billing_events` — webhook delivery ledger, unique per
+  `(provider, provider_event_id)` for idempotent processing.
+- `usage_counters` — per `(org, metric, period_start)` consumed/reserved
+  counters; the atomic conditional UPDATE is the quota hard limit.
+- `usage_reservations` — reserve/commit/release records with idempotency
+  keys and status.
+
 All rows are organization-scoped with FKs to `organizations` (cascade delete).
 
 ## Migrations

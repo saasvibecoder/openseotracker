@@ -21,7 +21,7 @@ const {
 ---
 
 <div>
-  <label for={`field-${name}`} class="mb-1 block text-sm font-medium text-neutral-700">
+  <label for={`field-${name}`} class="mb-1 block text-sm font-medium text-foreground">
     {label}
   </label>
   <input
@@ -32,6 +32,6 @@ const {
     autocomplete={autocomplete}
     minlength={minlength}
     placeholder={placeholder}
-    class="w-full rounded-md border border-neutral-300 px-3 py-2 text-sm shadow-sm focus:border-brand-500 focus:ring-2 focus:ring-brand-500/30 focus:outline-none"
+    class="w-full rounded-md border border-input px-3 py-2 text-sm shadow-card focus:border-primary focus:ring-2 focus:ring-ring/40 focus:outline-none"
   />
 </div>

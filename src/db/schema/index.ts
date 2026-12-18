@@ -1,29 +1,69 @@
 import type {
-  users,
-  sessions,
-  organizations,
-  memberships,
-  projects,
-  invitations,
+  aiConversations,
+  aiMessages,
+  aiProviderConfigs,
+  aiVisibilityCitations,
+  aiVisibilityCompetitors,
+  aiVisibilityConfigs,
+  aiVisibilityMentions,
+  aiVisibilityPrompts,
+  aiVisibilityResponses,
+  aiVisibilityRuns,
+  aiVisibilitySchedules,
+  anchorTextSnapshots,
   auditEvents,
+  backlinkAlertEvents,
+  backlinkAlertRules,
+  backlinkAnalysisRuns,
+  backlinkCompetitorProfiles,
+  backlinkConfigs,
+  backlinkExports,
+  backlinkGapSnapshots,
+  backlinkOpportunities,
+  backlinkProviderHistory,
+  backlinkSummarySnapshots,
+  backlinkTrackingSchedules,
+  backlinks,
+  billingCustomers,
+  billingEvents,
+  invitations,
+  invoices,
   jobs,
-  usageEvents,
+  keywordMetricsSnapshots,
   keywordResearches,
   keywordResults,
-  keywordMetricsSnapshots,
-  serpSnapshots,
-  serpItems,
+  mcpApiKeys,
+  memberships,
+  organizations,
+  projects,
   providerUsageEvents,
-  researchExports,
-  rankTrackingConfigs,
-  trackedKeywords,
-  rankSnapshots,
-  rankSerpItems,
-  trackedCompetitors,
-  rankAlertRules,
   rankAlertEvents,
-  rankTrackingSchedules,
+  rankAlertRules,
   rankExports,
+  rankSerpItems,
+  rankSnapshots,
+  rankTrackingConfigs,
+  rankTrackingSchedules,
+  referringDomains,
+  researchExports,
+  serpItems,
+  serpSnapshots,
+  sessions,
+  siteAuditConfigs,
+  siteAuditIssues,
+  siteAuditLinks,
+  siteAuditPages,
+  siteAuditReports,
+  siteAuditRuns,
+  siteAuditSitemaps,
+  subscriptionPlans,
+  subscriptions,
+  trackedCompetitors,
+  trackedKeywords,
+  usageCounters,
+  usageEvents,
+  usageReservations,
+  users,
 } from './tables';
 
 export * from './tables';
@@ -59,3 +99,46 @@ export type RankAlertRule = typeof rankAlertRules.$inferSelect;
 export type RankAlertEvent = typeof rankAlertEvents.$inferSelect;
 export type RankTrackingSchedule = typeof rankTrackingSchedules.$inferSelect;
 export type RankExport = typeof rankExports.$inferSelect;
+
+export type SiteAuditConfig = typeof siteAuditConfigs.$inferSelect;
+export type SiteAuditRun = typeof siteAuditRuns.$inferSelect;
+export type SiteAuditPage = typeof siteAuditPages.$inferSelect;
+export type SiteAuditIssue = typeof siteAuditIssues.$inferSelect;
+export type SiteAuditLink = typeof siteAuditLinks.$inferSelect;
+export type SiteAuditSitemap = typeof siteAuditSitemaps.$inferSelect;
+export type SiteAuditReport = typeof siteAuditReports.$inferSelect;
+
+export type BacklinkConfig = typeof backlinkConfigs.$inferSelect;
+export type BacklinkAnalysisRun = typeof backlinkAnalysisRuns.$inferSelect;
+export type BacklinkSummarySnapshot = typeof backlinkSummarySnapshots.$inferSelect;
+export type Backlink = typeof backlinks.$inferSelect;
+export type ReferringDomain = typeof referringDomains.$inferSelect;
+export type AnchorTextSnapshot = typeof anchorTextSnapshots.$inferSelect;
+export type BacklinkCompetitorProfile = typeof backlinkCompetitorProfiles.$inferSelect;
+export type BacklinkGapSnapshot = typeof backlinkGapSnapshots.$inferSelect;
+export type BacklinkOpportunity = typeof backlinkOpportunities.$inferSelect;
+export type BacklinkTrackingSchedule = typeof backlinkTrackingSchedules.$inferSelect;
+export type BacklinkAlertRule = typeof backlinkAlertRules.$inferSelect;
+export type BacklinkAlertEvent = typeof backlinkAlertEvents.$inferSelect;
+export type BacklinkExport = typeof backlinkExports.$inferSelect;
+export type BacklinkProviderHistory = typeof backlinkProviderHistory.$inferSelect;
+
+export type AiProviderConfig = typeof aiProviderConfigs.$inferSelect;
+export type AiVisibilityConfig = typeof aiVisibilityConfigs.$inferSelect;
+export type AiVisibilityPrompt = typeof aiVisibilityPrompts.$inferSelect;
+export type AiVisibilityRun = typeof aiVisibilityRuns.$inferSelect;
+export type AiVisibilityResponse = typeof aiVisibilityResponses.$inferSelect;
+export type AiVisibilityMention = typeof aiVisibilityMentions.$inferSelect;
+export type AiVisibilityCitation = typeof aiVisibilityCitations.$inferSelect;
+export type AiVisibilityCompetitor = typeof aiVisibilityCompetitors.$inferSelect;
+export type AiVisibilitySchedule = typeof aiVisibilitySchedules.$inferSelect;
+export type AiConversation = typeof aiConversations.$inferSelect;
+export type AiMessage = typeof aiMessages.$inferSelect;
+export type McpApiKey = typeof mcpApiKeys.$inferSelect;
+export type SubscriptionPlan = typeof subscriptionPlans.$inferSelect;
+export type Subscription = typeof subscriptions.$inferSelect;
+export type BillingCustomer = typeof billingCustomers.$inferSelect;
+export type Invoice = typeof invoices.$inferSelect;
+export type BillingEvent = typeof billingEvents.$inferSelect;
+export type UsageCounter = typeof usageCounters.$inferSelect;
+export type UsageReservation = typeof usageReservations.$inferSelect;

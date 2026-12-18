@@ -2,6 +2,7 @@ import type { Env } from '@/lib/env';
 import { getEnv } from '@/lib/runtime';
 import { buildServices } from '@/server/composition';
 import { runCronTasks, type CronTask } from '@/server/jobs/cron';
+import { resumeStalledAudits } from '@/server/application/site-audit-jobs';
 import { Logger } from '@/server/logging';
 
 /**
@@ -28,12 +29,50 @@ const CRON_TASKS: CronTask[] = [
     },
   },
   {
+    name: 'site_audit.resume',
+    run: async (env) => {
+      const services = buildServices(env, env.JOBS_QUEUE);
+      const deps = services.siteAuditExecutorDeps;
+      if (!deps) return;
+      const resumed = await resumeStalledAudits(deps);
+      if (resumed > 0) logger.info('site audit resume', { resumed });
+    },
+  },
+  {
     name: 'rank_tracking.dispatch_due',
     run: async (env) => {
       const services = buildServices(env, env.JOBS_QUEUE);
       const result = await services.rankScheduling.dispatchDue(Math.floor(Date.now() / 1000));
       if (result.dispatched > 0) {
         logger.info('rank tracking dispatch', {
+          dispatched: result.dispatched,
+          configs: result.configs,
+        });
+      }
+    },
+  },
+  {
+    name: 'ai_visibility.dispatch_due',
+    run: async (env) => {
+      const services = buildServices(env, env.JOBS_QUEUE);
+      const result = await services.aiVisibilityScheduling.dispatchDue(
+        Math.floor(Date.now() / 1000),
+      );
+      if (result.dispatched > 0) {
+        logger.info('ai visibility dispatch', {
+          dispatched: result.dispatched,
+          configs: result.configs,
+        });
+      }
+    },
+  },
+  {
+    name: 'backlink.dispatch_due',
+    run: async (env) => {
+      const services = buildServices(env, env.JOBS_QUEUE);
+      const result = await services.backlinkScheduling.dispatchDue(Math.floor(Date.now() / 1000));
+      if (result.dispatched > 0) {
+        logger.info('backlink dispatch', {
           dispatched: result.dispatched,
           configs: result.configs,
         });

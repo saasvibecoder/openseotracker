@@ -7,12 +7,14 @@ import {
   SESSION_COOKIE_MAX_AGE_SECONDS,
 } from '@/lib/auth/cookies';
 import {
-  ValidationError,
-  UnauthorizedError,
-  ForbiddenError,
-  NotFoundError,
   ConflictError,
   DomainError,
+  ForbiddenError,
+  NotFoundError,
+  ProviderNotConfiguredError,
+  QuotaExceededError,
+  UnauthorizedError,
+  ValidationError,
 } from '@/server/domain/errors';
 import type { Principal } from '@/server/domain/principal';
 import { hasRole } from '@/server/domain/principal';
@@ -241,6 +243,10 @@ export function mapDomainError(error: unknown): Response {
   if (error instanceof ForbiddenError) return jsonError('forbidden', error.message);
   if (error instanceof NotFoundError) return jsonError('not_found', error.message);
   if (error instanceof ConflictError) return jsonError('conflict', error.message);
+  if (error instanceof QuotaExceededError)
+    return jsonError('quota_exceeded', error.message, { metric: error.metric, limit: error.limit });
+  if (error instanceof ProviderNotConfiguredError)
+    return jsonError('provider_not_configured', error.message);
   if (error instanceof DomainError) return jsonError('bad_request', error.message);
   throw error;
 }
