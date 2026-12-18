@@ -1,0 +1,35 @@
+---
+import AppLayout from '@/layouts/AppLayout.astro';
+import SiteAudit from '@/components/react/SiteAudit';
+
+const principal = Astro.locals.principal;
+if (!principal) return Astro.redirect('/login?next=/dashboard/site-audit');
+
+const user = { name: principal.name, email: principal.email };
+const orgId = Astro.url.searchParams.get('orgId') ?? principal.membership?.orgId ?? null;
+const projectId = Astro.url.searchParams.get('projectId');
+---
+
+<AppLayout
+  title="Site Audit — OpenSeoTracker"
+  breadcrumbs={[{ label: 'Dashboard', href: '/dashboard' }, { label: 'Site Audit' }]}
+  user={user}
+>
+  <div class="mx-auto max-w-6xl">
+    <h1 class="text-2xl font-bold tracking-tight text-neutral-900">Site Audit</h1>
+    <p class="mt-1 text-sm text-neutral-500">
+      Technical SEO audits: crawl your site, detect issues (metadata, headings, links, indexing),
+      and export reports. All figures come from persisted crawl observations.
+    </p>
+
+    <div class="mt-8">
+      {orgId ? (
+        <SiteAudit client:load orgId={orgId} projectId={projectId} />
+      ) : (
+        <p class="rounded-md bg-neutral-100 px-4 py-3 text-sm text-neutral-600">
+          No organization available. Create one first.
+        </p>
+      )}
+    </div>
+  </div>
+</AppLayout>

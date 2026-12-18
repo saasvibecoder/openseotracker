@@ -269,3 +269,66 @@ export type AddRankCompetitorRequest = z.infer<typeof addRankCompetitorRequest>;
 export type CreateRankAlertRuleRequest = z.infer<typeof createRankAlertRuleRequest>;
 export type UpdateRankAlertRuleRequest = z.infer<typeof updateRankAlertRuleRequest>;
 export type CreateRankExportRequest = z.infer<typeof createRankExportRequest>;
+
+// --- Phase 5: site audits -----------------------------------------------------
+
+const pathPattern = z
+  .string()
+  .max(500)
+  .refine((v) => !v.includes('..') && !v.includes('\0'), { message: 'Invalid path pattern' });
+
+export const createSiteAuditConfigRequest = z.object({
+  orgId: z.string().min(1),
+  projectId: z.string().min(1),
+  name: z.string().min(1).max(200),
+  targetUrl: z.string().url(),
+  crawlLimit: z.number().int().min(1).max(1000).optional(),
+  maxDepth: z.number().int().min(0).max(10).optional(),
+  includeSubdomains: z.boolean().optional(),
+  respectRobots: z.boolean().optional(),
+  sitemapUrl: z.string().url().nullish(),
+  excludedPaths: z.array(pathPattern).max(50).optional(),
+  includedPaths: z.array(pathPattern).max(50).optional(),
+  crawlFrequency: z.enum(['manual', 'daily', 'weekly']).optional(),
+});
+
+export const updateSiteAuditConfigRequest = z
+  .object({
+    orgId: z.string().min(1),
+    name: z.string().min(1).max(200).optional(),
+    crawlLimit: z.number().int().min(1).max(1000).optional(),
+    maxDepth: z.number().int().min(0).max(10).optional(),
+    includeSubdomains: z.boolean().optional(),
+    respectRobots: z.boolean().optional(),
+    sitemapUrl: z.string().url().nullish(),
+    excludedPaths: z.array(pathPattern).max(50).optional(),
+    includedPaths: z.array(pathPattern).max(50).optional(),
+    crawlFrequency: z.enum(['manual', 'daily', 'weekly']).optional(),
+    status: z.enum(['active', 'paused']).optional(),
+  })
+  .refine((v) => Object.keys(v).length > 1, { message: 'At least one field is required' });
+
+export const startSiteAuditRequest = z.object({
+  orgId: z.string().min(1),
+});
+
+export const siteAuditIssueUpdateRequest = z
+  .object({
+    orgId: z.string().min(1),
+    projectId: z.string().min(1),
+    status: z.enum(['open', 'resolved', 'ignored', 'reopened']).optional(),
+    internalNotes: z.string().max(5000).nullish(),
+  })
+  .refine((v) => Object.keys(v).length > 2, { message: 'At least one field is required' });
+
+export const createSiteAuditExportRequest = z.object({
+  orgId: z.string().min(1),
+  projectId: z.string().min(1),
+  format: z.enum(['csv_issues', 'csv_pages', 'pdf', 'json']),
+});
+
+export type CreateSiteAuditConfigRequest = z.infer<typeof createSiteAuditConfigRequest>;
+export type UpdateSiteAuditConfigRequest = z.infer<typeof updateSiteAuditConfigRequest>;
+export type StartSiteAuditRequest = z.infer<typeof startSiteAuditRequest>;
+export type SiteAuditIssueUpdateRequest = z.infer<typeof siteAuditIssueUpdateRequest>;
+export type CreateSiteAuditExportRequest = z.infer<typeof createSiteAuditExportRequest>;

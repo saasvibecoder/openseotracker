@@ -58,6 +58,26 @@ import {
   handleUpdateRankConfig,
   handleUpdateRankKeyword,
 } from './rank-tracking-handlers';
+import {
+  handleCancelSiteAudit,
+  handleCreateSiteAuditConfig,
+  handleCreateSiteAuditExport,
+  handleDeleteSiteAuditConfig,
+  handleDownloadSiteAuditExport,
+  handleGetSiteAuditConfig,
+  handleListSiteAuditConfigs,
+  handleListSiteAuditRuns,
+  handleSiteAuditHistory,
+  handleSiteAuditIssues,
+  handleSiteAuditLinks,
+  handleSiteAuditOverview,
+  handleSiteAuditPages,
+  handleSiteAuditSitemaps,
+  handleSiteAuditStatus,
+  handleStartSiteAudit,
+  handleUpdateSiteAuditConfig,
+  handleUpdateSiteAuditIssue,
+} from './site-audit-handlers';
 import { jsonError } from './responses';
 import type { Logger } from '@/server/logging';
 
@@ -92,6 +112,18 @@ const EXACT_ROUTES: ExactRoute[] = [
   { method: 'POST', path: '/api/audit-events', handler: handleRecordAuditEvent, auth: 'required' },
   { method: 'GET', path: '/api/audit-events', handler: handleListAuditEvents, auth: 'required' },
   { method: 'POST', path: '/api/jobs/example', handler: handleCreateExampleJob, auth: 'required' },
+  {
+    method: 'POST',
+    path: '/api/site-audits/configs',
+    handler: handleCreateSiteAuditConfig,
+    auth: 'required',
+  },
+  {
+    method: 'GET',
+    path: '/api/site-audits/configs',
+    handler: handleListSiteAuditConfigs,
+    auth: 'required',
+  },
   {
     method: 'POST',
     path: '/api/keyword-research/suggestions',
@@ -296,8 +328,108 @@ const RANK_PARAM_ROUTES: ParamRoute[] = [
   },
 ];
 
+const SITE_AUDIT_PARAM_ROUTES: ParamRoute[] = [
+  {
+    method: 'GET',
+    pattern: /^\/api\/site-audits\/configs\/([^/]+)$/,
+    handler: handleGetSiteAuditConfig,
+    auth: 'required',
+  },
+  {
+    method: 'PATCH',
+    pattern: /^\/api\/site-audits\/configs\/([^/]+)$/,
+    handler: handleUpdateSiteAuditConfig,
+    auth: 'required',
+  },
+  {
+    method: 'DELETE',
+    pattern: /^\/api\/site-audits\/configs\/([^/]+)$/,
+    handler: handleDeleteSiteAuditConfig,
+    auth: 'required',
+  },
+  {
+    method: 'GET',
+    pattern: /^\/api\/site-audits\/configs\/([^/]+)\/runs$/,
+    handler: handleListSiteAuditRuns,
+    auth: 'required',
+  },
+  {
+    method: 'POST',
+    pattern: /^\/api\/site-audits\/([^/]+)\/run$/,
+    handler: handleStartSiteAudit,
+    auth: 'required',
+  },
+  {
+    method: 'POST',
+    pattern: /^\/api\/site-audits\/([^/]+)\/cancel$/,
+    handler: handleCancelSiteAudit,
+    auth: 'required',
+  },
+  {
+    method: 'GET',
+    pattern: /^\/api\/site-audits\/([^/]+)\/status$/,
+    handler: handleSiteAuditStatus,
+    auth: 'required',
+  },
+  {
+    method: 'GET',
+    pattern: /^\/api\/site-audits\/([^/]+)\/pages$/,
+    handler: handleSiteAuditPages,
+    auth: 'required',
+  },
+  {
+    method: 'GET',
+    pattern: /^\/api\/site-audits\/([^/]+)\/issues$/,
+    handler: handleSiteAuditIssues,
+    auth: 'required',
+  },
+  {
+    method: 'GET',
+    pattern: /^\/api\/site-audits\/([^/]+)\/links$/,
+    handler: handleSiteAuditLinks,
+    auth: 'required',
+  },
+  {
+    method: 'GET',
+    pattern: /^\/api\/site-audits\/([^/]+)\/sitemaps$/,
+    handler: handleSiteAuditSitemaps,
+    auth: 'required',
+  },
+  {
+    method: 'GET',
+    pattern: /^\/api\/site-audits\/([^/]+)\/overview$/,
+    handler: handleSiteAuditOverview,
+    auth: 'required',
+  },
+  {
+    method: 'GET',
+    pattern: /^\/api\/site-audits\/([^/]+)\/history$/,
+    handler: handleSiteAuditHistory,
+    auth: 'required',
+  },
+  {
+    method: 'PATCH',
+    pattern: /^\/api\/site-audits\/issues\/([^/]+)$/,
+    handler: handleUpdateSiteAuditIssue,
+    auth: 'required',
+  },
+  {
+    method: 'POST',
+    pattern: /^\/api\/site-audits\/([^/]+)\/export$/,
+    handler: handleCreateSiteAuditExport,
+    auth: 'required',
+  },
+  {
+    method: 'GET',
+    pattern: /^\/api\/site-audits\/exports\/([^/]+)$/,
+    handler: handleDownloadSiteAuditExport,
+    auth: 'required',
+  },
+];
+
 const PARAM_ROUTES: ParamRoute[] = [
   ...RANK_PARAM_ROUTES,
+  ...SITE_AUDIT_PARAM_ROUTES,
   {
     method: 'GET',
     pattern: /^\/api\/keyword-research\/exports\/([^/]+)\/download$/,

@@ -24,6 +24,13 @@ import type {
   rankAlertEvents,
   rankTrackingSchedules,
   rankExports,
+  siteAuditConfigs,
+  siteAuditRuns,
+  siteAuditPages,
+  siteAuditIssues,
+  siteAuditLinks,
+  siteAuditSitemaps,
+  siteAuditReports,
 } from './tables';
 
 export * from './tables';
@@ -59,3 +66,11 @@ export type RankAlertRule = typeof rankAlertRules.$inferSelect;
 export type RankAlertEvent = typeof rankAlertEvents.$inferSelect;
 export type RankTrackingSchedule = typeof rankTrackingSchedules.$inferSelect;
 export type RankExport = typeof rankExports.$inferSelect;
+
+export type SiteAuditConfig = typeof siteAuditConfigs.$inferSelect;
+export type SiteAuditRun = typeof siteAuditRuns.$inferSelect;
+export type SiteAuditPage = typeof siteAuditPages.$inferSelect;
+export type SiteAuditIssue = typeof siteAuditIssues.$inferSelect;
+export type SiteAuditLink = typeof siteAuditLinks.$inferSelect;
+export type SiteAuditSitemap = typeof siteAuditSitemaps.$inferSelect;
+export type SiteAuditReport = typeof siteAuditReports.$inferSelect;

@@ -694,3 +694,262 @@ export const rankExports = sqliteTable(
     index('rank_exports_config_idx').on(t.trackingConfigId),
   ],
 );
+
+// ---------------------------------------------------------------------------
+// Phase 5: Technical SEO site audits
+// ---------------------------------------------------------------------------
+
+export const siteAuditConfigs = sqliteTable(
+  'site_audit_configs',
+  {
+    id: text('id').primaryKey(),
+    orgId: text('org_id')
+      .notNull()
+      .references(() => organizations.id, { onDelete: 'cascade' }),
+    projectId: text('project_id')
+      .notNull()
+      .references(() => projects.id, { onDelete: 'cascade' }),
+    name: text('name').notNull(),
+    targetUrl: text('target_url').notNull(),
+    normalizedDomain: text('normalized_domain').notNull(),
+    crawlLimit: integer('crawl_limit').notNull().default(100),
+    maxDepth: integer('max_depth').notNull().default(3),
+    includeSubdomains: integer('include_subdomains', { mode: 'boolean' }).notNull().default(false),
+    respectRobots: integer('respect_robots', { mode: 'boolean' }).notNull().default(true),
+    sitemapUrl: text('sitemap_url'),
+    excludedPaths: text('excluded_paths', { mode: 'json' }).$type<string[]>().notNull().default([]),
+    includedPaths: text('included_paths', { mode: 'json' }).$type<string[]>().notNull().default([]),
+    crawlFrequency: text('crawl_frequency', { enum: ['manual', 'daily', 'weekly'] })
+      .notNull()
+      .default('manual'),
+    status: text('status', { enum: ['active', 'paused'] })
+      .notNull()
+      .default('active'),
+    createdBy: text('created_by')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    createdAt: integer('created_at').notNull(),
+    updatedAt: integer('updated_at').notNull(),
+  },
+  (t) => [
+    index('site_audit_configs_org_idx').on(t.orgId, t.createdAt),
+    index('site_audit_configs_project_idx').on(t.projectId),
+  ],
+);
+
+export const siteAuditRuns = sqliteTable(
+  'site_audit_runs',
+  {
+    id: text('id').primaryKey(),
+    orgId: text('org_id')
+      .notNull()
+      .references(() => organizations.id, { onDelete: 'cascade' }),
+    projectId: text('project_id')
+      .notNull()
+      .references(() => projects.id, { onDelete: 'cascade' }),
+    configId: text('config_id')
+      .notNull()
+      .references(() => siteAuditConfigs.id, { onDelete: 'cascade' }),
+    status: text('status', {
+      enum: ['pending', 'running', 'completed', 'failed', 'canceled'],
+    })
+      .notNull()
+      .default('pending'),
+    startedAt: integer('started_at'),
+    completedAt: integer('completed_at'),
+    discoveredPages: integer('discovered_pages').notNull().default(0),
+    crawledPages: integer('crawled_pages').notNull().default(0),
+    failedPages: integer('failed_pages').notNull().default(0),
+    totalIssues: integer('total_issues').notNull().default(0),
+    criticalIssues: integer('critical_issues').notNull().default(0),
+    highIssues: integer('high_issues').notNull().default(0),
+    mediumIssues: integer('medium_issues').notNull().default(0),
+    lowIssues: integer('low_issues').notNull().default(0),
+    durationMs: integer('duration_ms'),
+    errorMessage: text('error_message'),
+    createdAt: integer('created_at').notNull(),
+  },
+  (t) => [
+    index('site_audit_runs_org_idx').on(t.orgId, t.createdAt),
+    index('site_audit_runs_config_idx').on(t.configId, t.createdAt),
+    index('site_audit_runs_status_idx').on(t.status),
+  ],
+);
+
+export const siteAuditPages = sqliteTable(
+  'site_audit_pages',
+  {
+    id: text('id').primaryKey(),
+    orgId: text('org_id')
+      .notNull()
+      .references(() => organizations.id, { onDelete: 'cascade' }),
+    projectId: text('project_id')
+      .notNull()
+      .references(() => projects.id, { onDelete: 'cascade' }),
+    auditId: text('audit_id')
+      .notNull()
+      .references(() => siteAuditRuns.id, { onDelete: 'cascade' }),
+    url: text('url').notNull(),
+    normalizedUrl: text('normalized_url').notNull(),
+    parentUrl: text('parent_url'),
+    canonicalUrl: text('canonical_url'),
+    httpStatus: integer('http_status'),
+    contentType: text('content_type'),
+    title: text('title'),
+    metaDescription: text('meta_description'),
+    h1: text('h1'),
+    robotsDirectives: text('robots_directives', { mode: 'json' })
+      .$type<string[] | null>()
+      .default(null),
+    wordCount: integer('word_count'),
+    responseTimeMs: integer('response_time_ms'),
+    contentSize: integer('content_size'),
+    crawlDepth: integer('crawl_depth'),
+    isIndexable: integer('is_indexable', { mode: 'boolean' }),
+    discoveredFrom: text('discovered_from'),
+    crawledAt: integer('crawled_at'),
+  },
+  (t) => [
+    index('site_audit_pages_audit_idx').on(t.auditId),
+    index('site_audit_pages_url_idx').on(t.auditId, t.normalizedUrl),
+    index('site_audit_pages_org_idx').on(t.orgId),
+    uniqueIndex('site_audit_pages_audit_url_uq').on(t.auditId, t.normalizedUrl),
+  ],
+);
+
+export const siteAuditIssues = sqliteTable(
+  'site_audit_issues',
+  {
+    id: text('id').primaryKey(),
+    orgId: text('org_id')
+      .notNull()
+      .references(() => organizations.id, { onDelete: 'cascade' }),
+    projectId: text('project_id')
+      .notNull()
+      .references(() => projects.id, { onDelete: 'cascade' }),
+    auditId: text('audit_id')
+      .notNull()
+      .references(() => siteAuditRuns.id, { onDelete: 'cascade' }),
+    pageId: text('page_id').references(() => siteAuditPages.id, { onDelete: 'set null' }),
+    issueType: text('issue_type').notNull(),
+    category: text('category', {
+      enum: ['http_indexing', 'metadata', 'headings', 'content', 'links', 'images', 'performance'],
+    }).notNull(),
+    severity: text('severity', { enum: ['critical', 'high', 'medium', 'low'] }).notNull(),
+    title: text('title').notNull(),
+    description: text('description').notNull(),
+    evidence: text('evidence'),
+    recommendation: text('recommendation'),
+    status: text('status', { enum: ['open', 'resolved', 'ignored', 'reopened'] })
+      .notNull()
+      .default('open'),
+    fingerprint: text('fingerprint').notNull(),
+    internalNotes: text('internal_notes'),
+    firstDetectedAt: integer('first_detected_at').notNull(),
+    lastDetectedAt: integer('last_detected_at').notNull(),
+    createdAt: integer('created_at').notNull(),
+    updatedAt: integer('updated_at').notNull(),
+  },
+  (t) => [
+    index('site_audit_issues_audit_idx').on(t.auditId),
+    index('site_audit_issues_fingerprint_idx').on(t.auditId, t.fingerprint),
+    uniqueIndex('site_audit_issues_uq').on(t.auditId, t.fingerprint),
+    index('site_audit_issues_org_idx').on(t.orgId),
+    index('site_audit_issues_severity_idx').on(t.auditId, t.severity),
+  ],
+);
+
+export const siteAuditLinks = sqliteTable(
+  'site_audit_links',
+  {
+    id: text('id').primaryKey(),
+    orgId: text('org_id')
+      .notNull()
+      .references(() => organizations.id, { onDelete: 'cascade' }),
+    projectId: text('project_id')
+      .notNull()
+      .references(() => projects.id, { onDelete: 'cascade' }),
+    auditId: text('audit_id')
+      .notNull()
+      .references(() => siteAuditRuns.id, { onDelete: 'cascade' }),
+    sourcePageId: text('source_page_id')
+      .notNull()
+      .references(() => siteAuditPages.id, { onDelete: 'cascade' }),
+    destinationUrl: text('destination_url').notNull(),
+    destinationPageId: text('destination_page_id').references(() => siteAuditPages.id, {
+      onDelete: 'set null',
+    }),
+    linkType: text('link_type', { enum: ['internal', 'external'] }).notNull(),
+    anchorText: text('anchor_text'),
+    isFollow: integer('is_follow', { mode: 'boolean' }).notNull().default(true),
+    httpStatus: integer('http_status'),
+    createdAt: integer('created_at').notNull(),
+  },
+  (t) => [
+    index('site_audit_links_audit_idx').on(t.auditId),
+    index('site_audit_links_source_idx').on(t.sourcePageId),
+    index('site_audit_links_dest_idx').on(t.auditId, t.destinationUrl),
+  ],
+);
+
+export const siteAuditSitemaps = sqliteTable(
+  'site_audit_sitemaps',
+  {
+    id: text('id').primaryKey(),
+    orgId: text('org_id')
+      .notNull()
+      .references(() => organizations.id, { onDelete: 'cascade' }),
+    projectId: text('project_id')
+      .notNull()
+      .references(() => projects.id, { onDelete: 'cascade' }),
+    auditId: text('audit_id')
+      .notNull()
+      .references(() => siteAuditRuns.id, { onDelete: 'cascade' }),
+    sitemapUrl: text('sitemap_url').notNull(),
+    sitemapType: text('sitemap_type', { enum: ['index', 'urlset', 'unknown'] })
+      .notNull()
+      .default('unknown'),
+    status: text('status', { enum: ['ok', 'failed', 'skipped'] })
+      .notNull()
+      .default('ok'),
+    discoveredUrls: integer('discovered_urls').notNull().default(0),
+    validUrls: integer('valid_urls').notNull().default(0),
+    errorMessage: text('error_message'),
+    retrievedAt: integer('retrieved_at').notNull(),
+  },
+  (t) => [
+    index('site_audit_sitemaps_audit_idx').on(t.auditId),
+    index('site_audit_sitemaps_org_idx').on(t.orgId),
+  ],
+);
+
+export const siteAuditReports = sqliteTable(
+  'site_audit_reports',
+  {
+    id: text('id').primaryKey(),
+    orgId: text('org_id')
+      .notNull()
+      .references(() => organizations.id, { onDelete: 'cascade' }),
+    projectId: text('project_id')
+      .notNull()
+      .references(() => projects.id, { onDelete: 'cascade' }),
+    auditId: text('audit_id')
+      .notNull()
+      .references(() => siteAuditRuns.id, { onDelete: 'cascade' }),
+    reportFormat: text('report_format', {
+      enum: ['csv_issues', 'csv_pages', 'pdf', 'json'],
+    }).notNull(),
+    storageKey: text('storage_key'),
+    fileSize: integer('file_size'),
+    status: text('status', { enum: ['pending', 'completed', 'failed'] })
+      .notNull()
+      .default('pending'),
+    generatedAt: integer('generated_at'),
+    expiresAt: integer('expires_at'),
+    createdAt: integer('created_at').notNull(),
+  },
+  (t) => [
+    index('site_audit_reports_audit_idx').on(t.auditId),
+    index('site_audit_reports_org_idx').on(t.orgId, t.createdAt),
+  ],
+);

@@ -9,7 +9,10 @@ layers, multi-tenancy, job infrastructure, security, and quality gates.
 Phase 2 adds the first SEO module — keyword research with a real DataForSEO
 integration (provider adapter, application services, persistence, CSV
 exports, usage tracking; see Doc/KEYWORD-RESEARCH.md and Doc/DATAFORSEO.md).
-No other SEO features exist yet by design.
+Phase 5 adds technical SEO site audits (Doc/SITE-AUDIT.md): a security-hardened
+crawler running as queued stage jobs, D1 page observations, issue detection,
+and R2-backed report exports. All other features remain out of scope by
+design.
 
 ## High-level topology
 
@@ -87,6 +90,14 @@ Phase 3 rank tracking (Doc/RANK-TRACKING.md) sits on the same spine:
 `rank.check` queue executor; `rank_tracking.dispatch_due` (cron on the jobs
 worker) enqueues checks with per-run idempotency keys. Competitor comparison
 reuses the stored SERP items — no extra provider calls.
+
+Phase 5 site audits (Doc/SITE-AUDIT.md) run entirely on internal
+infrastructure: the audit lifecycle is a chain of queued, idempotency-keyed
+stage jobs (`audit.initialize` → … → `audit.generate-report`) with fan-out
+`audit.crawl-page`/`audit.analyze-page` jobs per page; the `site_audit.resume`
+cron task recovers stalled runs. There is no Workflows binding in this
+project, so Queues carry the whole orchestration; every executor takes
+org/project from the job row, keeping the queue payload untrusted.
 
 ## Multi-tenancy
 

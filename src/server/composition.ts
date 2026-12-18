@@ -36,6 +36,28 @@ import {
 } from '@/server/application/rank-tracking-service';
 import { registerRankCheckExecutor } from '@/server/jobs/executors';
 import {
+  SiteAuditConfigService,
+  SiteAuditIssueService,
+  SiteAuditQueryService,
+  SiteAuditReportService,
+  SiteAuditRunService,
+} from '@/server/application/site-audit-service';
+import {
+  registerSiteAuditExecutors,
+  type SiteAuditExecutorDeps,
+} from '@/server/application/site-audit-jobs';
+import { SiteCrawler, type FetchFn } from '@/server/infrastructure/crawler/crawler';
+import type { SitemapFetcher } from '@/server/infrastructure/crawler/sitemap';
+import {
+  SiteAuditConfigRepository,
+  SiteAuditIssueRepository,
+  SiteAuditLinkRepository,
+  SiteAuditPageRepository,
+  SiteAuditReportRepository,
+  SiteAuditRunRepository,
+  SiteAuditSitemapRepository,
+} from '@/server/infrastructure/db/site-audit-repository';
+import {
   RankAlertRepository,
   RankExportRepository,
   RankScheduleRepository,
@@ -78,6 +100,12 @@ export interface Services {
   rankCompetitors: CompetitorService;
   rankAlerts: RankAlertService;
   rankExports: RankExportService;
+  siteAuditConfigs: SiteAuditConfigService;
+  siteAuditRuns: SiteAuditRunService;
+  siteAuditQueries: SiteAuditQueryService;
+  siteAuditIssues: SiteAuditIssueService;
+  siteAuditReports: SiteAuditReportService;
+  siteAuditExecutorDeps: SiteAuditExecutorDeps | null;
 }
 
 export function buildServices(env: RuntimeEnv, queue: Queue): Services {
@@ -182,6 +210,66 @@ export function buildServices(env: RuntimeEnv, queue: Queue): Services {
     storage,
   );
 
+  // --- Phase 5: site audits -------------------------------------------------
+  const auditConfigsRepo = new SiteAuditConfigRepository(db);
+  const auditRunsRepo = new SiteAuditRunRepository(db);
+  const auditPagesRepo = new SiteAuditPageRepository(db);
+  const auditIssuesRepo = new SiteAuditIssueRepository(db);
+  const auditLinksRepo = new SiteAuditLinkRepository(db);
+  const auditSitemapsRepo = new SiteAuditSitemapRepository(db);
+  const auditReportsRepo = new SiteAuditReportRepository(db);
+
+  const pageFetch: FetchFn = (url, init) => fetch(url, init);
+  const rawFetch: SitemapFetcher = async (url) => {
+    const response = await fetch(url, { redirect: 'manual' });
+    let body: string | null = null;
+    if (response.status >= 200 && response.status < 300) {
+      const buffer = await response.arrayBuffer();
+      body = new TextDecoder('utf-8', { fatal: false }).decode(buffer);
+    }
+    return { status: response.status, body, isGzip: false };
+  };
+
+  const siteAuditCrawler = new SiteCrawler(pageFetch);
+  const siteAuditPipeline = {
+    configs: auditConfigsRepo,
+    runs: auditRunsRepo,
+    pages: auditPagesRepo,
+    issues: auditIssuesRepo,
+    links: auditLinksRepo,
+    sitemaps: auditSitemapsRepo,
+    reports: auditReportsRepo,
+    jobs,
+  };
+  const siteAuditDeps: SiteAuditExecutorDeps = {
+    pipeline: siteAuditPipeline,
+    crawler: siteAuditCrawler,
+    fetchRaw: rawFetch,
+    securityOptions: () => ({}),
+    storage,
+  };
+  registerSiteAuditExecutors(jobs, siteAuditDeps);
+
+  const siteAuditConfigs = new SiteAuditConfigService(auditConfigsRepo, projects);
+  const siteAuditRuns = new SiteAuditRunService(
+    auditRunsRepo,
+    auditConfigsRepo,
+    auditPagesRepo,
+    jobs,
+    projects,
+  );
+  const siteAuditQueries = new SiteAuditQueryService(
+    auditRunsRepo,
+    auditPagesRepo,
+    auditIssuesRepo,
+    auditLinksRepo,
+    auditSitemapsRepo,
+    auditReportsRepo,
+    auditConfigsRepo,
+  );
+  const siteAuditIssues = new SiteAuditIssueService(auditIssuesRepo, projects);
+  const siteAuditReports = new SiteAuditReportService(auditReportsRepo, auditRunsRepo, jobs);
+
   return {
     audit,
     auditEvents,
@@ -203,6 +291,12 @@ export function buildServices(env: RuntimeEnv, queue: Queue): Services {
     rankCompetitors,
     rankAlerts,
     rankExports,
+    siteAuditConfigs,
+    siteAuditRuns,
+    siteAuditQueries,
+    siteAuditIssues,
+    siteAuditReports,
+    siteAuditExecutorDeps: siteAuditDeps,
   };
 }
 

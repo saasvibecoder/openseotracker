@@ -153,6 +153,33 @@ Added by `0003_chilly_thunderbolt.sql` (verified against local D1):
 - `rank_exports` — CSV export metadata (separate from Phase 2
   `research_exports`, which has a hard FK to `keyword_researches`).
 
+## Phase 5 tables (site audit)
+
+Seven tables for the technical SEO site-audit module (details in
+Doc/SITE-AUDIT.md); migration `0004_stiff_marvex.sql`:
+
+- `site_audit_configs` — crawl settings per project: normalized target domain,
+  crawl limit (≤1000), max depth (≤10), subdomain/robots/sitemap options,
+  include/exclude path globs, crawl frequency, status (active|paused).
+- `site_audit_runs` — one execution per config: status
+  (pending|running|completed|failed|cancelled), started/completed timestamps,
+  discovered/crawled/failed page counters, severity totals, duration, error.
+- `site_audit_pages` — immutable per-URL crawl observations: normalized URL,
+  parent/canonical, HTTP status, content type, title/meta/h1/robots
+  directives, word count, response time/size, crawl depth, indexability.
+  Indexed by `(audit_id, normalized_url)` for dedup-safe persistence.
+- `site_audit_issues` — detected issues: type/category/severity from the
+  documented `ISSUE_SEVERITY` map, status (open|resolved|ignored), SHA-256
+  `fingerprint` (type + normalized URL) indexed for recurrence matching,
+  first/last detected timestamps.
+- `site_audit_links` — link graph per run: source page → destination URL
+  (nullable destination page), link type, anchor, follow flag, HTTP status.
+- `site_audit_sitemaps` — discovery results per run: URL, type, status,
+  discovered/valid counts, error.
+- `site_audit_reports` — generated artifacts: format (csv|json|pdf), R2
+  storage key, size, status, expiry. Large artifacts live in R2
+  (`org/<orgId>/project/<projectId>/site-audit-exports/…`), never in D1.
+
 All rows are organization-scoped with FKs to `organizations` (cascade delete).
 
 ## Migrations

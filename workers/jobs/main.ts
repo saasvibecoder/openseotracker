@@ -2,6 +2,7 @@ import type { Env } from '@/lib/env';
 import { getEnv } from '@/lib/runtime';
 import { buildServices } from '@/server/composition';
 import { runCronTasks, type CronTask } from '@/server/jobs/cron';
+import { resumeStalledAudits } from '@/server/application/site-audit-jobs';
 import { Logger } from '@/server/logging';
 
 /**
@@ -25,6 +26,16 @@ const CRON_TASKS: CronTask[] = [
     run: async (env) => {
       const services = buildServices(env, env.JOBS_QUEUE);
       await services.jobs.requeueStale(15 * 60, logger);
+    },
+  },
+  {
+    name: 'site_audit.resume',
+    run: async (env) => {
+      const services = buildServices(env, env.JOBS_QUEUE);
+      const deps = services.siteAuditExecutorDeps;
+      if (!deps) return;
+      const resumed = await resumeStalledAudits(deps);
+      if (resumed > 0) logger.info('site audit resume', { resumed });
     },
   },
   {

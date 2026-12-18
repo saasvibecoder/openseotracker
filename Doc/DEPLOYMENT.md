@@ -37,7 +37,9 @@ them (D1 database, KV namespace, R2 bucket, Queue). After provisioning:
 
   Phase 1 ships two migrations (`0000_confused_hellcat.sql`,
   `0001_melted_baron_zemo.sql`); Phase 2 adds `0002_cultured_shadowcat.sql`
-  (keyword research tables). The command applies all pending ones.
+  (keyword research tables); Phase 3 adds `0003_chilly_thunderbolt.sql`
+  (rank tracking); Phase 5 adds `0004_stiff_marvex.sql` (site audit). The
+  command applies all pending ones.
 
 ## 3. Secrets
 
