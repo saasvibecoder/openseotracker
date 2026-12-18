@@ -60,7 +60,9 @@ server picks 4322 — stop the old one with `pnpm exec astro dev stop`.
   Phase 5 site-audit pipeline (crawl/analyze/aggregate on a fake fetcher,
   tamper-proof payloads, resume/cancel, exports, tenant isolation), and Phase 6
   backlink analysis (runs, idempotency, records, alerts, exports, isolation) —
-  see `tests/integration/backlinks.test.ts`.
+  see `tests/integration/backlinks.test.ts` — and Phase 7 AI integration
+  (providers with encrypted keys, AI visibility runs/scheduling, assistant tool
+  loop, MCP tokens and JSON-RPC) — see `tests/integration/ai.test.ts`.
 - `tests/e2e/**` — Playwright: registration, login, protected routes, 404,
   island hydration (menu open/close), sign-out, project CRUD, org switcher.
 - Site-audit crawler security and sitemap/HTML parsing have dedicated unit

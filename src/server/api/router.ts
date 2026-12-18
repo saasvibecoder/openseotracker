@@ -108,6 +108,39 @@ import {
   handleUpdateBacklinkOpportunity,
 } from './backlink-handlers';
 import { jsonError } from './responses';
+import {
+  handleAddAiCompetitor,
+  handleAddAiPrompts,
+  handleArchiveAssistantConversation,
+  handleCreateAiProvider,
+  handleCreateAiVisibilityConfig,
+  handleCreateAssistantConversation,
+  handleCreateMcpKey,
+  handleDeleteAiCompetitor,
+  handleDeleteAiPrompt,
+  handleDeleteAiProvider,
+  handleDeleteAiVisibilityConfig,
+  handleGetAiVisibilityConfig,
+  handleGetAiVisibilityRun,
+  handleGetAssistantConversation,
+  handleAiVisibilityHistory,
+  handleAiVisibilityOverview,
+  handleListAiCompetitors,
+  handleListAiPrompts,
+  handleListAiProviders,
+  handleListAiVisibilityConfigs,
+  handleListAiVisibilityRuns,
+  handleListAssistantConversations,
+  handleListMcpKeys,
+  handlePostAssistantMessage,
+  handleRevokeMcpKey,
+  handleStartAiVisibilityRun,
+  handleTestAiProvider,
+  handleUpdateAiPrompt,
+  handleUpdateAiProvider,
+  handleUpdateAiVisibilityConfig,
+} from './ai-handlers';
+import { handleMcpEndpoint } from './mcp-endpoint';
 import type { Logger } from '@/server/logging';
 
 /**
@@ -132,6 +165,39 @@ interface ParamRoute {
   handler: ParamHandler;
   auth: 'required' | 'optional' | 'none';
 }
+
+const AI_EXACT_ROUTES: ExactRoute[] = [
+  {
+    method: 'POST',
+    path: '/api/ai/providers',
+    handler: handleCreateAiProvider,
+    auth: 'required',
+  },
+  {
+    method: 'POST',
+    path: '/api/ai-visibility/configs',
+    handler: handleCreateAiVisibilityConfig,
+    auth: 'required',
+  },
+  {
+    method: 'POST',
+    path: '/api/assistant/conversations',
+    handler: handleCreateAssistantConversation,
+    auth: 'required',
+  },
+  {
+    method: 'POST',
+    path: '/api/mcp/keys',
+    handler: handleCreateMcpKey,
+    auth: 'required',
+  },
+  {
+    method: 'POST',
+    path: '/api/mcp',
+    handler: handleMcpEndpoint,
+    auth: 'none',
+  },
+];
 
 const EXACT_ROUTES: ExactRoute[] = [
   { method: 'POST', path: '/api/auth/register', handler: handleRegister, auth: 'none' },
@@ -256,6 +322,7 @@ const EXACT_ROUTES: ExactRoute[] = [
     handler: handleCreateRankExport,
     auth: 'required',
   },
+  ...AI_EXACT_ROUTES,
 ];
 
 const RANK_PARAM_ROUTES: ParamRoute[] = [
@@ -621,7 +688,167 @@ const BACKLINK_PARAM_ROUTES: ParamRoute[] = [
   },
 ];
 
+const AI_PARAM_ROUTES: ParamRoute[] = [
+  {
+    method: 'GET',
+    pattern: /^\/api\/ai\/providers$/,
+    handler: handleListAiProviders,
+    auth: 'required',
+  },
+  {
+    method: 'PATCH',
+    pattern: /^\/api\/ai\/providers\/([^/]+)$/,
+    handler: handleUpdateAiProvider,
+    auth: 'required',
+  },
+  {
+    method: 'DELETE',
+    pattern: /^\/api\/ai\/providers\/([^/]+)$/,
+    handler: handleDeleteAiProvider,
+    auth: 'required',
+  },
+  {
+    method: 'POST',
+    pattern: /^\/api\/ai\/providers\/([^/]+)\/test$/,
+    handler: handleTestAiProvider,
+    auth: 'required',
+  },
+  {
+    method: 'GET',
+    pattern: /^\/api\/ai-visibility\/configs$/,
+    handler: handleListAiVisibilityConfigs,
+    auth: 'required',
+  },
+  {
+    method: 'GET',
+    pattern: /^\/api\/ai-visibility\/configs\/([^/]+)$/,
+    handler: handleGetAiVisibilityConfig,
+    auth: 'required',
+  },
+  {
+    method: 'PATCH',
+    pattern: /^\/api\/ai-visibility\/configs\/([^/]+)$/,
+    handler: handleUpdateAiVisibilityConfig,
+    auth: 'required',
+  },
+  {
+    method: 'DELETE',
+    pattern: /^\/api\/ai-visibility\/configs\/([^/]+)$/,
+    handler: handleDeleteAiVisibilityConfig,
+    auth: 'required',
+  },
+  {
+    method: 'POST',
+    pattern: /^\/api\/ai-visibility\/configs\/([^/]+)\/prompts$/,
+    handler: handleAddAiPrompts,
+    auth: 'required',
+  },
+  {
+    method: 'GET',
+    pattern: /^\/api\/ai-visibility\/configs\/([^/]+)\/prompts$/,
+    handler: handleListAiPrompts,
+    auth: 'required',
+  },
+  {
+    method: 'POST',
+    pattern: /^\/api\/ai-visibility\/configs\/([^/]+)\/competitors$/,
+    handler: handleAddAiCompetitor,
+    auth: 'required',
+  },
+  {
+    method: 'GET',
+    pattern: /^\/api\/ai-visibility\/configs\/([^/]+)\/competitors$/,
+    handler: handleListAiCompetitors,
+    auth: 'required',
+  },
+  {
+    method: 'POST',
+    pattern: /^\/api\/ai-visibility\/configs\/([^/]+)\/run$/,
+    handler: handleStartAiVisibilityRun,
+    auth: 'required',
+  },
+  {
+    method: 'GET',
+    pattern: /^\/api\/ai-visibility\/configs\/([^/]+)\/runs$/,
+    handler: handleListAiVisibilityRuns,
+    auth: 'required',
+  },
+  {
+    method: 'GET',
+    pattern: /^\/api\/ai-visibility\/configs\/([^/]+)\/overview$/,
+    handler: handleAiVisibilityOverview,
+    auth: 'required',
+  },
+  {
+    method: 'GET',
+    pattern: /^\/api\/ai-visibility\/configs\/([^/]+)\/history$/,
+    handler: handleAiVisibilityHistory,
+    auth: 'required',
+  },
+  {
+    method: 'PATCH',
+    pattern: /^\/api\/ai-visibility\/prompts\/([^/]+)$/,
+    handler: handleUpdateAiPrompt,
+    auth: 'required',
+  },
+  {
+    method: 'DELETE',
+    pattern: /^\/api\/ai-visibility\/prompts\/([^/]+)$/,
+    handler: handleDeleteAiPrompt,
+    auth: 'required',
+  },
+  {
+    method: 'DELETE',
+    pattern: /^\/api\/ai-visibility\/competitors\/([^/]+)$/,
+    handler: handleDeleteAiCompetitor,
+    auth: 'required',
+  },
+  {
+    method: 'GET',
+    pattern: /^\/api\/ai-visibility\/runs\/([^/]+)$/,
+    handler: handleGetAiVisibilityRun,
+    auth: 'required',
+  },
+  {
+    method: 'GET',
+    pattern: /^\/api\/assistant\/conversations$/,
+    handler: handleListAssistantConversations,
+    auth: 'required',
+  },
+  {
+    method: 'GET',
+    pattern: /^\/api\/assistant\/conversations\/([^/]+)$/,
+    handler: handleGetAssistantConversation,
+    auth: 'required',
+  },
+  {
+    method: 'POST',
+    pattern: /^\/api\/assistant\/conversations\/([^/]+)\/messages$/,
+    handler: handlePostAssistantMessage,
+    auth: 'required',
+  },
+  {
+    method: 'DELETE',
+    pattern: /^\/api\/assistant\/conversations\/([^/]+)$/,
+    handler: handleArchiveAssistantConversation,
+    auth: 'required',
+  },
+  {
+    method: 'GET',
+    pattern: /^\/api\/mcp\/keys$/,
+    handler: handleListMcpKeys,
+    auth: 'required',
+  },
+  {
+    method: 'DELETE',
+    pattern: /^\/api\/mcp\/keys\/([^/]+)$/,
+    handler: handleRevokeMcpKey,
+    auth: 'required',
+  },
+];
+
 const PARAM_ROUTES: ParamRoute[] = [
+  ...AI_PARAM_ROUTES,
   ...RANK_PARAM_ROUTES,
   ...SITE_AUDIT_PARAM_ROUTES,
   ...BACKLINK_PARAM_ROUTES,

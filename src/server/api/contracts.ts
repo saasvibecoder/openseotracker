@@ -443,3 +443,106 @@ export type UpdateBacklinkOpportunityRequest = z.infer<typeof updateBacklinkOppo
 export type CreateBacklinkAlertRuleRequest = z.infer<typeof createBacklinkAlertRuleRequest>;
 export type UpdateBacklinkAlertRuleRequest = z.infer<typeof updateBacklinkAlertRuleRequest>;
 export type CreateBacklinkExportRequest = z.infer<typeof createBacklinkExportRequest>;
+
+// --- Phase 7: AI providers, AI visibility, assistant, MCP ----------------------
+
+export const createAiProviderRequest = z.object({
+  orgId: z.string().min(1),
+  provider: z.enum(['openai', 'anthropic', 'gemini', 'openai_compatible']),
+  label: z.string().min(1).max(100),
+  apiKey: z.string().min(8).max(500),
+  baseUrl: z.string().max(500).optional(),
+  defaultModel: z.string().max(100).optional(),
+});
+
+export const updateAiProviderRequest = z
+  .object({
+    orgId: z.string().min(1),
+    label: z.string().min(1).max(100).optional(),
+    enabled: z.boolean().optional(),
+    apiKey: z.string().min(8).max(500).optional(),
+    baseUrl: z.string().max(500).nullable().optional(),
+    defaultModel: z.string().max(100).nullable().optional(),
+  })
+  .refine((v) => Object.keys(v).length > 1, { message: 'At least one field is required' });
+
+export const createAiVisibilityConfigRequest = z.object({
+  orgId: z.string().min(1),
+  projectId: z.string().min(1),
+  name: z.string().min(1).max(200),
+  targetBrand: z.string().min(2).max(200),
+  targetDomain: z.string().min(4).max(300),
+  engines: z
+    .array(z.enum(['openai', 'anthropic', 'gemini', 'openai_compatible']))
+    .min(1)
+    .max(4),
+  frequency: z.enum(['daily', 'weekly', 'manual']).default('weekly'),
+});
+
+export const updateAiVisibilityConfigRequest = z
+  .object({
+    orgId: z.string().min(1),
+    name: z.string().min(1).max(200).optional(),
+    targetBrand: z.string().min(2).max(200).optional(),
+    targetDomain: z.string().min(4).max(300).optional(),
+    engines: z
+      .array(z.enum(['openai', 'anthropic', 'gemini', 'openai_compatible']))
+      .min(1)
+      .max(4)
+      .optional(),
+    frequency: z.enum(['daily', 'weekly', 'manual']).optional(),
+    status: z.enum(['active', 'paused']).optional(),
+  })
+  .refine((v) => Object.keys(v).length > 1, { message: 'At least one field is required' });
+
+export const addAiPromptsRequest = z.object({
+  orgId: z.string().min(1),
+  prompts: z
+    .array(
+      z.object({
+        prompt: z.string().min(3).max(500),
+        category: z.enum(['branded', 'comparison', 'recommendation', 'informational']).optional(),
+      }),
+    )
+    .min(1)
+    .max(50),
+});
+
+export const updateAiPromptRequest = z.object({
+  orgId: z.string().min(1),
+  status: z.enum(['active', 'paused']),
+});
+
+export const addAiCompetitorRequest = z.object({
+  orgId: z.string().min(1),
+  name: z.string().min(2).max(200),
+  domain: z.string().max(300).nullable().optional(),
+});
+
+export const createMcpKeyRequest = z.object({
+  orgId: z.string().min(1),
+  name: z.string().min(1).max(100),
+  projectId: z.string().min(1).nullable().optional(),
+});
+
+export const createAssistantConversationRequest = z.object({
+  orgId: z.string().min(1),
+  projectId: z.string().min(1).nullable().optional(),
+  title: z.string().max(200).optional(),
+});
+
+export const postAssistantMessageRequest = z.object({
+  orgId: z.string().min(1),
+  content: z.string().min(1).max(8000),
+});
+
+export type CreateAiProviderRequest = z.infer<typeof createAiProviderRequest>;
+export type UpdateAiProviderRequest = z.infer<typeof updateAiProviderRequest>;
+export type CreateAiVisibilityConfigRequest = z.infer<typeof createAiVisibilityConfigRequest>;
+export type UpdateAiVisibilityConfigRequest = z.infer<typeof updateAiVisibilityConfigRequest>;
+export type AddAiPromptsRequest = z.infer<typeof addAiPromptsRequest>;
+export type UpdateAiPromptRequest = z.infer<typeof updateAiPromptRequest>;
+export type AddAiCompetitorRequest = z.infer<typeof addAiCompetitorRequest>;
+export type CreateMcpKeyRequest = z.infer<typeof createMcpKeyRequest>;
+export type CreateAssistantConversationRequest = z.infer<typeof createAssistantConversationRequest>;
+export type PostAssistantMessageRequest = z.infer<typeof postAssistantMessageRequest>;

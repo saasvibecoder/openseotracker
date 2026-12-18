@@ -221,6 +221,39 @@ Doc/BACKLINK-ANALYSIS.md); migrations `0005_safe_ravenous.sql` +
 
 All rows are organization-scoped with FKs to `organizations` (cascade delete).
 
+## Phase 7 tables (AI integration)
+
+Twelve tables for the AI modules (details in Doc/AI-INTEGRATION.md); migration
+`0007_damp_post.sql`:
+
+- `ai_provider_configs` — per-org AI engine credentials (openai,
+  openai_compatible, anthropic, gemini) with the API key **encrypted at rest**
+  (AES-256-GCM); the plaintext key is never returned by the API.
+- `ai_visibility_configs` — per-project monitoring setup: target brand +
+  normalized target domain, enabled engines (JSON), frequency
+  (manual|daily|weekly), status (active|paused).
+- `ai_visibility_prompts` — monitored prompts per config (unique per
+  `(config, normalized_prompt)`), max 100 per config.
+- `ai_visibility_runs` — run records (manual|scheduled) with per-engine
+  status counts and a safe error message.
+- `ai_visibility_responses` — raw provider answers, unique per
+  `(run, prompt, engine)` so duplicate queue deliveries cannot duplicate rows;
+  per-response error text and token usage as reported by the provider.
+- `ai_visibility_mentions` — brand/competitor mentions with the documented
+  lexicon sentiment classification.
+- `ai_visibility_citations` — cited URLs per response with a
+  `is_target_domain` flag.
+- `ai_visibility_competitors` — compared competitor brands (unique per
+  `(config, normalized_brand)`, self-target rejected).
+- `ai_visibility_schedules` — cron bookkeeping per config (unique per config),
+  due index for the `ai_visibility.dispatch_due` task.
+- `ai_conversations` / `ai_messages` — assistant conversations owned by the
+  creating user and org; messages persist user/assistant/tool roles.
+- `mcp_api_keys` — MCP personal tokens stored **SHA-256 hashed** with org and
+  role; revoked keys are rejected.
+
+All rows are organization-scoped with FKs to `organizations` (cascade delete).
+
 ## Migrations
 
 ```bash

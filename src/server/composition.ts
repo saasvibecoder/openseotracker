@@ -34,7 +34,36 @@ import {
   RankSchedulingService,
   TrackedKeywordService,
 } from '@/server/application/rank-tracking-service';
-import { registerBacklinkExecutors, registerRankCheckExecutor } from '@/server/jobs/executors';
+import {
+  registerAiVisibilityExecutor,
+  registerBacklinkExecutors,
+  registerRankCheckExecutor,
+} from '@/server/jobs/executors';
+import { AiProviderService } from '@/server/application/ai-provider-service';
+import {
+  AiVisibilityAnalyticsService,
+  AiVisibilityCompetitorService,
+  AiVisibilityConfigService,
+  AiVisibilityPromptService,
+  AiVisibilityRunService,
+  AiVisibilitySchedulingService,
+} from '@/server/application/ai-visibility-service';
+import { AiAssistantService } from '@/server/application/ai-assistant-service';
+import { McpService } from '@/server/application/mcp-service';
+import {
+  AiConversationRepository,
+  AiMessageRepository,
+  AiProviderConfigRepository,
+  AiVisibilityCitationRepository,
+  AiVisibilityCompetitorRepository,
+  AiVisibilityConfigRepository,
+  AiVisibilityMentionRepository,
+  AiVisibilityPromptRepository,
+  AiVisibilityResponseRepository,
+  AiVisibilityRunRepository,
+  AiVisibilityScheduleRepository,
+  McpApiKeyRepository,
+} from '@/server/infrastructure/db/ai-repository';
 import {
   BacklinkAlertService,
   BacklinkAnalysisService,
@@ -139,6 +168,15 @@ export interface Services {
   backlinkAlerts: BacklinkAlertService;
   backlinkExports: BacklinkExportService;
   backlinkScheduling: BacklinkSchedulingService;
+  aiProviders: AiProviderService;
+  aiVisibilityConfigs: AiVisibilityConfigService;
+  aiVisibilityPrompts: AiVisibilityPromptService;
+  aiVisibilityCompetitors: AiVisibilityCompetitorService;
+  aiVisibilityRuns: AiVisibilityRunService;
+  aiVisibilityAnalytics: AiVisibilityAnalyticsService;
+  aiVisibilityScheduling: AiVisibilitySchedulingService;
+  aiAssistant: AiAssistantService;
+  mcp: McpService;
 }
 
 export function buildServices(env: RuntimeEnv, queue: Queue): Services {
@@ -395,6 +433,75 @@ export function buildServices(env: RuntimeEnv, queue: Queue): Services {
     jobs,
   );
 
+  // --- Phase 7: AI provider layer, AI visibility, assistant, MCP -------------
+  const aiProviderConfigsRepo = new AiProviderConfigRepository(db);
+  const aiProviders = new AiProviderService({
+    providerConfigs: aiProviderConfigsRepo,
+    encryptionKey: env.ENCRYPTION_KEY,
+  });
+
+  const aiConfigRepo = new AiVisibilityConfigRepository(db);
+  const aiPromptRepo = new AiVisibilityPromptRepository(db);
+  const aiRunRepo = new AiVisibilityRunRepository(db);
+  const aiResponseRepo = new AiVisibilityResponseRepository(db);
+  const aiMentionRepo = new AiVisibilityMentionRepository(db);
+  const aiCitationRepo = new AiVisibilityCitationRepository(db);
+  const aiCompetitorRepo = new AiVisibilityCompetitorRepository(db);
+  const aiScheduleRepo = new AiVisibilityScheduleRepository(db);
+
+  const aiVisibilityConfigs = new AiVisibilityConfigService(aiConfigRepo, aiScheduleRepo, projects);
+  const aiVisibilityPrompts = new AiVisibilityPromptService(aiConfigRepo, aiPromptRepo);
+  const aiVisibilityCompetitors = new AiVisibilityCompetitorService(aiConfigRepo, aiCompetitorRepo);
+  const aiVisibilityRuns = new AiVisibilityRunService(
+    aiConfigRepo,
+    aiPromptRepo,
+    aiCompetitorRepo,
+    aiRunRepo,
+    aiResponseRepo,
+    aiMentionRepo,
+    aiCitationRepo,
+    providerUsage,
+    aiProviders,
+    jobs,
+  );
+  registerAiVisibilityExecutor(jobs, aiVisibilityRuns);
+  const aiVisibilityAnalytics = new AiVisibilityAnalyticsService(
+    aiConfigRepo,
+    aiPromptRepo,
+    aiCompetitorRepo,
+    aiRunRepo,
+    aiResponseRepo,
+    aiMentionRepo,
+    aiCitationRepo,
+  );
+  const aiVisibilityScheduling = new AiVisibilitySchedulingService(
+    aiConfigRepo,
+    aiPromptRepo,
+    aiScheduleRepo,
+    aiRunRepo,
+    jobs,
+  );
+
+  const aiAssistant = new AiAssistantService(
+    new AiConversationRepository(db),
+    new AiMessageRepository(db),
+    aiProviders,
+    {
+      projects,
+      rankConfigs,
+      rankAnalytics,
+      backlinkConfigs,
+      backlinkAnalysis,
+      siteAuditConfigs,
+      siteAuditQueries,
+      aiVisibilityConfigs,
+      aiVisibilityAnalytics,
+      keywordResearch: researchHistory,
+    },
+  );
+
+  const mcp = new McpService(new McpApiKeyRepository(db), aiRunRepo);
+
   return {
     audit,
     auditEvents,
@@ -430,6 +537,15 @@ export function buildServices(env: RuntimeEnv, queue: Queue): Services {
     backlinkAlerts,
     backlinkExports,
     backlinkScheduling,
+    aiProviders,
+    aiVisibilityConfigs,
+    aiVisibilityPrompts,
+    aiVisibilityCompetitors,
+    aiVisibilityRuns,
+    aiVisibilityAnalytics,
+    aiVisibilityScheduling,
+    aiAssistant,
+    mcp,
   };
 }
 

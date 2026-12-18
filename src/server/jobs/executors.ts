@@ -138,3 +138,37 @@ export function registerBacklinkExecutors(jobs: JobService, deps: BacklinkExecut
     jobs.registerExecutor(jobType, execute);
   }
 }
+
+/**
+ * AI visibility run executor (Phase 7). The payload carries configId/runId;
+ * org/project come from the job row so a tampered payload cannot cross tenant
+ * boundaries. The run row is created by the dispatcher (HTTP or cron) before
+ * enqueue, so duplicate deliveries are absorbed by the run-response unique
+ * indexes and the JobService lifecycle.
+ */
+export function registerAiVisibilityExecutor(
+  jobs: JobService,
+  visibility: {
+    execute(input: {
+      orgId: string;
+      projectId: string;
+      configId: string;
+      runId: string;
+      userId: string | null;
+    }): Promise<unknown>;
+  },
+): void {
+  jobs.registerExecutor('ai_visibility.run', async (payload, job) => {
+    const p = (payload ?? {}) as { configId?: unknown; runId?: unknown };
+    if (typeof p.configId !== 'string' || typeof p.runId !== 'string') {
+      throw new Error('Invalid ai_visibility.run payload: configId and runId are required');
+    }
+    await visibility.execute({
+      orgId: job.orgId,
+      projectId: job.projectId ?? '',
+      configId: p.configId,
+      runId: p.runId,
+      userId: null,
+    });
+  });
+}

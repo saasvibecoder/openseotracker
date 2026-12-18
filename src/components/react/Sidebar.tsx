@@ -15,6 +15,8 @@ const NAV_ITEMS: NavItem[] = [
   { label: 'Rank Tracking', href: '/dashboard/rank-tracking' },
   { label: 'Site Audit', href: '/dashboard/site-audit' },
   { label: 'Backlinks', href: '/dashboard/backlinks' },
+  { label: 'AI Visibility', href: '/dashboard/ai-visibility' },
+  { label: 'AI Assistant', href: '/dashboard/assistant' },
   { label: 'Settings', href: '/settings', disabled: true },
 ];
 

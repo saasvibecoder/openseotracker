@@ -1,0 +1,35 @@
+---
+import AppLayout from '@/layouts/AppLayout.astro';
+import Assistant from '@/components/react/Assistant';
+
+const principal = Astro.locals.principal;
+if (!principal) return Astro.redirect('/login?next=/dashboard/assistant');
+
+const user = { name: principal.name, email: principal.email };
+const orgId = Astro.url.searchParams.get('orgId') ?? principal.membership?.orgId ?? null;
+---
+
+<AppLayout
+  title="AI Assistant — OpenSeoTracker"
+  breadcrumbs={[{ label: 'Dashboard', href: '/dashboard' }, { label: 'AI Assistant' }]}
+  user={user}
+>
+  <div class="mx-auto max-w-6xl">
+    <h1 class="text-2xl font-bold tracking-tight text-neutral-900">AI SEO Assistant</h1>
+    <p class="mt-1 text-sm text-neutral-500">
+      Ask questions about your SEO data. The assistant reads your workspace through the same
+      authorized services the dashboards use — it never invents metrics and never crosses
+      organization boundaries.
+    </p>
+
+    <div class="mt-8">
+      {orgId ? (
+        <Assistant client:load orgId={orgId} />
+      ) : (
+        <p class="rounded-md bg-neutral-100 px-4 py-3 text-sm text-neutral-600">
+          No organization available. Create one first.
+        </p>
+      )}
+    </div>
+  </div>
+</AppLayout>

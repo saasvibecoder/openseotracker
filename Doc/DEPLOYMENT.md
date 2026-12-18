@@ -69,8 +69,8 @@ cf deploy --config workers/jobs/config.ts   # jobs worker (openseotracker-jobs)
 
 The jobs worker is a separate deployable: it hosts the queue consumer for
 `openseotracker-jobs` and the cron trigger (`jobs.requeue_stale`,
-`rank_tracking.dispatch_due`, `site_audit.resume`, `backlink.dispatch_due` —
-every 15 min). It MUST be deployed for jobs to execute; the app worker only
+`rank_tracking.dispatch_due`, `site_audit.resume`, `backlink.dispatch_due`,
+`ai_visibility.dispatch_due` — every 15 min). It MUST be deployed for jobs to execute; the app worker only
 produces messages.
 
 ## 5. Verify

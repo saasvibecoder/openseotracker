@@ -240,6 +240,8 @@ export class KeywordResearchRepository {
 }
 
 export interface NewUsageEvent {
+  /** Defaults to 'dataforseo' when omitted (Phase 2 ledger). */
+  provider?: string;
   orgId: string;
   projectId: string | null;
   userId: string | null;
@@ -261,9 +263,9 @@ export class ProviderUsageRepository {
   async create(input: NewUsageEvent): Promise<void> {
     await this.db.insert(providerUsageEvents).values({
       id: crypto.randomUUID(),
-      provider: 'dataforseo',
       createdAt: nowSeconds(),
       ...input,
+      provider: input.provider ?? 'dataforseo',
     });
   }
 

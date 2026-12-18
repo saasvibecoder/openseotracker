@@ -52,6 +52,21 @@ const CRON_TASKS: CronTask[] = [
     },
   },
   {
+    name: 'ai_visibility.dispatch_due',
+    run: async (env) => {
+      const services = buildServices(env, env.JOBS_QUEUE);
+      const result = await services.aiVisibilityScheduling.dispatchDue(
+        Math.floor(Date.now() / 1000),
+      );
+      if (result.dispatched > 0) {
+        logger.info('ai visibility dispatch', {
+          dispatched: result.dispatched,
+          configs: result.configs,
+        });
+      }
+    },
+  },
+  {
     name: 'backlink.dispatch_due',
     run: async (env) => {
       const services = buildServices(env, env.JOBS_QUEUE);

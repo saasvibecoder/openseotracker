@@ -45,6 +45,18 @@ import type {
   backlinkAlertEvents,
   backlinkExports,
   backlinkProviderHistory,
+  aiProviderConfigs,
+  aiVisibilityConfigs,
+  aiVisibilityPrompts,
+  aiVisibilityRuns,
+  aiVisibilityResponses,
+  aiVisibilityMentions,
+  aiVisibilityCitations,
+  aiVisibilityCompetitors,
+  aiVisibilitySchedules,
+  aiConversations,
+  aiMessages,
+  mcpApiKeys,
 } from './tables';
 
 export * from './tables';
@@ -103,3 +115,16 @@ export type BacklinkAlertRule = typeof backlinkAlertRules.$inferSelect;
 export type BacklinkAlertEvent = typeof backlinkAlertEvents.$inferSelect;
 export type BacklinkExport = typeof backlinkExports.$inferSelect;
 export type BacklinkProviderHistory = typeof backlinkProviderHistory.$inferSelect;
+
+export type AiProviderConfig = typeof aiProviderConfigs.$inferSelect;
+export type AiVisibilityConfig = typeof aiVisibilityConfigs.$inferSelect;
+export type AiVisibilityPrompt = typeof aiVisibilityPrompts.$inferSelect;
+export type AiVisibilityRun = typeof aiVisibilityRuns.$inferSelect;
+export type AiVisibilityResponse = typeof aiVisibilityResponses.$inferSelect;
+export type AiVisibilityMention = typeof aiVisibilityMentions.$inferSelect;
+export type AiVisibilityCitation = typeof aiVisibilityCitations.$inferSelect;
+export type AiVisibilityCompetitor = typeof aiVisibilityCompetitors.$inferSelect;
+export type AiVisibilitySchedule = typeof aiVisibilitySchedules.$inferSelect;
+export type AiConversation = typeof aiConversations.$inferSelect;
+export type AiMessage = typeof aiMessages.$inferSelect;
+export type McpApiKey = typeof mcpApiKeys.$inferSelect;

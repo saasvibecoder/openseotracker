@@ -1513,3 +1513,363 @@ export const backlinkProviderHistory = sqliteTable(
     index('backlink_provider_history_config_idx').on(t.configId, t.observedDate),
   ],
 );
+
+// ---------------------------------------------------------------------------
+// Phase 7 — AI provider layer, AI visibility, assistant, MCP
+// ---------------------------------------------------------------------------
+
+/**
+ * Organization-level AI provider configuration. API keys are encrypted at
+ * rest (AES-GCM with ENCRYPTION_KEY, Doc/AI-INTEGRATION.md §2) and are never
+ * returned in API responses.
+ */
+export const aiProviderConfigs = sqliteTable(
+  'ai_provider_configs',
+  {
+    id: text('id').primaryKey(),
+    orgId: text('org_id')
+      .notNull()
+      .references(() => organizations.id, { onDelete: 'cascade' }),
+    provider: text('provider', {
+      enum: ['openai', 'anthropic', 'gemini', 'openai_compatible'],
+    }).notNull(),
+    label: text('label').notNull(),
+    encryptedApiKey: text('encrypted_api_key').notNull(),
+    keyPreview: text('key_preview').notNull(),
+    baseUrl: text('base_url'),
+    defaultModel: text('default_model'),
+    enabled: integer('enabled', { mode: 'boolean' }).notNull().default(true),
+    lastTestedAt: integer('last_tested_at'),
+    lastTestStatus: text('last_test_status', { enum: ['success', 'error'] }),
+    lastTestError: text('last_test_error'),
+    createdBy: text('created_by')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    createdAt: integer('created_at').notNull(),
+    updatedAt: integer('updated_at').notNull(),
+  },
+  (t) => [
+    uniqueIndex('ai_provider_configs_org_provider_idx').on(t.orgId, t.provider, t.label),
+    index('ai_provider_configs_org_idx').on(t.orgId),
+  ],
+);
+
+/** Monitored AI-visibility configuration per project. */
+export const aiVisibilityConfigs = sqliteTable(
+  'ai_visibility_configs',
+  {
+    id: text('id').primaryKey(),
+    orgId: text('org_id')
+      .notNull()
+      .references(() => organizations.id, { onDelete: 'cascade' }),
+    projectId: text('project_id')
+      .notNull()
+      .references(() => projects.id, { onDelete: 'cascade' }),
+    userId: text('user_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    name: text('name').notNull(),
+    targetBrand: text('target_brand').notNull(),
+    targetDomain: text('target_domain').notNull(),
+    normalizedDomain: text('normalized_domain').notNull(),
+    /** Engine provider ids (ai_provider_configs.provider values) to query. */
+    engines: text('engines', { mode: 'json' }).notNull(),
+    frequency: text('frequency', { enum: ['daily', 'weekly', 'manual'] })
+      .notNull()
+      .default('weekly'),
+    status: text('status', { enum: ['active', 'paused'] })
+      .notNull()
+      .default('active'),
+    nextRunAt: integer('next_run_at'),
+    createdAt: integer('created_at').notNull(),
+    updatedAt: integer('updated_at').notNull(),
+  },
+  (t) => [
+    index('ai_visibility_configs_due_idx').on(t.status, t.nextRunAt),
+    index('ai_visibility_configs_org_idx').on(t.orgId, t.createdAt),
+    index('ai_visibility_configs_project_idx').on(t.projectId),
+  ],
+);
+
+/** Monitored prompts per config; unique per (config, normalized prompt). */
+export const aiVisibilityPrompts = sqliteTable(
+  'ai_visibility_prompts',
+  {
+    id: text('id').primaryKey(),
+    orgId: text('org_id')
+      .notNull()
+      .references(() => organizations.id, { onDelete: 'cascade' }),
+    projectId: text('project_id')
+      .notNull()
+      .references(() => projects.id, { onDelete: 'cascade' }),
+    configId: text('ai_visibility_config_id')
+      .notNull()
+      .references(() => aiVisibilityConfigs.id, { onDelete: 'cascade' }),
+    prompt: text('prompt').notNull(),
+    normalizedPrompt: text('normalized_prompt').notNull(),
+    category: text('category', {
+      enum: ['branded', 'comparison', 'recommendation', 'informational'],
+    })
+      .notNull()
+      .default('informational'),
+    status: text('status', { enum: ['active', 'paused'] })
+      .notNull()
+      .default('active'),
+    createdAt: integer('created_at').notNull(),
+    updatedAt: integer('updated_at').notNull(),
+  },
+  (t) => [
+    uniqueIndex('ai_visibility_prompts_unique_idx').on(t.configId, t.normalizedPrompt),
+    index('ai_visibility_prompts_config_idx').on(t.configId, t.status),
+  ],
+);
+
+/** One visibility research execution: prompts × engines. */
+export const aiVisibilityRuns = sqliteTable(
+  'ai_visibility_runs',
+  {
+    id: text('id').primaryKey(),
+    orgId: text('org_id')
+      .notNull()
+      .references(() => organizations.id, { onDelete: 'cascade' }),
+    projectId: text('project_id')
+      .notNull()
+      .references(() => projects.id, { onDelete: 'cascade' }),
+    configId: text('ai_visibility_config_id')
+      .notNull()
+      .references(() => aiVisibilityConfigs.id, { onDelete: 'cascade' }),
+    runType: text('run_type', { enum: ['manual', 'scheduled'] })
+      .notNull()
+      .default('manual'),
+    status: text('status', { enum: ['pending', 'running', 'completed', 'failed'] })
+      .notNull()
+      .default('pending'),
+    promptsTotal: integer('prompts_total').notNull().default(0),
+    responsesTotal: integer('responses_total').notNull().default(0),
+    responsesFailed: integer('responses_failed').notNull().default(0),
+    mentionsTotal: integer('mentions_total').notNull().default(0),
+    citationsTotal: integer('citations_total').notNull().default(0),
+    tokensIn: integer('tokens_in').notNull().default(0),
+    tokensOut: integer('tokens_out').notNull().default(0),
+    errorMessage: text('error_message'),
+    startedAt: integer('started_at'),
+    completedAt: integer('completed_at'),
+    createdAt: integer('created_at').notNull(),
+  },
+  (t) => [
+    index('ai_visibility_runs_config_idx').on(t.configId, t.createdAt),
+    index('ai_visibility_runs_org_idx').on(t.orgId),
+  ],
+);
+
+/** Immutable per-(prompt, engine) AI response. */
+export const aiVisibilityResponses = sqliteTable(
+  'ai_visibility_responses',
+  {
+    id: text('id').primaryKey(),
+    orgId: text('org_id')
+      .notNull()
+      .references(() => organizations.id, { onDelete: 'cascade' }),
+    projectId: text('project_id')
+      .notNull()
+      .references(() => projects.id, { onDelete: 'cascade' }),
+    runId: text('ai_visibility_run_id')
+      .notNull()
+      .references(() => aiVisibilityRuns.id, { onDelete: 'cascade' }),
+    promptId: text('ai_visibility_prompt_id')
+      .notNull()
+      .references(() => aiVisibilityPrompts.id, { onDelete: 'cascade' }),
+    engine: text('engine').notNull(),
+    model: text('model'),
+    responseText: text('response_text').notNull(),
+    tokensIn: integer('tokens_in'),
+    tokensOut: integer('tokens_out'),
+    latencyMs: integer('latency_ms'),
+    status: text('status', { enum: ['success', 'error'] }).notNull(),
+    errorCode: text('error_code'),
+    createdAt: integer('created_at').notNull(),
+  },
+  (t) => [
+    uniqueIndex('ai_visibility_responses_dedup_idx').on(t.runId, t.promptId, t.engine),
+    index('ai_visibility_responses_run_idx').on(t.runId),
+  ],
+);
+
+/** Brand/competitor mentions detected in a response. */
+export const aiVisibilityMentions = sqliteTable(
+  'ai_visibility_mentions',
+  {
+    id: text('id').primaryKey(),
+    orgId: text('org_id')
+      .notNull()
+      .references(() => organizations.id, { onDelete: 'cascade' }),
+    projectId: text('project_id')
+      .notNull()
+      .references(() => projects.id, { onDelete: 'cascade' }),
+    runId: text('ai_visibility_run_id')
+      .notNull()
+      .references(() => aiVisibilityRuns.id, { onDelete: 'cascade' }),
+    responseId: text('ai_visibility_response_id')
+      .notNull()
+      .references(() => aiVisibilityResponses.id, { onDelete: 'cascade' }),
+    engine: text('engine').notNull(),
+    mentionType: text('mention_type', { enum: ['brand', 'competitor'] }).notNull(),
+    name: text('name').notNull(),
+    sentiment: text('sentiment', {
+      enum: ['positive', 'neutral', 'negative'],
+    }).notNull(),
+    createdAt: integer('created_at').notNull(),
+  },
+  (t) => [
+    uniqueIndex('ai_visibility_mentions_dedup_idx').on(t.responseId, t.mentionType, t.name),
+    index('ai_visibility_mentions_run_idx').on(t.runId),
+  ],
+);
+
+/** URLs cited by an AI engine in a response. */
+export const aiVisibilityCitations = sqliteTable(
+  'ai_visibility_citations',
+  {
+    id: text('id').primaryKey(),
+    orgId: text('org_id')
+      .notNull()
+      .references(() => organizations.id, { onDelete: 'cascade' }),
+    projectId: text('project_id')
+      .notNull()
+      .references(() => projects.id, { onDelete: 'cascade' }),
+    runId: text('ai_visibility_run_id')
+      .notNull()
+      .references(() => aiVisibilityRuns.id, { onDelete: 'cascade' }),
+    responseId: text('ai_visibility_response_id')
+      .notNull()
+      .references(() => aiVisibilityResponses.id, { onDelete: 'cascade' }),
+    engine: text('engine').notNull(),
+    url: text('url').notNull(),
+    normalizedDomain: text('normalized_domain').notNull(),
+    isTargetDomain: integer('is_target_domain', { mode: 'boolean' }).notNull(),
+    createdAt: integer('created_at').notNull(),
+  },
+  (t) => [
+    uniqueIndex('ai_visibility_citations_dedup_idx').on(t.responseId, t.url),
+    index('ai_visibility_citations_run_idx').on(t.runId),
+  ],
+);
+
+/** Competitor brands/domains tracked for visibility comparison. */
+export const aiVisibilityCompetitors = sqliteTable(
+  'ai_visibility_competitors',
+  {
+    id: text('id').primaryKey(),
+    orgId: text('org_id')
+      .notNull()
+      .references(() => organizations.id, { onDelete: 'cascade' }),
+    projectId: text('project_id')
+      .notNull()
+      .references(() => projects.id, { onDelete: 'cascade' }),
+    configId: text('ai_visibility_config_id')
+      .notNull()
+      .references(() => aiVisibilityConfigs.id, { onDelete: 'cascade' }),
+    name: text('name').notNull(),
+    normalizedName: text('normalized_name').notNull(),
+    domain: text('domain'),
+    createdAt: integer('created_at').notNull(),
+  },
+  (t) => [
+    uniqueIndex('ai_visibility_competitors_unique_idx').on(t.configId, t.normalizedName),
+    index('ai_visibility_competitors_config_idx').on(t.configId),
+  ],
+);
+
+/** Cron bookkeeping per visibility config. */
+export const aiVisibilitySchedules = sqliteTable(
+  'ai_visibility_schedules',
+  {
+    id: text('id').primaryKey(),
+    configId: text('ai_visibility_config_id')
+      .notNull()
+      .references(() => aiVisibilityConfigs.id, { onDelete: 'cascade' }),
+    frequency: text('frequency', { enum: ['daily', 'weekly'] }).notNull(),
+    status: text('status', { enum: ['active', 'paused'] })
+      .notNull()
+      .default('active'),
+    nextRunAt: integer('next_run_at').notNull(),
+    lastRunAt: integer('last_run_at'),
+    updatedAt: integer('updated_at').notNull(),
+  },
+  (t) => [
+    uniqueIndex('ai_visibility_schedules_config_idx').on(t.configId),
+    index('ai_visibility_schedules_due_idx').on(t.status, t.nextRunAt),
+  ],
+);
+
+/** Assistant conversation per user, org/project scoped. */
+export const aiConversations = sqliteTable(
+  'ai_conversations',
+  {
+    id: text('id').primaryKey(),
+    orgId: text('org_id')
+      .notNull()
+      .references(() => organizations.id, { onDelete: 'cascade' }),
+    projectId: text('project_id').references(() => projects.id, { onDelete: 'cascade' }),
+    userId: text('user_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    title: text('title').notNull(),
+    status: text('status', { enum: ['active', 'archived'] })
+      .notNull()
+      .default('active'),
+    createdAt: integer('created_at').notNull(),
+    updatedAt: integer('updated_at').notNull(),
+  },
+  (t) => [
+    index('ai_conversations_org_user_idx').on(t.orgId, t.userId, t.updatedAt),
+    index('ai_conversations_org_idx').on(t.orgId),
+  ],
+);
+
+/** Conversation messages: user prompts, assistant answers, tool results. */
+export const aiMessages = sqliteTable(
+  'ai_messages',
+  {
+    id: text('id').primaryKey(),
+    orgId: text('org_id')
+      .notNull()
+      .references(() => organizations.id, { onDelete: 'cascade' }),
+    conversationId: text('ai_conversation_id')
+      .notNull()
+      .references(() => aiConversations.id, { onDelete: 'cascade' }),
+    role: text('role', { enum: ['user', 'assistant', 'tool'] }).notNull(),
+    content: text('content').notNull(),
+    toolName: text('tool_name'),
+    toolArgs: text('tool_args', { mode: 'json' }),
+    tokensIn: integer('tokens_in'),
+    tokensOut: integer('tokens_out'),
+    createdAt: integer('created_at').notNull(),
+  },
+  (t) => [index('ai_messages_conversation_idx').on(t.conversationId, t.createdAt)],
+);
+
+/** MCP API tokens: only the SHA-256 hash is stored. */
+export const mcpApiKeys = sqliteTable(
+  'mcp_api_keys',
+  {
+    id: text('id').primaryKey(),
+    orgId: text('org_id')
+      .notNull()
+      .references(() => organizations.id, { onDelete: 'cascade' }),
+    projectId: text('project_id').references(() => projects.id, { onDelete: 'cascade' }),
+    userId: text('user_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    name: text('name').notNull(),
+    tokenHash: text('token_hash').notNull(),
+    tokenPreview: text('token_preview').notNull(),
+    lastUsedAt: integer('last_used_at'),
+    revokedAt: integer('revoked_at'),
+    createdAt: integer('created_at').notNull(),
+  },
+  (t) => [
+    uniqueIndex('mcp_api_keys_hash_idx').on(t.tokenHash),
+    index('mcp_api_keys_org_idx').on(t.orgId),
+  ],
+);

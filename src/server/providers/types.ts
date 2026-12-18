@@ -14,6 +14,12 @@ export type ProviderErrorCode =
   | 'PROVIDER_UNAVAILABLE'
   | 'PROVIDER_TIMEOUT'
   | 'NO_RESULTS'
+  | 'AI_UNAUTHORIZED'
+  | 'AI_RATE_LIMITED'
+  | 'AI_TIMEOUT'
+  | 'AI_UNAVAILABLE'
+  | 'AI_BAD_REQUEST'
+  | 'AI_UNKNOWN'
   | 'UNKNOWN_PROVIDER_ERROR';
 
 export class ProviderError extends Error {
