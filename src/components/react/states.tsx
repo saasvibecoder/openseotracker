@@ -1,12 +1,16 @@
+import { Button } from '@/components/ui/button';
+import { Card } from '@/components/ui/card';
+import { cn } from '@/lib/cn';
+
 export function LoadingState({ label = 'Loading…' }: { label?: string }) {
   return (
     <div
-      className="flex items-center gap-3 rounded-xl border border-neutral-200 bg-white p-6 text-sm text-neutral-500"
+      className="flex items-center gap-3 rounded-xl border border-border bg-card p-6 text-sm text-muted-foreground"
       role="status"
       aria-live="polite"
     >
       <svg
-        className="h-4 w-4 animate-spin text-brand-600"
+        className="h-4 w-4 animate-spin text-primary"
         viewBox="0 0 24 24"
         fill="none"
         aria-hidden="true"
@@ -41,30 +45,30 @@ export function EmptyState({
   action?: { label: string; href?: string; disabled?: boolean };
 }) {
   return (
-    <div className="rounded-xl border border-dashed border-neutral-300 bg-white p-10 text-center">
-      <h2 className="font-semibold text-neutral-900">{title}</h2>
+    <Card className="border-dashed p-10 text-center">
+      <h2 className="font-semibold text-foreground">{title}</h2>
       {description && (
-        <p className="mx-auto mt-2 max-w-md text-sm text-neutral-500">{description}</p>
+        <p className="mx-auto mt-2 max-w-md text-sm text-muted-foreground">{description}</p>
       )}
       {action &&
         (action.href ? (
           <a
             href={action.href}
-            className="mt-6 inline-block rounded-md bg-brand-600 px-4 py-2 text-sm font-medium text-white hover:bg-brand-700"
+            className="mt-6 inline-block rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:bg-primary/90"
           >
             {action.label}
           </a>
         ) : (
-          <button
-            type="button"
+          <Button
             disabled={action.disabled ?? true}
             title={action.disabled ? 'Coming in a later phase' : undefined}
-            className="mt-6 cursor-not-allowed rounded-md bg-neutral-200 px-4 py-2 text-sm font-medium text-neutral-500"
+            variant="secondary"
+            className={cn(action.disabled && 'cursor-not-allowed')}
           >
             {action.label}
-          </button>
+          </Button>
         ))}
-    </div>
+    </Card>
   );
 }
 
@@ -78,17 +82,20 @@ export function ErrorState({
   onRetry?: () => void;
 }) {
   return (
-    <div className="rounded-xl border border-red-200 bg-red-50 p-6 text-center" role="alert">
-      <h2 className="font-semibold text-red-800">{title}</h2>
-      {message && <p className="mt-1 text-sm text-red-700">{message}</p>}
+    <div
+      className="rounded-xl border border-destructive/30 bg-destructive/10 p-6 text-center"
+      role="alert"
+    >
+      <h2 className="font-semibold text-destructive">{title}</h2>
+      {message && <p className="mt-1 text-sm text-destructive/90">{message}</p>}
       {onRetry && (
-        <button
-          type="button"
+        <Button
+          variant="outline"
           onClick={onRetry}
-          className="mt-4 rounded-md border border-red-300 bg-white px-4 py-2 text-sm font-medium text-red-700 hover:bg-red-100"
+          className="mt-4 border-destructive/40 text-destructive hover:bg-destructive/10 hover:text-destructive"
         >
           Try again
-        </button>
+        </Button>
       )}
     </div>
   );

@@ -59,7 +59,7 @@ export default function OrgSwitcher({ currentPath }: { currentPath: string }) {
   }
 
   if (error) {
-    return <p className="px-1 py-2 text-xs text-red-600">{error}</p>;
+    return <p className="px-1 py-2 text-xs text-destructive">{error}</p>;
   }
 
   return (
@@ -69,7 +69,7 @@ export default function OrgSwitcher({ currentPath }: { currentPath: string }) {
         onClick={() => setOpen((v) => !v)}
         aria-haspopup="listbox"
         aria-expanded={open}
-        className="flex w-full items-center justify-between rounded-md border border-neutral-200 bg-white px-3 py-2 text-sm text-neutral-700 hover:bg-neutral-50"
+        className="flex w-full items-center justify-between rounded-md border border-border bg-card px-3 py-2 text-sm text-foreground hover:bg-muted"
       >
         <span className="truncate">
           {orgs === null ? 'Loading…' : (active?.name ?? 'No organization')}
@@ -89,10 +89,10 @@ export default function OrgSwitcher({ currentPath }: { currentPath: string }) {
       {open && orgs && (
         <div
           role="listbox"
-          className="absolute bottom-full left-0 z-10 mb-1 w-full rounded-md border border-neutral-200 bg-white py-1 shadow-lg"
+          className="absolute bottom-full left-0 z-10 mb-1 w-full rounded-md border border-border bg-card py-1 shadow-lg"
         >
           {orgs.length === 0 ? (
-            <p className="px-3 py-2 text-xs text-neutral-500">No organizations yet.</p>
+            <p className="px-3 py-2 text-xs text-muted-foreground">No organizations yet.</p>
           ) : (
             orgs.map((org) => (
               <button
@@ -101,12 +101,12 @@ export default function OrgSwitcher({ currentPath }: { currentPath: string }) {
                 role="option"
                 aria-selected={active?.id === org.id}
                 onClick={() => switchTo(org.id)}
-                className={`flex w-full items-center justify-between px-3 py-2 text-left text-sm hover:bg-neutral-100 ${
-                  active?.id === org.id ? 'font-medium text-brand-700' : 'text-neutral-700'
+                className={`flex w-full items-center justify-between px-3 py-2 text-left text-sm hover:bg-muted ${
+                  active?.id === org.id ? 'font-medium text-primary' : 'text-foreground'
                 }`}
               >
                 <span className="truncate">{org.name}</span>
-                <span className="ml-2 shrink-0 text-xs text-neutral-400">{org.role}</span>
+                <span className="ml-2 shrink-0 text-xs text-muted-foreground/70">{org.role}</span>
               </button>
             ))
           )}

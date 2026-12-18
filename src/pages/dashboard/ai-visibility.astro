@@ -16,8 +16,8 @@ const projectId = Astro.url.searchParams.get('projectId');
   user={user}
 >
   <div class="mx-auto max-w-6xl">
-    <h1 class="text-2xl font-bold tracking-tight text-neutral-900">AI Visibility</h1>
-    <p class="mt-1 text-sm text-neutral-500">
+    <h1 class="text-2xl font-bold tracking-tight text-foreground">AI Visibility</h1>
+    <p class="mt-1 text-sm text-muted-foreground">
       Monitor how your brand and domain appear in AI-generated answers across the engines configured
       for your organization: mentions, sentiment, citations, and share of voice. All figures come
       from persisted research runs.
@@ -27,7 +27,7 @@ const projectId = Astro.url.searchParams.get('projectId');
       {orgId ? (
         <AiVisibility client:load orgId={orgId} projectId={projectId} />
       ) : (
-        <p class="rounded-md bg-neutral-100 px-4 py-3 text-sm text-neutral-600">
+        <p class="rounded-md bg-muted px-4 py-3 text-sm text-muted-foreground">
           No organization available. Create one first.
         </p>
       )}

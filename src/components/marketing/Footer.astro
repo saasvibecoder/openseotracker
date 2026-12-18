@@ -1,0 +1,62 @@
+---
+const groups = [
+  {
+    title: 'Product',
+    links: [
+      { label: 'Features', href: '/#features' },
+      { label: 'How it works', href: '/#how-it-works' },
+      { label: 'Pricing', href: '/#pricing' },
+    ],
+  },
+  {
+    title: 'Resources',
+    links: [
+      { label: 'Documentation', href: 'https://github.com/saasvibecoder/openseotracker' },
+      { label: 'Source code', href: 'https://github.com/saasvibecoder/openseotracker' },
+      { label: 'FAQ', href: '/#faq' },
+    ],
+  },
+  {
+    title: 'Account',
+    links: [
+      { label: 'Log in', href: '/login' },
+      { label: 'Create account', href: '/register' },
+    ],
+  },
+];
+---
+
+<footer class="border-t border-border bg-card">
+  <div class="mx-auto grid max-w-6xl gap-10 px-4 py-12 sm:grid-cols-2 md:grid-cols-4">
+    <div>
+      <a href="/" class="text-lg font-bold tracking-tight text-primary">
+        OpenSeoTracker
+      </a>
+      <p class="mt-3 max-w-xs text-sm text-muted-foreground">
+        Open source, multi-tenant SEO tracking on Cloudflare's edge.
+      </p>
+    </div>
+    {groups.map((group) => (
+      <nav aria-label={group.title}>
+        <h2 class="text-sm font-semibold text-foreground">{group.title}</h2>
+        <ul class="mt-3 space-y-2 text-sm">
+          {group.links.map((link) => (
+            <li>
+              <a
+                href={link.href}
+                class="text-muted-foreground transition-colors hover:text-foreground"
+              >
+                {link.label}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </nav>
+    ))}
+  </div>
+  <div class="border-t border-border py-6">
+    <p class="mx-auto max-w-6xl px-4 text-sm text-muted-foreground">
+      &copy; {new Date().getFullYear()} OpenSeoTracker. Open source under the project license.
+    </p>
+  </div>
+</footer>

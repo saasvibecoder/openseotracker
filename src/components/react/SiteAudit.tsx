@@ -95,7 +95,7 @@ const SEVERITY_STYLES: Record<string, string> = {
   critical: 'bg-red-100 text-red-800',
   high: 'bg-orange-100 text-orange-800',
   medium: 'bg-amber-100 text-amber-800',
-  low: 'bg-neutral-100 text-neutral-700',
+  low: 'bg-muted text-foreground',
 };
 
 function dash(value: number | string | boolean | null | undefined): string {
@@ -420,8 +420,8 @@ export default function SiteAudit({
               onClick={() => setTab(t)}
               className={`rounded-md px-3 py-1.5 text-sm font-medium ${
                 tab === t
-                  ? 'bg-neutral-900 text-white'
-                  : 'bg-neutral-100 text-neutral-700 hover:bg-neutral-200'
+                  ? 'bg-foreground text-primary-foreground'
+                  : 'bg-muted text-foreground hover:bg-muted'
               }`}
             >
               {t.charAt(0).toUpperCase() + t.slice(1)}
@@ -432,8 +432,8 @@ export default function SiteAudit({
 
       {tab === 'overview' && (
         <div className="space-y-4">
-          <div className="rounded-lg border border-neutral-200 bg-white p-4">
-            <h2 className="text-sm font-semibold text-neutral-900">Configurations</h2>
+          <div className="rounded-lg border border-border bg-card p-4">
+            <h2 className="text-sm font-semibold text-foreground">Configurations</h2>
             {configs.length === 0 ? (
               <EmptyState
                 title="No audit configurations yet"
@@ -448,12 +448,12 @@ export default function SiteAudit({
                   >
                     <div>
                       <button
-                        className={`text-sm font-medium ${selectedConfigId === config.id ? 'text-neutral-900 underline' : 'text-blue-700 hover:underline'}`}
+                        className={`text-sm font-medium ${selectedConfigId === config.id ? 'text-foreground underline' : 'text-blue-700 hover:underline'}`}
                         onClick={() => setSelectedConfigId(config.id)}
                       >
                         {config.name}
                       </button>
-                      <p className="text-xs text-neutral-500">
+                      <p className="text-xs text-muted-foreground">
                         {config.normalizedDomain} · limit {config.crawlLimit} · depth{' '}
                         {config.maxDepth} ·{' '}
                         {config.respectRobots ? 'robots respected' : 'robots ignored'} ·{' '}
@@ -464,14 +464,14 @@ export default function SiteAudit({
                       <button
                         disabled={busy || config.status !== 'active'}
                         onClick={() => void startAudit(config.id)}
-                        className="rounded-md bg-neutral-900 px-3 py-1 text-xs font-medium text-white disabled:opacity-50"
+                        className="rounded-md bg-foreground px-3 py-1 text-xs font-medium text-primary-foreground disabled:opacity-50"
                       >
                         Start audit
                       </button>
                       <button
                         disabled={busy}
                         onClick={() => void deleteConfig(config.id)}
-                        className="rounded-md border border-neutral-300 px-3 py-1 text-xs text-neutral-700 disabled:opacity-50"
+                        className="rounded-md border border-input px-3 py-1 text-xs text-foreground disabled:opacity-50"
                       >
                         Delete
                       </button>
@@ -483,10 +483,10 @@ export default function SiteAudit({
           </div>
 
           {runs.length > 0 && (
-            <div className="rounded-lg border border-neutral-200 bg-white p-4">
-              <h2 className="text-sm font-semibold text-neutral-900">Runs</h2>
+            <div className="rounded-lg border border-border bg-card p-4">
+              <h2 className="text-sm font-semibold text-foreground">Runs</h2>
               <table className="mt-3 w-full text-left text-xs">
-                <thead className="text-neutral-500">
+                <thead className="text-muted-foreground">
                   <tr>
                     <th className="py-1">Created</th>
                     <th className="py-1">Status</th>
@@ -499,7 +499,7 @@ export default function SiteAudit({
                 </thead>
                 <tbody className="divide-y divide-neutral-100">
                   {runs.map((run) => (
-                    <tr key={run.id} className={selectedRunId === run.id ? 'bg-neutral-50' : ''}>
+                    <tr key={run.id} className={selectedRunId === run.id ? 'bg-muted/40' : ''}>
                       <td className="py-1.5">{formatDate(run.createdAt)}</td>
                       <td className="py-1.5">{run.status}</td>
                       <td className="py-1.5">{dash(run.discoveredPages)}</td>
@@ -508,7 +508,7 @@ export default function SiteAudit({
                       <td className="py-1.5">
                         {dash(run.totalIssues)}
                         {run.totalIssues > 0 && (
-                          <span className="ml-1 text-neutral-500">
+                          <span className="ml-1 text-muted-foreground">
                             (C:{run.criticalIssues} H:{run.highIssues} M:{run.mediumIssues} L:
                             {run.lowIssues})
                           </span>
@@ -550,9 +550,9 @@ export default function SiteAudit({
                 { label: 'Failed pages', value: status.run.failedPages },
                 { label: 'Total issues', value: status.run.totalIssues },
               ].map((card) => (
-                <div key={card.label} className="rounded-lg border border-neutral-200 bg-white p-3">
-                  <p className="text-xs text-neutral-500">{card.label}</p>
-                  <p className="mt-1 text-xl font-semibold text-neutral-900">{dash(card.value)}</p>
+                <div key={card.label} className="rounded-lg border border-border bg-card p-3">
+                  <p className="text-xs text-muted-foreground">{card.label}</p>
+                  <p className="mt-1 text-xl font-semibold text-foreground">{dash(card.value)}</p>
                 </div>
               ))}
             </div>
@@ -565,21 +565,21 @@ export default function SiteAudit({
             </div>
           )}
 
-          <div className="rounded-lg border border-neutral-200 bg-white p-4">
-            <h2 className="text-sm font-semibold text-neutral-900">Reports</h2>
+          <div className="rounded-lg border border-border bg-card p-4">
+            <h2 className="text-sm font-semibold text-foreground">Reports</h2>
             <div className="mt-2 flex flex-wrap gap-2">
               {(['csv_issues', 'csv_pages', 'pdf', 'json'] as const).map((format) => (
                 <button
                   key={format}
                   disabled={busy || !selectedRunId || status?.run.status !== 'completed'}
                   onClick={() => void exportReport(format)}
-                  className="rounded-md border border-neutral-300 px-3 py-1.5 text-xs font-medium text-neutral-700 disabled:opacity-50"
+                  className="rounded-md border border-input px-3 py-1.5 text-xs font-medium text-foreground disabled:opacity-50"
                 >
                   Export {format}
                 </button>
               ))}
             </div>
-            <p className="mt-2 text-xs text-neutral-500">
+            <p className="mt-2 text-xs text-muted-foreground">
               Exports require a completed audit and are generated from persisted data.
             </p>
           </div>
@@ -612,22 +612,24 @@ export default function SiteAudit({
             <EmptyState title="No issues detected" description="This run has no recorded issues." />
           ) : (
             issues.map((issue) => (
-              <div key={issue.id} className="rounded-lg border border-neutral-200 bg-white p-4">
+              <div key={issue.id} className="rounded-lg border border-border bg-card p-4">
                 <div className="flex flex-wrap items-center gap-2">
                   <span
-                    className={`rounded px-2 py-0.5 text-xs font-medium ${SEVERITY_STYLES[issue.severity] ?? 'bg-neutral-100 text-neutral-700'}`}
+                    className={`rounded px-2 py-0.5 text-xs font-medium ${SEVERITY_STYLES[issue.severity] ?? 'bg-muted text-foreground'}`}
                   >
                     {issue.severity}
                   </span>
-                  <span className="text-sm font-medium text-neutral-900">{issue.issueType}</span>
-                  <span className="text-xs text-neutral-500">{issue.category}</span>
-                  <span className="ml-auto text-xs text-neutral-500">status: {issue.status}</span>
+                  <span className="text-sm font-medium text-foreground">{issue.issueType}</span>
+                  <span className="text-xs text-muted-foreground">{issue.category}</span>
+                  <span className="ml-auto text-xs text-muted-foreground">
+                    status: {issue.status}
+                  </span>
                 </div>
-                <p className="mt-2 text-xs text-neutral-600">
+                <p className="mt-2 text-xs text-muted-foreground">
                   {issue.evidence ?? issue.description}
                 </p>
                 {issue.recommendation && (
-                  <p className="mt-1 text-xs text-neutral-500">Fix: {issue.recommendation}</p>
+                  <p className="mt-1 text-xs text-muted-foreground">Fix: {issue.recommendation}</p>
                 )}
                 <div className="mt-2 flex gap-2">
                   {issue.status !== 'resolved' && (
@@ -640,7 +642,7 @@ export default function SiteAudit({
                   )}
                   {issue.status !== 'ignored' && (
                     <button
-                      className="text-xs text-neutral-600 hover:underline"
+                      className="text-xs text-muted-foreground hover:underline"
                       onClick={() => void updateIssue(issue.id, { status: 'ignored' })}
                     >
                       Ignore
@@ -700,7 +702,7 @@ export default function SiteAudit({
       )}
 
       {tab === 'history' && (
-        <div className="rounded-lg border border-neutral-200 bg-white p-4 text-sm">
+        <div className="rounded-lg border border-border bg-card p-4 text-sm">
           {!history ? (
             <LoadingState label="Loading comparison…" />
           ) : !history.previous ? (
@@ -709,7 +711,7 @@ export default function SiteAudit({
               description="No previous completed audit to compare with yet."
             />
           ) : (
-            <ul className="space-y-1 text-neutral-700">
+            <ul className="space-y-1 text-foreground">
               <li>New issues: {history.newIssues}</li>
               <li>Resolved issues: {history.resolvedIssues}</li>
               <li>Persistent issues: {history.persistentIssues}</li>
@@ -719,19 +721,19 @@ export default function SiteAudit({
       )}
 
       {tab === 'settings' && (
-        <div className="rounded-lg border border-neutral-200 bg-white p-4">
-          <h2 className="text-sm font-semibold text-neutral-900">New audit configuration</h2>
+        <div className="rounded-lg border border-border bg-card p-4">
+          <h2 className="text-sm font-semibold text-foreground">New audit configuration</h2>
           <div className="mt-3 grid gap-3 sm:grid-cols-2">
             <input
               aria-label="Configuration name"
-              className="rounded-md border border-neutral-300 px-3 py-2 text-sm"
+              className="rounded-md border border-input px-3 py-2 text-sm"
               placeholder="Name"
               value={form.name}
               onChange={(e) => setForm({ ...form, name: e.target.value })}
             />
             <input
               aria-label="Target URL"
-              className="rounded-md border border-neutral-300 px-3 py-2 text-sm"
+              className="rounded-md border border-input px-3 py-2 text-sm"
               placeholder="https://example.com"
               value={form.targetUrl}
               onChange={(e) => setForm({ ...form, targetUrl: e.target.value })}
@@ -741,7 +743,7 @@ export default function SiteAudit({
               type="number"
               min="1"
               max="1000"
-              className="rounded-md border border-neutral-300 px-3 py-2 text-sm"
+              className="rounded-md border border-input px-3 py-2 text-sm"
               value={form.crawlLimit}
               onChange={(e) => setForm({ ...form, crawlLimit: e.target.value })}
             />
@@ -750,20 +752,20 @@ export default function SiteAudit({
               type="number"
               min="0"
               max="10"
-              className="rounded-md border border-neutral-300 px-3 py-2 text-sm"
+              className="rounded-md border border-input px-3 py-2 text-sm"
               value={form.maxDepth}
               onChange={(e) => setForm({ ...form, maxDepth: e.target.value })}
             />
             <input
               aria-label="Sitemap URL (optional)"
-              className="rounded-md border border-neutral-300 px-3 py-2 text-sm"
+              className="rounded-md border border-input px-3 py-2 text-sm"
               placeholder="Sitemap URL (optional)"
               value={form.sitemapUrl}
               onChange={(e) => setForm({ ...form, sitemapUrl: e.target.value })}
             />
             <select
               aria-label="Crawl frequency"
-              className="rounded-md border border-neutral-300 px-3 py-2 text-sm"
+              className="rounded-md border border-input px-3 py-2 text-sm"
               value={form.crawlFrequency}
               onChange={(e) => setForm({ ...form, crawlFrequency: e.target.value })}
             >
@@ -774,13 +776,13 @@ export default function SiteAudit({
           </div>
           <textarea
             aria-label="Excluded paths"
-            className="mt-3 w-full rounded-md border border-neutral-300 px-3 py-2 text-sm"
+            className="mt-3 w-full rounded-md border border-input px-3 py-2 text-sm"
             rows={2}
             placeholder="Excluded path patterns, one per line (e.g. /blog/*)"
             value={form.excludedPaths}
             onChange={(e) => setForm({ ...form, excludedPaths: e.target.value })}
           />
-          <div className="mt-3 flex gap-4 text-sm text-neutral-700">
+          <div className="mt-3 flex gap-4 text-sm text-foreground">
             <label className="flex items-center gap-2">
               <input
                 type="checkbox"
@@ -801,7 +803,7 @@ export default function SiteAudit({
           <button
             disabled={busy || !form.name || !form.targetUrl}
             onClick={() => void createConfig()}
-            className="mt-4 rounded-md bg-neutral-900 px-4 py-2 text-sm font-medium text-white disabled:opacity-50"
+            className="mt-4 rounded-md bg-foreground px-4 py-2 text-sm font-medium text-primary-foreground disabled:opacity-50"
           >
             Create configuration
           </button>
@@ -824,9 +826,9 @@ function DataTable({
 }) {
   if (empty) return <EmptyState title={emptyMessage} />;
   return (
-    <div className="overflow-x-auto rounded-lg border border-neutral-200 bg-white">
+    <div className="overflow-x-auto rounded-lg border border-border bg-card">
       <table className="w-full text-left text-xs">
-        <thead className="border-b border-neutral-200 text-neutral-500">
+        <thead className="border-b border-border text-muted-foreground">
           <tr>
             {columns.map((c) => (
               <th key={c} className="px-3 py-2 font-medium">
@@ -839,7 +841,7 @@ function DataTable({
           {rows.map((row, i) => (
             <tr key={i}>
               {row.map((cell, j) => (
-                <td key={j} className="px-3 py-2 text-neutral-700">
+                <td key={j} className="px-3 py-2 text-foreground">
                   {cell}
                 </td>
               ))}

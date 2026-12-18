@@ -5,8 +5,8 @@ import Button from '@/components/ui/Button.astro';
 ---
 
 <AuthLayout title="Create account — OpenSeoTracker">
-  <h1 class="text-xl font-semibold text-neutral-900">Create your account</h1>
-  <p class="mt-1 text-sm text-neutral-500">Start tracking in minutes.</p>
+  <h1 class="text-xl font-semibold text-foreground">Create your account</h1>
+  <p class="mt-1 text-sm text-muted-foreground">Start tracking in minutes.</p>
 
   <form
     id="register-form"
@@ -30,13 +30,13 @@ import Button from '@/components/ui/Button.astro';
       minlength={12}
       autocomplete="new-password"
     />
-    <p class="text-xs text-neutral-500">Minimum 12 characters.</p>
+    <p class="text-xs text-muted-foreground">Minimum 12 characters.</p>
     <Button full>Create account</Button>
   </form>
 
-  <p class="mt-6 text-center text-sm text-neutral-500">
+  <p class="mt-6 text-center text-sm text-muted-foreground">
     Already have an account?
-    <a href="/login" class="font-medium text-brand-700 hover:underline">
+    <a href="/login" class="font-medium text-primary hover:underline">
       Log in
     </a>
   </p>

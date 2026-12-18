@@ -15,8 +15,8 @@ const orgId = Astro.url.searchParams.get('orgId') ?? principal.membership?.orgId
   user={user}
 >
   <div class="mx-auto max-w-6xl">
-    <h1 class="text-2xl font-bold tracking-tight text-neutral-900">AI SEO Assistant</h1>
-    <p class="mt-1 text-sm text-neutral-500">
+    <h1 class="text-2xl font-bold tracking-tight text-foreground">AI SEO Assistant</h1>
+    <p class="mt-1 text-sm text-muted-foreground">
       Ask questions about your SEO data. The assistant reads your workspace through the same
       authorized services the dashboards use — it never invents metrics and never crosses
       organization boundaries.
@@ -26,7 +26,7 @@ const orgId = Astro.url.searchParams.get('orgId') ?? principal.membership?.orgId
       {orgId ? (
         <Assistant client:load orgId={orgId} />
       ) : (
-        <p class="rounded-md bg-neutral-100 px-4 py-3 text-sm text-neutral-600">
+        <p class="rounded-md bg-muted px-4 py-3 text-sm text-muted-foreground">
           No organization available. Create one first.
         </p>
       )}

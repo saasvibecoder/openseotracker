@@ -158,12 +158,12 @@ export default function Billing({ orgId }: { orgId: string }) {
         <p className="rounded-md bg-green-50 px-4 py-3 text-sm text-green-800">{notice}</p>
       )}
 
-      <section className="rounded-lg border border-neutral-200 p-5">
+      <section className="rounded-lg border border-border p-5">
         <div className="flex items-center justify-between">
           <div>
             <h2 className="text-lg font-semibold">Current subscription</h2>
-            <p className="mt-1 text-sm text-neutral-500">
-              Plan <span className="font-medium text-neutral-900">{subscription.planSlug}</span> ·{' '}
+            <p className="mt-1 text-sm text-muted-foreground">
+              Plan <span className="font-medium text-foreground">{subscription.planSlug}</span> ·{' '}
               {STATUS_LABELS[subscription.status] ?? subscription.status}
               {subscription.currentPeriodEnd
                 ? ` · renews ${new Date(subscription.currentPeriodEnd * 1000).toLocaleDateString()}`
@@ -174,7 +174,7 @@ export default function Billing({ orgId }: { orgId: string }) {
             type="button"
             onClick={openPortal}
             disabled={busy}
-            className="rounded-md border border-neutral-300 px-3 py-1.5 text-sm font-medium hover:bg-neutral-50 disabled:opacity-50"
+            className="rounded-md border border-input px-3 py-1.5 text-sm font-medium hover:bg-muted/40 disabled:opacity-50"
           >
             Manage payment methods
           </button>
@@ -183,21 +183,21 @@ export default function Billing({ orgId }: { orgId: string }) {
 
       <section>
         <h2 className="text-lg font-semibold">Usage this billing period</h2>
-        <p className="mt-1 text-sm text-neutral-500">
+        <p className="mt-1 text-sm text-muted-foreground">
           Resets {new Date(usage.upcomingResetAt * 1000).toLocaleDateString()}
         </p>
         <div className="mt-4 grid gap-3 sm:grid-cols-2">
           {usage.metrics.map((metric) => (
-            <div key={metric.metric} className="rounded-lg border border-neutral-200 p-4">
+            <div key={metric.metric} className="rounded-lg border border-border p-4">
               <div className="flex justify-between text-sm">
                 <span className="font-medium">{metric.metric.replace(/_/g, ' ')}</span>
-                <span className="text-neutral-500">
+                <span className="text-muted-foreground">
                   {metric.consumed + metric.reserved} / {metric.unlimited ? '∞' : metric.limit}
                 </span>
               </div>
-              <div className="mt-2 h-1.5 rounded bg-neutral-100">
+              <div className="mt-2 h-1.5 rounded bg-muted">
                 <div
-                  className={`h-1.5 rounded ${metric.exhausted ? 'bg-red-500' : metric.percent >= 90 ? 'bg-amber-500' : 'bg-brand-500'}`}
+                  className={`h-1.5 rounded ${metric.exhausted ? 'bg-red-500' : metric.percent >= 90 ? 'bg-amber-500' : 'bg-accent0'}`}
                   style={{ width: `${Math.min(metric.percent, 100)}%` }}
                 />
               </div>
@@ -223,15 +223,15 @@ export default function Billing({ orgId }: { orgId: string }) {
           {plans.map((plan) => (
             <div
               key={plan.slug}
-              className={`rounded-lg border p-5 ${plan.slug === subscription.planSlug ? 'border-brand-500 bg-brand-50/40' : 'border-neutral-200'}`}
+              className={`rounded-lg border p-5 ${plan.slug === subscription.planSlug ? 'border-primary bg-accent/40' : 'border-border'}`}
             >
               <h3 className="font-semibold">{plan.name}</h3>
               <p className="mt-1 text-2xl font-bold">
                 {money(plan.priceMonthlyCents, plan.currency)}
-                <span className="text-sm font-normal text-neutral-500">/mo</span>
+                <span className="text-sm font-normal text-muted-foreground">/mo</span>
               </p>
-              <p className="mt-2 min-h-10 text-sm text-neutral-500">{plan.description}</p>
-              <ul className="mt-3 space-y-1 text-sm text-neutral-600">
+              <p className="mt-2 min-h-10 text-sm text-muted-foreground">{plan.description}</p>
+              <ul className="mt-3 space-y-1 text-sm text-muted-foreground">
                 {plan.features.map((feature) => (
                   <li key={feature}>· {feature}</li>
                 ))}
@@ -242,7 +242,7 @@ export default function Billing({ orgId }: { orgId: string }) {
                     type="button"
                     onClick={() => void checkout(plan.slug, 'monthly')}
                     disabled={busy}
-                    className="w-full rounded-md bg-brand-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-brand-700 disabled:opacity-50"
+                    className="w-full rounded-md bg-primary px-3 py-1.5 text-sm font-medium text-primary-foreground hover:bg-primary/90 disabled:opacity-50"
                   >
                     Upgrade monthly
                   </button>
@@ -250,14 +250,14 @@ export default function Billing({ orgId }: { orgId: string }) {
                     type="button"
                     onClick={() => void checkout(plan.slug, 'yearly')}
                     disabled={busy}
-                    className="w-full rounded-md border border-neutral-300 px-3 py-1.5 text-sm font-medium hover:bg-neutral-50 disabled:opacity-50"
+                    className="w-full rounded-md border border-input px-3 py-1.5 text-sm font-medium hover:bg-muted/40 disabled:opacity-50"
                   >
                     Yearly ({money(plan.priceYearlyCents, plan.currency)})
                   </button>
                 </div>
               )}
               {plan.slug === subscription.planSlug && (
-                <p className="text-brand-800 mt-4 rounded bg-brand-100 px-2 py-1 text-center text-xs font-medium">
+                <p className="mt-4 rounded bg-accent px-2 py-1 text-center text-xs font-medium text-accent-foreground">
                   Current plan
                 </p>
               )}
@@ -271,7 +271,7 @@ export default function Billing({ orgId }: { orgId: string }) {
         {invoices && invoices.length > 0 ? (
           <table className="mt-4 w-full text-sm">
             <thead>
-              <tr className="border-b text-left text-neutral-500">
+              <tr className="border-b text-left text-muted-foreground">
                 <th className="py-2">Date</th>
                 <th className="py-2">Amount</th>
                 <th className="py-2">Status</th>
@@ -290,7 +290,7 @@ export default function Billing({ orgId }: { orgId: string }) {
                     {invoice.invoiceUrl ? (
                       <a
                         href={invoice.invoiceUrl}
-                        className="text-brand-600 hover:underline"
+                        className="text-primary hover:underline"
                         target="_blank"
                         rel="noreferrer"
                       >

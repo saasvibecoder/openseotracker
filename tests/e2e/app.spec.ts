@@ -13,7 +13,7 @@ async function register(page: Page, name: string, email: string): Promise<void> 
 }
 
 async function openUserMenu(page: Page): Promise<void> {
-  const menuButton = page.locator('button[aria-haspopup="menu"]');
+  const menuButton = page.getByRole('button', { name: /^Account menu/ });
   await expect(menuButton).toBeVisible();
   await expect(async () => {
     await menuButton.click();
@@ -60,7 +60,7 @@ test('unknown page renders the 404 page', async ({ page }) => {
 test('React islands hydrate: user menu opens and closes', async ({ page }) => {
   await register(page, 'E2E Islands', uniqueEmail());
 
-  const menuButton = page.locator('button[aria-haspopup="menu"]');
+  const menuButton = page.getByRole('button', { name: /^Account menu/ });
   await openUserMenu(page);
 
   await page.keyboard.press('Escape');
@@ -97,4 +97,41 @@ test('sidebar shows an organization switcher with the personal org', async ({ pa
     await switcher.click();
     await expect(page.getByRole('option').first()).toBeVisible();
   }).toPass();
+});
+
+test('theme choice applies immediately and persists across reloads', async ({ page }) => {
+  await page.goto('/');
+
+  const themeButton = page.getByRole('button', { name: 'Change theme' });
+  await expect(themeButton).toBeVisible();
+  await themeButton.click();
+
+  await page.getByRole('menuitem', { name: 'Dark' }).click();
+  await expect(page.locator('html')).toHaveClass(/dark/);
+
+  await page.reload();
+  await expect(page.locator('html')).toHaveClass(/dark/);
+
+  await themeButton.click();
+  await page.getByRole('menuitem', { name: 'Light' }).click();
+  await expect(page.locator('html')).not.toHaveClass(/dark/);
+
+  await page.reload();
+  await expect(page.locator('html')).not.toHaveClass(/dark/);
+});
+
+test('marketing page renders the split hero with labelled demonstration data', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('Track your search');
+  await expect(page.getByText('Demonstration data').first()).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Simple, usage-based plans' })).toBeVisible();
+});
+
+test('mobile viewport shows the navigation toggle and opens the sidebar', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await register(page, 'E2E Mobile', uniqueEmail());
+  const openNav = page.getByRole('button', { name: 'Open navigation' });
+  await expect(openNav).toBeVisible();
+  await openNav.click();
+  await expect(page.getByRole('navigation', { name: 'Main navigation' })).toBeVisible();
 });

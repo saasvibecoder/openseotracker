@@ -67,7 +67,10 @@ server picks 4322 — stop the old one with `pnpm exec astro dev stop`.
   idempotent events, quota reserve/commit/release, concurrent hard limits) —
   see `tests/integration/billing.test.ts`.
 - `tests/e2e/**` — Playwright: registration, login, protected routes, 404,
-  island hydration (menu open/close), sign-out, project CRUD, org switcher.
+  island hydration (menu open/close), sign-out, project CRUD, org switcher,
+  theme persistence (light/dark across reloads), mobile drawer navigation.
+- `tests/unit/design-system.test.ts` — design tokens: `cn()` merging, theme
+  preference storage/resolution, and the pre-paint boot script contract.
 - Site-audit crawler security and sitemap/HTML parsing have dedicated unit
   suites: `tests/unit/site-audit-security.test.ts`,
   `tests/unit/site-audit-sitemap-html.test.ts`.
@@ -86,4 +89,6 @@ Vitest covers `tests/unit` + `tests/integration` only; Playwright runs only
   (Doc/BACKGROUND-JOBS.md).
 - Time: use `src/db/clock.ts`, not `Date.now()` in domain logic.
 - Imports use the `@/` alias (→ `src/`).
+- UI: use semantic token utilities (`bg-card`, `text-muted-foreground`, …), never
+  hardcoded colors — see Doc/DESIGN-SYSTEM.md, Doc/UI-COMPONENTS.md, Doc/THEMING.md.
 - Security-sensitive changes must update Doc/SECURITY.md.

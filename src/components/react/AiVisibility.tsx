@@ -333,8 +333,8 @@ export default function AiVisibility({
             onClick={() => setTab(entry)}
             className={`rounded-md px-3 py-1.5 text-sm font-medium capitalize ${
               tab === entry
-                ? 'bg-neutral-900 text-white'
-                : 'border border-neutral-200 bg-white text-neutral-700 hover:bg-neutral-50'
+                ? 'bg-foreground text-primary-foreground'
+                : 'border border-border bg-card text-foreground hover:bg-muted/40'
             }`}
           >
             {entry}
@@ -350,7 +350,7 @@ export default function AiVisibility({
             <select
               value={selectedId ?? ''}
               onChange={(event) => setSelectedId(event.target.value)}
-              className="rounded-md border border-neutral-300 bg-white px-3 py-2 text-sm"
+              className="rounded-md border border-input bg-card px-3 py-2 text-sm"
             >
               {(configs ?? []).map((config) => (
                 <option key={config.id} value={config.id}>
@@ -363,7 +363,7 @@ export default function AiVisibility({
                 type="button"
                 onClick={runNow}
                 disabled={busy || !selected}
-                className="rounded-md bg-neutral-900 px-3 py-2 text-sm font-medium text-white disabled:opacity-50"
+                className="rounded-md bg-foreground px-3 py-2 text-sm font-medium text-primary-foreground disabled:opacity-50"
               >
                 {busy ? 'Working…' : 'Run research now'}
               </button>
@@ -419,9 +419,9 @@ function ConfigForm({
   const [engines, setEngines] = useState<string[]>(['openai']);
 
   return (
-    <div className="rounded-lg border border-neutral-200 bg-white p-4">
-      <h2 className="text-base font-semibold text-neutral-900">Create AI visibility monitoring</h2>
-      <p className="mt-1 text-sm text-neutral-500">
+    <div className="rounded-lg border border-border bg-card p-4">
+      <h2 className="text-base font-semibold text-foreground">Create AI visibility monitoring</h2>
+      <p className="mt-1 text-sm text-muted-foreground">
         Add at least one AI engine provider first (Settings tab), then monitor a brand across
         prompts.
       </p>
@@ -430,24 +430,24 @@ function ConfigForm({
           value={name}
           onChange={(event) => setName(event.target.value)}
           placeholder="Configuration name"
-          className="rounded-md border border-neutral-300 px-3 py-2 text-sm"
+          className="rounded-md border border-input px-3 py-2 text-sm"
         />
         <input
           value={brand}
           onChange={(event) => setBrand(event.target.value)}
           placeholder="Target brand"
-          className="rounded-md border border-neutral-300 px-3 py-2 text-sm"
+          className="rounded-md border border-input px-3 py-2 text-sm"
         />
         <input
           value={domain}
           onChange={(event) => setDomain(event.target.value)}
           placeholder="Target domain (example.com)"
-          className="rounded-md border border-neutral-300 px-3 py-2 text-sm"
+          className="rounded-md border border-input px-3 py-2 text-sm"
         />
         <select
           value={frequency}
           onChange={(event) => setFrequency(event.target.value)}
-          className="rounded-md border border-neutral-300 px-3 py-2 text-sm"
+          className="rounded-md border border-input px-3 py-2 text-sm"
         >
           <option value="manual">Manual</option>
           <option value="daily">Daily</option>
@@ -456,7 +456,7 @@ function ConfigForm({
       </div>
       <div className="mt-3 flex flex-wrap gap-3">
         {ENGINES.map((engine) => (
-          <label key={engine} className="flex items-center gap-1.5 text-sm text-neutral-700">
+          <label key={engine} className="flex items-center gap-1.5 text-sm text-foreground">
             <input
               type="checkbox"
               checked={engines.includes(engine)}
@@ -478,7 +478,7 @@ function ConfigForm({
         onClick={() =>
           void onCreate({ name, targetBrand: brand, targetDomain: domain, engines, frequency })
         }
-        className="mt-4 rounded-md bg-neutral-900 px-4 py-2 text-sm font-medium text-white disabled:opacity-50"
+        className="mt-4 rounded-md bg-foreground px-4 py-2 text-sm font-medium text-primary-foreground disabled:opacity-50"
       >
         Create configuration
       </button>
@@ -490,9 +490,9 @@ function OverviewTab({ overview }: { overview: Overview | null }) {
   if (!overview) return <EmptyState title="No run data yet — start a research run." />;
   return (
     <div className="grid gap-4 sm:grid-cols-2">
-      <div className="rounded-lg border border-neutral-200 bg-white p-4">
-        <h3 className="text-sm font-semibold text-neutral-900">Latest run</h3>
-        <dl className="mt-2 space-y-1 text-sm text-neutral-600">
+      <div className="rounded-lg border border-border bg-card p-4">
+        <h3 className="text-sm font-semibold text-foreground">Latest run</h3>
+        <dl className="mt-2 space-y-1 text-sm text-muted-foreground">
           <div>Runs: {overview.runsTotal}</div>
           <div>Responses: {dash(overview.responsesTotal)}</div>
           <div>Brand mentions: {overview.brandMentions}</div>
@@ -505,17 +505,17 @@ function OverviewTab({ overview }: { overview: Overview | null }) {
           </div>
         </dl>
       </div>
-      <div className="rounded-lg border border-neutral-200 bg-white p-4">
-        <h3 className="text-sm font-semibold text-neutral-900">Sentiment (brand mentions)</h3>
-        <dl className="mt-2 space-y-1 text-sm text-neutral-600">
+      <div className="rounded-lg border border-border bg-card p-4">
+        <h3 className="text-sm font-semibold text-foreground">Sentiment (brand mentions)</h3>
+        <dl className="mt-2 space-y-1 text-sm text-muted-foreground">
           <div>Positive: {overview.sentiment.positive}</div>
           <div>Neutral: {overview.sentiment.neutral}</div>
           <div>Negative: {overview.sentiment.negative}</div>
         </dl>
       </div>
-      <div className="rounded-lg border border-neutral-200 bg-white p-4">
-        <h3 className="text-sm font-semibold text-neutral-900">Share of voice</h3>
-        <ul className="mt-2 space-y-1 text-sm text-neutral-600">
+      <div className="rounded-lg border border-border bg-card p-4">
+        <h3 className="text-sm font-semibold text-foreground">Share of voice</h3>
+        <ul className="mt-2 space-y-1 text-sm text-muted-foreground">
           {overview.shareOfVoice.map((entry) => (
             <li key={entry.name}>
               {entry.name}: {entry.mentions} mentions ({entry.sharePercent}%)
@@ -523,9 +523,9 @@ function OverviewTab({ overview }: { overview: Overview | null }) {
           ))}
         </ul>
       </div>
-      <div className="rounded-lg border border-neutral-200 bg-white p-4">
-        <h3 className="text-sm font-semibold text-neutral-900">Engine comparison</h3>
-        <ul className="mt-2 space-y-1 text-sm text-neutral-600">
+      <div className="rounded-lg border border-border bg-card p-4">
+        <h3 className="text-sm font-semibold text-foreground">Engine comparison</h3>
+        <ul className="mt-2 space-y-1 text-sm text-muted-foreground">
           {overview.engineComparison.map((engine) => (
             <li key={engine.engine}>
               {engine.engine}: {engine.responses} responses, {engine.brandMentions} mentions,{' '}
@@ -535,9 +535,9 @@ function OverviewTab({ overview }: { overview: Overview | null }) {
         </ul>
       </div>
       {overview.topCitedDomains.length > 0 && (
-        <div className="rounded-lg border border-neutral-200 bg-white p-4 sm:col-span-2">
-          <h3 className="text-sm font-semibold text-neutral-900">Top cited domains</h3>
-          <ul className="mt-2 space-y-1 text-sm text-neutral-600">
+        <div className="rounded-lg border border-border bg-card p-4 sm:col-span-2">
+          <h3 className="text-sm font-semibold text-foreground">Top cited domains</h3>
+          <ul className="mt-2 space-y-1 text-sm text-muted-foreground">
             {overview.topCitedDomains.map((entry) => (
               <li key={entry.domain}>
                 {entry.domain} ({entry.count})
@@ -571,7 +571,7 @@ function PromptsTab({
           value={prompt}
           onChange={(event) => setPrompt(event.target.value)}
           placeholder="e.g. best project management tools for small teams"
-          className="flex-1 rounded-md border border-neutral-300 px-3 py-2 text-sm"
+          className="flex-1 rounded-md border border-input px-3 py-2 text-sm"
         />
         <button
           type="button"
@@ -579,7 +579,7 @@ function PromptsTab({
           onClick={() => {
             void onAdd(prompt).then(() => setPrompt(''));
           }}
-          className="rounded-md bg-neutral-900 px-3 py-2 text-sm font-medium text-white disabled:opacity-50"
+          className="rounded-md bg-foreground px-3 py-2 text-sm font-medium text-primary-foreground disabled:opacity-50"
         >
           Add prompt
         </button>
@@ -587,14 +587,14 @@ function PromptsTab({
       {prompts.length === 0 ? (
         <EmptyState title="No prompts yet." />
       ) : (
-        <ul className="divide-y divide-neutral-100 rounded-lg border border-neutral-200 bg-white">
+        <ul className="divide-y divide-neutral-100 rounded-lg border border-border bg-card">
           {prompts.map((entry) => (
             <li
               key={entry.id}
               className="flex items-center justify-between gap-3 px-4 py-3 text-sm"
             >
-              <span className="text-neutral-800">{entry.prompt}</span>
-              <span className="flex items-center gap-2 text-xs text-neutral-500">
+              <span className="text-foreground">{entry.prompt}</span>
+              <span className="flex items-center gap-2 text-xs text-muted-foreground">
                 {entry.category}
                 <button
                   type="button"
@@ -605,7 +605,7 @@ function PromptsTab({
                       status: entry.status === 'active' ? 'paused' : 'active',
                     }).then(() => onToggle());
                   }}
-                  className="rounded border border-neutral-200 px-2 py-0.5 hover:bg-neutral-50"
+                  className="rounded border border-border px-2 py-0.5 hover:bg-muted/40"
                 >
                   {entry.status}
                 </button>
@@ -621,9 +621,9 @@ function PromptsTab({
 function RunsTab({ runs }: { runs: AiRun[] }) {
   if (runs.length === 0) return <EmptyState title="No runs yet." />;
   return (
-    <div className="overflow-x-auto rounded-lg border border-neutral-200 bg-white">
+    <div className="overflow-x-auto rounded-lg border border-border bg-card">
       <table className="min-w-full text-sm">
-        <thead className="bg-neutral-50 text-left text-xs tracking-wide text-neutral-500 uppercase">
+        <thead className="bg-muted/40 text-left text-xs tracking-wide text-muted-foreground uppercase">
           <tr>
             <th className="px-4 py-2">Created</th>
             <th className="px-4 py-2">Type</th>
@@ -637,7 +637,7 @@ function RunsTab({ runs }: { runs: AiRun[] }) {
         <tbody className="divide-y divide-neutral-100">
           {runs.map((run) => (
             <tr key={run.id}>
-              <td className="px-4 py-2 text-neutral-600">
+              <td className="px-4 py-2 text-muted-foreground">
                 {new Date(run.createdAt * 1000).toLocaleString()}
               </td>
               <td className="px-4 py-2">{run.runType}</td>
@@ -677,13 +677,13 @@ function CompetitorsTab({
           value={name}
           onChange={(event) => setName(event.target.value)}
           placeholder="Competitor brand"
-          className="rounded-md border border-neutral-300 px-3 py-2 text-sm"
+          className="rounded-md border border-input px-3 py-2 text-sm"
         />
         <input
           value={domain}
           onChange={(event) => setDomain(event.target.value)}
           placeholder="Domain (optional)"
-          className="rounded-md border border-neutral-300 px-3 py-2 text-sm"
+          className="rounded-md border border-input px-3 py-2 text-sm"
         />
         <button
           type="button"
@@ -694,7 +694,7 @@ function CompetitorsTab({
               setDomain('');
             });
           }}
-          className="rounded-md bg-neutral-900 px-3 py-2 text-sm font-medium text-white disabled:opacity-50"
+          className="rounded-md bg-foreground px-3 py-2 text-sm font-medium text-primary-foreground disabled:opacity-50"
         >
           Add competitor
         </button>
@@ -702,12 +702,12 @@ function CompetitorsTab({
       {competitors.length === 0 ? (
         <EmptyState title="No competitors tracked." />
       ) : (
-        <ul className="divide-y divide-neutral-100 rounded-lg border border-neutral-200 bg-white">
+        <ul className="divide-y divide-neutral-100 rounded-lg border border-border bg-card">
           {competitors.map((competitor) => (
             <li key={competitor.id} className="px-4 py-3 text-sm">
               {competitor.name}
               {competitor.domain ? (
-                <span className="text-neutral-500"> — {competitor.domain}</span>
+                <span className="text-muted-foreground"> — {competitor.domain}</span>
               ) : null}
             </li>
           ))}
@@ -735,16 +735,16 @@ function SettingsTab({
   const [apiKey, setApiKey] = useState('');
   return (
     <div className="space-y-4">
-      <div className="rounded-lg border border-neutral-200 bg-white p-4">
-        <h3 className="text-sm font-semibold text-neutral-900">AI engines (organization-wide)</h3>
-        <p className="mt-1 text-sm text-neutral-500">
+      <div className="rounded-lg border border-border bg-card p-4">
+        <h3 className="text-sm font-semibold text-foreground">AI engines (organization-wide)</h3>
+        <p className="mt-1 text-sm text-muted-foreground">
           API keys are encrypted at rest and never shown again — only a masked preview.
         </p>
         <div className="mt-3 flex flex-wrap gap-2">
           <select
             value={provider}
             onChange={(event) => setProvider(event.target.value)}
-            className="rounded-md border border-neutral-300 px-3 py-2 text-sm"
+            className="rounded-md border border-input px-3 py-2 text-sm"
           >
             {ENGINES.map((engine) => (
               <option key={engine} value={engine}>
@@ -756,14 +756,14 @@ function SettingsTab({
             value={label}
             onChange={(event) => setLabel(event.target.value)}
             placeholder="Label"
-            className="rounded-md border border-neutral-300 px-3 py-2 text-sm"
+            className="rounded-md border border-input px-3 py-2 text-sm"
           />
           <input
             value={apiKey}
             onChange={(event) => setApiKey(event.target.value)}
             placeholder="API key"
             type="password"
-            className="min-w-48 flex-1 rounded-md border border-neutral-300 px-3 py-2 text-sm"
+            className="min-w-48 flex-1 rounded-md border border-input px-3 py-2 text-sm"
           />
           <button
             type="button"
@@ -774,7 +774,7 @@ function SettingsTab({
                 setApiKey('');
               });
             }}
-            className="rounded-md bg-neutral-900 px-3 py-2 text-sm font-medium text-white disabled:opacity-50"
+            className="rounded-md bg-foreground px-3 py-2 text-sm font-medium text-primary-foreground disabled:opacity-50"
           >
             Add engine
           </button>
@@ -783,7 +783,7 @@ function SettingsTab({
       {providers.length === 0 ? (
         <EmptyState title="No AI engines configured yet." />
       ) : (
-        <ul className="divide-y divide-neutral-100 rounded-lg border border-neutral-200 bg-white">
+        <ul className="divide-y divide-neutral-100 rounded-lg border border-border bg-card">
           {providers.map((entry) => (
             <li
               key={entry.id}
@@ -791,7 +791,7 @@ function SettingsTab({
             >
               <span>
                 {entry.provider} — {entry.label}{' '}
-                <span className="text-neutral-500">({entry.keyPreview})</span>
+                <span className="text-muted-foreground">({entry.keyPreview})</span>
               </span>
               <span className="flex items-center gap-2 text-xs">
                 {entry.lastTestStatus && (
@@ -807,7 +807,7 @@ function SettingsTab({
                   type="button"
                   disabled={busy}
                   onClick={() => void onTest(entry.id)}
-                  className="rounded border border-neutral-200 px-2 py-0.5 hover:bg-neutral-50"
+                  className="rounded border border-border px-2 py-0.5 hover:bg-muted/40"
                 >
                   Test
                 </button>
@@ -815,7 +815,7 @@ function SettingsTab({
                   type="button"
                   disabled={busy}
                   onClick={() => void onRemove(entry.id)}
-                  className="rounded border border-neutral-200 px-2 py-0.5 text-red-700 hover:bg-neutral-50"
+                  className="rounded border border-border px-2 py-0.5 text-red-700 hover:bg-muted/40"
                 >
                   Remove
                 </button>

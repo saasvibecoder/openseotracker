@@ -139,7 +139,7 @@ const OPPORTUNITY_STATUS_STYLES: Record<string, string> = {
   contacted: 'bg-purple-100 text-purple-800',
   acquired: 'bg-green-100 text-green-800',
   rejected: 'bg-red-100 text-red-800',
-  archived: 'bg-neutral-100 text-neutral-700',
+  archived: 'bg-muted text-foreground',
 };
 
 function dash(value: number | string | boolean | null | undefined): string {
@@ -501,8 +501,8 @@ export default function Backlinks({
             onClick={() => setTab(t)}
             className={`rounded-md px-3 py-1.5 text-sm font-medium ${
               tab === t
-                ? 'bg-neutral-900 text-white'
-                : 'bg-neutral-100 text-neutral-700 hover:bg-neutral-200'
+                ? 'bg-foreground text-primary-foreground'
+                : 'bg-muted text-foreground hover:bg-muted'
             }`}
           >
             {t.charAt(0).toUpperCase() + t.slice(1)}
@@ -512,8 +512,8 @@ export default function Backlinks({
 
       {tab === 'overview' && (
         <div className="space-y-4">
-          <div className="rounded-lg border border-neutral-200 bg-white p-4">
-            <h2 className="text-sm font-semibold text-neutral-900">Configurations</h2>
+          <div className="rounded-lg border border-border bg-card p-4">
+            <h2 className="text-sm font-semibold text-foreground">Configurations</h2>
             {configs.length === 0 ? (
               <EmptyState
                 title="No backlink configurations yet"
@@ -528,12 +528,12 @@ export default function Backlinks({
                   >
                     <div>
                       <button
-                        className={`text-sm font-medium ${selectedConfigId === config.id ? 'text-neutral-900 underline' : 'text-blue-700 hover:underline'}`}
+                        className={`text-sm font-medium ${selectedConfigId === config.id ? 'text-foreground underline' : 'text-blue-700 hover:underline'}`}
                         onClick={() => setSelectedConfigId(config.id)}
                       >
                         {config.name}
                       </button>
-                      <p className="text-xs text-neutral-500">
+                      <p className="text-xs text-muted-foreground">
                         {config.targetDomain} · {config.targetType} · {config.frequency} ·{' '}
                         {config.status}
                       </p>
@@ -542,28 +542,28 @@ export default function Backlinks({
                       <button
                         disabled={busy || config.status !== 'active'}
                         onClick={() => void startAnalysis(config.id, 'full_backlink_analysis')}
-                        className="rounded-md bg-neutral-900 px-3 py-1 text-xs font-medium text-white disabled:opacity-50"
+                        className="rounded-md bg-foreground px-3 py-1 text-xs font-medium text-primary-foreground disabled:opacity-50"
                       >
                         Run full analysis
                       </button>
                       <button
                         disabled={busy}
                         onClick={() => void startAnalysis(config.id, 'summary')}
-                        className="rounded-md border border-neutral-300 px-3 py-1 text-xs text-neutral-700 disabled:opacity-50"
+                        className="rounded-md border border-input px-3 py-1 text-xs text-foreground disabled:opacity-50"
                       >
                         Summary
                       </button>
                       <button
                         disabled={busy}
                         onClick={() => void startAnalysis(config.id, 'backlink_gap')}
-                        className="rounded-md border border-neutral-300 px-3 py-1 text-xs text-neutral-700 disabled:opacity-50"
+                        className="rounded-md border border-input px-3 py-1 text-xs text-foreground disabled:opacity-50"
                       >
                         Gap analysis
                       </button>
                       <button
                         disabled={busy}
                         onClick={() => void deleteConfig(config.id)}
-                        className="rounded-md border border-neutral-300 px-3 py-1 text-xs text-neutral-700 disabled:opacity-50"
+                        className="rounded-md border border-input px-3 py-1 text-xs text-foreground disabled:opacity-50"
                       >
                         Delete
                       </button>
@@ -581,9 +581,9 @@ export default function Backlinks({
               { label: 'Dofollow', value: latest?.dofollowBacklinks ?? null },
               { label: 'Avg spam score', value: latest?.backlinkSpamScore ?? null },
             ].map((card) => (
-              <div key={card.label} className="rounded-lg border border-neutral-200 bg-white p-3">
-                <p className="text-xs text-neutral-500">{card.label}</p>
-                <p className="mt-1 text-xl font-semibold text-neutral-900">{dash(card.value)}</p>
+              <div key={card.label} className="rounded-lg border border-border bg-card p-3">
+                <p className="text-xs text-muted-foreground">{card.label}</p>
+                <p className="mt-1 text-xl font-semibold text-foreground">{dash(card.value)}</p>
                 {previous && card.value !== null && (
                   <Delta
                     current={
@@ -602,13 +602,13 @@ export default function Backlinks({
             ))}
           </div>
 
-          <div className="rounded-lg border border-neutral-200 bg-white p-4">
-            <h2 className="text-sm font-semibold text-neutral-900">Analysis runs</h2>
+          <div className="rounded-lg border border-border bg-card p-4">
+            <h2 className="text-sm font-semibold text-foreground">Analysis runs</h2>
             {runs.length === 0 ? (
               <EmptyState title="No runs yet" description="Start an analysis above." />
             ) : (
               <table className="mt-3 w-full text-left text-xs">
-                <thead className="text-neutral-500">
+                <thead className="text-muted-foreground">
                   <tr>
                     <th className="py-1">Created</th>
                     <th className="py-1">Type</th>
@@ -632,8 +632,8 @@ export default function Backlinks({
             )}
           </div>
 
-          <div className="rounded-lg border border-neutral-200 bg-white p-4">
-            <h2 className="text-sm font-semibold text-neutral-900">CSV exports</h2>
+          <div className="rounded-lg border border-border bg-card p-4">
+            <h2 className="text-sm font-semibold text-foreground">CSV exports</h2>
             <div className="mt-2 flex flex-wrap gap-2">
               {(
                 ['backlinks', 'referring_domains', 'anchors', 'gaps', 'opportunities'] as const
@@ -642,7 +642,7 @@ export default function Backlinks({
                   key={kind}
                   disabled={busy || !selectedConfigId}
                   onClick={() => void exportCsv(kind)}
-                  className="rounded-md border border-neutral-300 px-3 py-1.5 text-xs font-medium text-neutral-700 disabled:opacity-50"
+                  className="rounded-md border border-input px-3 py-1.5 text-xs font-medium text-foreground disabled:opacity-50"
                 >
                   Export {kind}
                 </button>
@@ -656,7 +656,7 @@ export default function Backlinks({
         <div className="space-y-3">
           <select
             aria-label="Filter by status"
-            className="rounded-md border border-neutral-300 px-3 py-1.5 text-sm"
+            className="rounded-md border border-input px-3 py-1.5 text-sm"
             value={linkFilter}
             onChange={(e) => setLinkFilter(e.target.value)}
           >
@@ -723,19 +723,19 @@ export default function Backlinks({
 
       {tab === 'competitors' && (
         <div className="space-y-3">
-          <div className="rounded-lg border border-neutral-200 bg-white p-4">
-            <h2 className="text-sm font-semibold text-neutral-900">Add competitor</h2>
+          <div className="rounded-lg border border-border bg-card p-4">
+            <h2 className="text-sm font-semibold text-foreground">Add competitor</h2>
             <div className="mt-3 flex flex-wrap gap-2">
               <input
                 aria-label="Competitor domain"
-                className="rounded-md border border-neutral-300 px-3 py-2 text-sm"
+                className="rounded-md border border-input px-3 py-2 text-sm"
                 placeholder="competitor.com"
                 value={competitorForm.domain}
                 onChange={(e) => setCompetitorForm({ ...competitorForm, domain: e.target.value })}
               />
               <select
                 aria-label="Classification"
-                className="rounded-md border border-neutral-300 px-3 py-2 text-sm"
+                className="rounded-md border border-input px-3 py-2 text-sm"
                 value={competitorForm.classification}
                 onChange={(e) =>
                   setCompetitorForm({ ...competitorForm, classification: e.target.value })
@@ -748,7 +748,7 @@ export default function Backlinks({
               <button
                 disabled={busy || !competitorForm.domain || !selectedConfigId}
                 onClick={() => void addCompetitor()}
-                className="rounded-md bg-neutral-900 px-4 py-2 text-sm font-medium text-white disabled:opacity-50"
+                className="rounded-md bg-foreground px-4 py-2 text-sm font-medium text-primary-foreground disabled:opacity-50"
               >
                 Add
               </button>
@@ -807,21 +807,20 @@ export default function Backlinks({
             />
           ) : (
             opportunities.map((opportunity) => (
-              <div
-                key={opportunity.id}
-                className="rounded-lg border border-neutral-200 bg-white p-4"
-              >
+              <div key={opportunity.id} className="rounded-lg border border-border bg-card p-4">
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className="text-sm font-medium text-neutral-900">
+                  <span className="text-sm font-medium text-foreground">
                     {opportunity.referringDomain}
                   </span>
-                  <span className="text-xs text-neutral-500">{opportunity.opportunityType}</span>
+                  <span className="text-xs text-muted-foreground">
+                    {opportunity.opportunityType}
+                  </span>
                   <span
-                    className={`rounded px-2 py-0.5 text-xs font-medium ${OPPORTUNITY_STATUS_STYLES[opportunity.status] ?? 'bg-neutral-100 text-neutral-700'}`}
+                    className={`rounded px-2 py-0.5 text-xs font-medium ${OPPORTUNITY_STATUS_STYLES[opportunity.status] ?? 'bg-muted text-foreground'}`}
                   >
                     {opportunity.status}
                   </span>
-                  <span className="ml-auto text-xs text-neutral-500">
+                  <span className="ml-auto text-xs text-muted-foreground">
                     score {dash(opportunity.opportunityScore)} ({opportunity.scoreVersion}) ·{' '}
                     {opportunity.priority}
                   </span>
@@ -845,12 +844,12 @@ export default function Backlinks({
 
       {tab === 'alerts' && (
         <div className="space-y-3">
-          <div className="rounded-lg border border-neutral-200 bg-white p-4">
-            <h2 className="text-sm font-semibold text-neutral-900">New alert rule</h2>
+          <div className="rounded-lg border border-border bg-card p-4">
+            <h2 className="text-sm font-semibold text-foreground">New alert rule</h2>
             <div className="mt-3 flex flex-wrap gap-2">
               <select
                 aria-label="Alert type"
-                className="rounded-md border border-neutral-300 px-3 py-2 text-sm"
+                className="rounded-md border border-input px-3 py-2 text-sm"
                 value={alertForm.alertType}
                 onChange={(e) => setAlertForm({ ...alertForm, alertType: e.target.value })}
               >
@@ -873,14 +872,14 @@ export default function Backlinks({
                 aria-label="Threshold"
                 type="number"
                 min="1"
-                className="rounded-md border border-neutral-300 px-3 py-2 text-sm"
+                className="rounded-md border border-input px-3 py-2 text-sm"
                 value={alertForm.threshold}
                 onChange={(e) => setAlertForm({ ...alertForm, threshold: e.target.value })}
               />
               <button
                 disabled={busy || !selectedConfigId}
                 onClick={() => void createAlertRule()}
-                className="rounded-md bg-neutral-900 px-4 py-2 text-sm font-medium text-white disabled:opacity-50"
+                className="rounded-md bg-foreground px-4 py-2 text-sm font-medium text-primary-foreground disabled:opacity-50"
               >
                 Create rule
               </button>
@@ -916,26 +915,26 @@ export default function Backlinks({
       )}
 
       {tab === 'settings' && (
-        <div className="rounded-lg border border-neutral-200 bg-white p-4">
-          <h2 className="text-sm font-semibold text-neutral-900">New backlink configuration</h2>
+        <div className="rounded-lg border border-border bg-card p-4">
+          <h2 className="text-sm font-semibold text-foreground">New backlink configuration</h2>
           <div className="mt-3 grid gap-3 sm:grid-cols-2">
             <input
               aria-label="Configuration name"
-              className="rounded-md border border-neutral-300 px-3 py-2 text-sm"
+              className="rounded-md border border-input px-3 py-2 text-sm"
               placeholder="Name"
               value={form.name}
               onChange={(e) => setForm({ ...form, name: e.target.value })}
             />
             <input
               aria-label="Target"
-              className="rounded-md border border-neutral-300 px-3 py-2 text-sm"
+              className="rounded-md border border-input px-3 py-2 text-sm"
               placeholder="example.com or https://example.com/page"
               value={form.target}
               onChange={(e) => setForm({ ...form, target: e.target.value })}
             />
             <select
               aria-label="Target type"
-              className="rounded-md border border-neutral-300 px-3 py-2 text-sm"
+              className="rounded-md border border-input px-3 py-2 text-sm"
               value={form.targetType}
               onChange={(e) => setForm({ ...form, targetType: e.target.value })}
             >
@@ -945,7 +944,7 @@ export default function Backlinks({
             </select>
             <select
               aria-label="Frequency"
-              className="rounded-md border border-neutral-300 px-3 py-2 text-sm"
+              className="rounded-md border border-input px-3 py-2 text-sm"
               value={form.frequency}
               onChange={(e) => setForm({ ...form, frequency: e.target.value })}
             >
@@ -958,7 +957,7 @@ export default function Backlinks({
               type="number"
               min="1"
               max="1000"
-              className="rounded-md border border-neutral-300 px-3 py-2 text-sm"
+              className="rounded-md border border-input px-3 py-2 text-sm"
               value={form.maxBacklinks}
               onChange={(e) => setForm({ ...form, maxBacklinks: e.target.value })}
             />
@@ -967,7 +966,7 @@ export default function Backlinks({
               type="number"
               min="1"
               max="1000"
-              className="rounded-md border border-neutral-300 px-3 py-2 text-sm"
+              className="rounded-md border border-input px-3 py-2 text-sm"
               value={form.maxReferringDomains}
               onChange={(e) => setForm({ ...form, maxReferringDomains: e.target.value })}
             />
@@ -975,7 +974,7 @@ export default function Backlinks({
           <button
             disabled={busy || !form.name || !form.target}
             onClick={() => void createConfig()}
-            className="mt-4 rounded-md bg-neutral-900 px-4 py-2 text-sm font-medium text-white disabled:opacity-50"
+            className="mt-4 rounded-md bg-foreground px-4 py-2 text-sm font-medium text-primary-foreground disabled:opacity-50"
           >
             Create configuration
           </button>
@@ -988,7 +987,7 @@ export default function Backlinks({
 function Delta({ current, current2 }: { current: number | null | undefined; current2: number }) {
   if (current === null || current === undefined) return null;
   const delta = current2 - current;
-  if (delta === 0) return <p className="mt-0.5 text-xs text-neutral-400">no change</p>;
+  if (delta === 0) return <p className="mt-0.5 text-xs text-muted-foreground/80">no change</p>;
   return (
     <p className={`mt-0.5 text-xs ${delta > 0 ? 'text-green-700' : 'text-red-700'}`}>
       {delta > 0 ? '+' : ''}
@@ -1010,9 +1009,9 @@ function DataTable({
 }) {
   if (empty) return <EmptyState title={emptyMessage} />;
   return (
-    <div className="overflow-x-auto rounded-lg border border-neutral-200 bg-white">
+    <div className="overflow-x-auto rounded-lg border border-border bg-card">
       <table className="w-full text-left text-xs">
-        <thead className="border-b border-neutral-200 text-neutral-500">
+        <thead className="border-b border-border text-muted-foreground">
           <tr>
             {columns.map((c) => (
               <th key={c} className="px-3 py-2 font-medium">
@@ -1025,7 +1024,7 @@ function DataTable({
           {rows.map((row, i) => (
             <tr key={i}>
               {row.map((cell, j) => (
-                <td key={j} className="px-3 py-2 text-neutral-700">
+                <td key={j} className="px-3 py-2 text-foreground">
                   {cell}
                 </td>
               ))}

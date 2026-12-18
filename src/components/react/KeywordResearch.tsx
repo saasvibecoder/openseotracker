@@ -296,12 +296,12 @@ export default function KeywordResearch({ orgId }: KeywordResearchProps) {
   const pageRows = visibleRows.slice((page - 1) * RESULTS_PAGE_SIZE, page * RESULTS_PAGE_SIZE);
 
   const inputClass =
-    'w-full rounded-md border border-neutral-300 bg-white px-3 py-2 text-sm text-neutral-900 focus:border-brand-500 focus:outline-none';
-  const labelClass = 'block text-xs font-medium text-neutral-600';
+    'w-full rounded-md border border-input bg-card px-3 py-2 text-sm text-foreground focus:border-primary focus:outline-none';
+  const labelClass = 'block text-xs font-medium text-muted-foreground';
 
   return (
     <div>
-      <div className="flex gap-1 border-b border-neutral-200" role="tablist">
+      <div className="flex gap-1 border-b border-border" role="tablist">
         {(['research', 'history', 'usage'] as Tab[]).map((t) => (
           <button
             key={t}
@@ -311,8 +311,8 @@ export default function KeywordResearch({ orgId }: KeywordResearchProps) {
             onClick={() => setTab(t)}
             className={`rounded-t-md px-4 py-2 text-sm capitalize ${
               tab === t
-                ? 'border-b-2 border-brand-600 font-medium text-brand-700'
-                : 'text-neutral-500 hover:text-neutral-800'
+                ? 'border-b-2 border-primary font-medium text-primary'
+                : 'text-muted-foreground hover:text-foreground'
             }`}
           >
             {t === 'research' ? 'Research' : t === 'history' ? 'History' : 'Usage'}
@@ -328,7 +328,7 @@ export default function KeywordResearch({ orgId }: KeywordResearchProps) {
 
       {tab === 'research' && (
         <div className="mt-6">
-          <div className="rounded-xl border border-neutral-200 bg-white p-5">
+          <div className="rounded-xl border border-border bg-card p-5">
             <div className="flex gap-2" role="group" aria-label="Research type">
               {(['suggestions', 'metrics', 'serp'] as ResearchType[]).map((t) => (
                 <button
@@ -338,8 +338,8 @@ export default function KeywordResearch({ orgId }: KeywordResearchProps) {
                   aria-pressed={researchType === t}
                   className={`rounded-md px-3 py-1.5 text-sm capitalize ${
                     researchType === t
-                      ? 'bg-brand-600 text-white'
-                      : 'bg-neutral-100 text-neutral-700 hover:bg-neutral-200'
+                      ? 'bg-primary text-primary-foreground'
+                      : 'bg-muted text-foreground hover:bg-muted'
                   }`}
                 >
                   {t === 'serp' ? 'SERP' : t}
@@ -442,8 +442,8 @@ export default function KeywordResearch({ orgId }: KeywordResearchProps) {
                         aria-pressed={device === d}
                         className={`rounded-md px-3 py-1.5 text-sm capitalize ${
                           device === d
-                            ? 'bg-brand-600 text-white'
-                            : 'bg-neutral-100 text-neutral-700 hover:bg-neutral-200'
+                            ? 'bg-primary text-primary-foreground'
+                            : 'bg-muted text-foreground hover:bg-muted'
                         }`}
                       >
                         {d}
@@ -464,7 +464,7 @@ export default function KeywordResearch({ orgId }: KeywordResearchProps) {
               type="button"
               onClick={() => void submitResearch()}
               disabled={running}
-              className="mt-4 rounded-md bg-brand-600 px-4 py-2 text-sm font-medium text-white hover:bg-brand-700 disabled:opacity-50"
+              className="mt-4 rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:bg-primary/90 disabled:opacity-50"
             >
               {running ? 'Running…' : researchType === 'serp' ? 'Inspect SERP' : 'Run research'}
             </button>
@@ -486,11 +486,11 @@ export default function KeywordResearch({ orgId }: KeywordResearchProps) {
             <div className="mt-6">
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div>
-                  <h2 className="text-sm font-semibold text-neutral-900">
+                  <h2 className="text-sm font-semibold text-foreground">
                     {run.research.researchType === 'serp' ? 'SERP results' : 'Keyword results'} —{' '}
                     {run.research.seedKeyword}
                   </h2>
-                  <p className="text-xs text-neutral-500">
+                  <p className="text-xs text-muted-foreground">
                     {run.research.locationName} · {languageName(run.research.languageCode)} ·{' '}
                     {run.research.totalResults ?? 0} results · {formatDate(run.research.createdAt)}
                   </p>
@@ -500,7 +500,7 @@ export default function KeywordResearch({ orgId }: KeywordResearchProps) {
                     type="button"
                     onClick={() => void exportCsv(run.research.id)}
                     disabled={exporting}
-                    className="rounded-md border border-neutral-300 bg-white px-3 py-1.5 text-sm text-neutral-700 hover:bg-neutral-50 disabled:opacity-50"
+                    className="rounded-md border border-input bg-card px-3 py-1.5 text-sm text-foreground hover:bg-muted/40 disabled:opacity-50"
                   >
                     {exporting ? 'Exporting…' : 'Export CSV'}
                   </button>
@@ -549,10 +549,10 @@ export default function KeywordResearch({ orgId }: KeywordResearchProps) {
       {tab === 'history' && (
         <div className="mt-6">
           <div className="flex items-center justify-between">
-            <h2 className="text-sm font-semibold text-neutral-900">Previous research sessions</h2>
+            <h2 className="text-sm font-semibold text-foreground">Previous research sessions</h2>
             <select
               aria-label="Filter by research type"
-              className="rounded-md border border-neutral-300 px-2 py-1 text-sm"
+              className="rounded-md border border-input px-2 py-1 text-sm"
               value={historyType}
               onChange={(e) => setHistoryType(e.target.value)}
             >
@@ -566,9 +566,9 @@ export default function KeywordResearch({ orgId }: KeywordResearchProps) {
             {historyLoading ? (
               <LoadingState />
             ) : history && history.items.length > 0 ? (
-              <div className="overflow-x-auto rounded-xl border border-neutral-200 bg-white">
+              <div className="overflow-x-auto rounded-xl border border-border bg-card">
                 <table className="w-full text-left text-sm">
-                  <thead className="bg-neutral-50 text-xs text-neutral-500 uppercase">
+                  <thead className="bg-muted/40 text-xs text-muted-foreground uppercase">
                     <tr>
                       <th className="px-4 py-2">Seed keyword</th>
                       <th className="px-4 py-2">Type</th>
@@ -584,8 +584,8 @@ export default function KeywordResearch({ orgId }: KeywordResearchProps) {
                   </thead>
                   <tbody>
                     {history.items.map((r) => (
-                      <tr key={r.id} className="border-t border-neutral-100">
-                        <td className="px-4 py-2 font-medium text-neutral-900">{r.seedKeyword}</td>
+                      <tr key={r.id} className="border-t border-border">
+                        <td className="px-4 py-2 font-medium text-foreground">{r.seedKeyword}</td>
                         <td className="px-4 py-2 capitalize">{r.researchType}</td>
                         <td className="px-4 py-2">{r.locationName}</td>
                         <td className="px-4 py-2">{languageName(r.languageCode)}</td>
@@ -596,7 +596,7 @@ export default function KeywordResearch({ orgId }: KeywordResearchProps) {
                           <button
                             type="button"
                             onClick={() => void openResearch(r)}
-                            className="text-brand-700 hover:underline"
+                            className="text-primary hover:underline"
                           >
                             Open
                           </button>
@@ -618,7 +618,7 @@ export default function KeywordResearch({ orgId }: KeywordResearchProps) {
 
       {tab === 'usage' && (
         <div className="mt-6">
-          <h2 className="text-sm font-semibold text-neutral-900">Provider usage</h2>
+          <h2 className="text-sm font-semibold text-foreground">Provider usage</h2>
           {usageLoading ? (
             <div className="mt-3">
               <LoadingState />
@@ -635,9 +635,9 @@ export default function KeywordResearch({ orgId }: KeywordResearchProps) {
                 />
               </div>
               {usage.byEndpoint.length > 0 && (
-                <div className="mt-6 overflow-x-auto rounded-xl border border-neutral-200 bg-white">
+                <div className="mt-6 overflow-x-auto rounded-xl border border-border bg-card">
                   <table className="w-full text-left text-sm">
-                    <thead className="bg-neutral-50 text-xs text-neutral-500 uppercase">
+                    <thead className="bg-muted/40 text-xs text-muted-foreground uppercase">
                       <tr>
                         <th className="px-4 py-2">Endpoint</th>
                         <th className="px-4 py-2">Requests</th>
@@ -646,7 +646,7 @@ export default function KeywordResearch({ orgId }: KeywordResearchProps) {
                     </thead>
                     <tbody>
                       {usage.byEndpoint.map((e) => (
-                        <tr key={e.endpoint} className="border-t border-neutral-100">
+                        <tr key={e.endpoint} className="border-t border-border">
                           <td className="px-4 py-2 font-mono text-xs">{e.endpoint}</td>
                           <td className="px-4 py-2">{e.requests}</td>
                           <td className="px-4 py-2">
@@ -659,7 +659,7 @@ export default function KeywordResearch({ orgId }: KeywordResearchProps) {
                 </div>
               )}
               {usage.errorCount > 0 && (
-                <p className="mt-3 text-xs text-neutral-500">
+                <p className="mt-3 text-xs text-muted-foreground">
                   {usage.errorCount} failed request(s) recorded — failed calls carry no reported
                   cost.
                 </p>
@@ -679,9 +679,9 @@ export default function KeywordResearch({ orgId }: KeywordResearchProps) {
 
 function UsageCard({ label, value }: { label: string; value: string }) {
   return (
-    <div className="rounded-xl border border-neutral-200 bg-white p-4">
-      <p className="text-xs text-neutral-500 uppercase">{label}</p>
-      <p className="mt-1 text-xl font-semibold text-neutral-900">{value}</p>
+    <div className="rounded-xl border border-border bg-card p-4">
+      <p className="text-xs text-muted-foreground uppercase">{label}</p>
+      <p className="mt-1 text-xl font-semibold text-foreground">{value}</p>
     </div>
   );
 }
@@ -732,13 +732,13 @@ function ResultsTable({
         type="search"
         aria-label="Search within results"
         placeholder="Search within results…"
-        className="mb-3 w-full max-w-xs rounded-md border border-neutral-300 px-3 py-1.5 text-sm"
+        className="mb-3 w-full max-w-xs rounded-md border border-input px-3 py-1.5 text-sm"
         value={filterText}
         onChange={(e) => onFilterChange(e.target.value)}
       />
-      <div className="overflow-x-auto rounded-xl border border-neutral-200 bg-white">
+      <div className="overflow-x-auto rounded-xl border border-border bg-card">
         <table className="w-full text-left text-sm">
-          <thead className="bg-neutral-50 text-xs text-neutral-500 uppercase">
+          <thead className="bg-muted/40 text-xs text-muted-foreground uppercase">
             <tr>
               <th className="px-3 py-2">
                 <span className="sr-only">Select</span>
@@ -748,7 +748,7 @@ function ResultsTable({
                   <button
                     type="button"
                     onClick={() => onSort(c.key)}
-                    className="flex items-center gap-1 uppercase hover:text-neutral-800"
+                    className="flex items-center gap-1 uppercase hover:text-foreground"
                   >
                     {c.label}
                     {sortKey === c.key && <span aria-hidden="true">{sortAsc ? '▲' : '▼'}</span>}
@@ -763,7 +763,7 @@ function ResultsTable({
           </thead>
           <tbody>
             {rows.map((r, i) => (
-              <tr key={`${r.keyword}-${i}`} className="border-t border-neutral-100">
+              <tr key={`${r.keyword}-${i}`} className="border-t border-border">
                 <td className="px-3 py-2">
                   <input
                     type="checkbox"
@@ -772,7 +772,7 @@ function ResultsTable({
                     onChange={(e) => onSelect(pageOffset + i, e.target.checked)}
                   />
                 </td>
-                <td className="px-4 py-2 font-medium text-neutral-900">{r.keyword}</td>
+                <td className="px-4 py-2 font-medium text-foreground">{r.keyword}</td>
                 <td className="px-4 py-2">{metric(r.searchVolume)}</td>
                 <td className="px-4 py-2">
                   {r.cpc === null ? '—' : `${r.cpc} ${r.cpcCurrency ?? ''}`.trim()}
@@ -780,7 +780,7 @@ function ResultsTable({
                 <td className="px-4 py-2">{metric(r.competition)}</td>
                 <td className="px-4 py-2 capitalize">{r.competitionLevel ?? '—'}</td>
                 <td className="px-4 py-2 capitalize">{r.searchIntent ?? '—'}</td>
-                <td className="px-4 py-2 text-xs text-neutral-500">
+                <td className="px-4 py-2 text-xs text-muted-foreground">
                   {formatDate(r.providerUpdatedAt)}
                 </td>
               </tr>
@@ -788,7 +788,7 @@ function ResultsTable({
           </tbody>
         </table>
       </div>
-      <div className="mt-3 flex items-center justify-between text-xs text-neutral-500">
+      <div className="mt-3 flex items-center justify-between text-xs text-muted-foreground">
         <span>
           Showing {pageOffset + 1}–{Math.min(pageOffset + pageSize, total)} of {total}
         </span>
@@ -797,7 +797,7 @@ function ResultsTable({
             type="button"
             disabled={page <= 1}
             onClick={() => onPageChange(page - 1)}
-            className="rounded border border-neutral-300 px-2 py-1 disabled:opacity-40"
+            className="rounded border border-input px-2 py-1 disabled:opacity-40"
           >
             Previous
           </button>
@@ -805,7 +805,7 @@ function ResultsTable({
             type="button"
             disabled={page >= pageCount}
             onClick={() => onPageChange(page + 1)}
-            className="rounded border border-neutral-300 px-2 py-1 disabled:opacity-40"
+            className="rounded border border-input px-2 py-1 disabled:opacity-40"
           >
             Next
           </button>
@@ -820,9 +820,9 @@ function SerpTable({ items }: { items: SerpItemRow[] }) {
     return <EmptyState title="No SERP results" description="No organic results were returned." />;
   }
   return (
-    <div className="mt-3 overflow-x-auto rounded-xl border border-neutral-200 bg-white">
+    <div className="mt-3 overflow-x-auto rounded-xl border border-border bg-card">
       <table className="w-full text-left text-sm">
-        <thead className="bg-neutral-50 text-xs text-neutral-500 uppercase">
+        <thead className="bg-muted/40 text-xs text-muted-foreground uppercase">
           <tr>
             <th className="px-4 py-2">#</th>
             <th className="px-4 py-2">Type</th>
@@ -834,7 +834,7 @@ function SerpTable({ items }: { items: SerpItemRow[] }) {
         </thead>
         <tbody>
           {items.map((item) => (
-            <tr key={item.position} className="border-t border-neutral-100 align-top">
+            <tr key={item.position} className="border-t border-border align-top">
               <td className="px-4 py-2 font-medium">{item.position}</td>
               <td className="px-4 py-2 text-xs capitalize">{item.type}</td>
               <td className="max-w-xs px-4 py-2">{item.title ?? '—'}</td>
@@ -843,7 +843,7 @@ function SerpTable({ items }: { items: SerpItemRow[] }) {
                 {item.url ? (
                   <a
                     href={item.url}
-                    className="text-brand-700 hover:underline"
+                    className="text-primary hover:underline"
                     rel="noopener noreferrer"
                     target="_blank"
                   >
@@ -853,7 +853,7 @@ function SerpTable({ items }: { items: SerpItemRow[] }) {
                   '—'
                 )}
               </td>
-              <td className="max-w-md px-4 py-2 text-xs text-neutral-600">
+              <td className="max-w-md px-4 py-2 text-xs text-muted-foreground">
                 {item.description ?? '—'}
               </td>
             </tr>

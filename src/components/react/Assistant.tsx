@@ -140,12 +140,12 @@ export default function Assistant({ orgId }: { orgId: string }) {
 
   return (
     <div className="grid gap-4 md:grid-cols-[240px_1fr]">
-      <aside className="rounded-lg border border-neutral-200 bg-white p-3">
+      <aside className="rounded-lg border border-border bg-card p-3">
         <button
           type="button"
           onClick={() => void newConversation()}
           disabled={busy}
-          className="w-full rounded-md bg-neutral-900 px-3 py-2 text-sm font-medium text-white disabled:opacity-50"
+          className="w-full rounded-md bg-foreground px-3 py-2 text-sm font-medium text-primary-foreground disabled:opacity-50"
         >
           New conversation
         </button>
@@ -157,8 +157,8 @@ export default function Assistant({ orgId }: { orgId: string }) {
                 onClick={() => void openConversation(conversation.id)}
                 className={`w-full rounded px-2 py-1.5 text-left text-sm ${
                   activeId === conversation.id
-                    ? 'bg-neutral-100 font-medium text-neutral-900'
-                    : 'text-neutral-600 hover:bg-neutral-50'
+                    ? 'bg-muted font-medium text-foreground'
+                    : 'text-muted-foreground hover:bg-muted/40'
                 }`}
               >
                 {conversation.title}
@@ -168,7 +168,7 @@ export default function Assistant({ orgId }: { orgId: string }) {
         </ul>
       </aside>
 
-      <section className="flex min-h-96 flex-col rounded-lg border border-neutral-200 bg-white">
+      <section className="flex min-h-96 flex-col rounded-lg border border-border bg-card">
         <div className="flex-1 space-y-3 overflow-y-auto p-4">
           {conversations === null ? (
             <LoadingState label="Loading…" />
@@ -180,10 +180,10 @@ export default function Assistant({ orgId }: { orgId: string }) {
                 key={message.id}
                 className={`rounded-lg px-3 py-2 text-sm ${
                   message.role === 'user'
-                    ? 'ml-auto max-w-[80%] bg-neutral-900 text-white'
+                    ? 'ml-auto max-w-[80%] bg-foreground text-primary-foreground'
                     : message.role === 'tool'
-                      ? 'max-w-[90%] bg-neutral-50 font-mono text-xs text-neutral-500'
-                      : 'max-w-[80%] bg-neutral-100 text-neutral-900'
+                      ? 'max-w-[90%] bg-muted/40 font-mono text-xs text-muted-foreground'
+                      : 'max-w-[80%] bg-muted text-foreground'
                 }`}
               >
                 {message.role === 'tool' ? `tool: ${message.toolName ?? ''}` : null}
@@ -196,7 +196,7 @@ export default function Assistant({ orgId }: { orgId: string }) {
           {error && <ErrorState message={error} />}
           <div ref={bottomRef} />
         </div>
-        <div className="flex gap-2 border-t border-neutral-100 p-3">
+        <div className="flex gap-2 border-t border-border p-3">
           <input
             value={input}
             onChange={(event) => setInput(event.target.value)}
@@ -208,13 +208,13 @@ export default function Assistant({ orgId }: { orgId: string }) {
             }}
             placeholder={activeId ? 'Ask a question…' : 'Start a conversation first'}
             disabled={!activeId || busy}
-            className="flex-1 rounded-md border border-neutral-300 px-3 py-2 text-sm disabled:opacity-50"
+            className="flex-1 rounded-md border border-input px-3 py-2 text-sm disabled:opacity-50"
           />
           <button
             type="button"
             onClick={() => void send()}
             disabled={busy || !activeId || input.trim().length === 0}
-            className="rounded-md bg-neutral-900 px-4 py-2 text-sm font-medium text-white disabled:opacity-50"
+            className="rounded-md bg-foreground px-4 py-2 text-sm font-medium text-primary-foreground disabled:opacity-50"
           >
             {busy ? 'Thinking…' : 'Send'}
           </button>

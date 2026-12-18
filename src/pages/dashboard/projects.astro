@@ -19,8 +19,8 @@ const canManage =
   user={user}
 >
   <div class="mx-auto max-w-4xl">
-    <h1 class="text-2xl font-bold tracking-tight text-neutral-900">Projects</h1>
-    <p class="mt-1 text-sm text-neutral-500">
+    <h1 class="text-2xl font-bold tracking-tight text-foreground">Projects</h1>
+    <p class="mt-1 text-sm text-muted-foreground">
       Projects in your active organization. Access is verified server-side on every action.
     </p>
 
@@ -28,7 +28,7 @@ const canManage =
       {orgId ? (
         <ProjectsManager client:load orgId={orgId} canManage={canManage} />
       ) : (
-        <p class="rounded-md bg-neutral-100 px-4 py-3 text-sm text-neutral-600">
+        <p class="rounded-md bg-muted px-4 py-3 text-sm text-muted-foreground">
           No organization available. Create one first.
         </p>
       )}
