@@ -64,6 +64,13 @@
       "when": 1797592234087,
       "tag": "0008_phase8_billing_usage",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "6",
+      "when": 1797577675321,
+      "tag": "0009_smart_meggan",
+      "breakpoints": true
     }
   ]
 }

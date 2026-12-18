@@ -68,6 +68,14 @@ creation answers 202.
   `RankCheckService.execute` — the same service the HTTP "check now" endpoint
   uses. Idempotency key `rank-check:<configId>:<keywordId>:<scheduledFor>` for
   cron-dispatched jobs; duplicate queue deliveries are acked without re-run.
+- Phase 4 adds six competitor-analysis types (see Doc/COMPETITOR-ANALYSIS.md
+  §9): `competitor.discovery`, `competitor.domain_overview`,
+  `competitor.keyword_collection`, `competitor.keyword_gap`,
+  `competitor.historical`, `competitor.export`. Long analyses return a run ID
+  (`202`) and clients poll `GET /api/competitor-analysis/runs/:id`. Executors
+  take org/project from the job row; idempotency keys per Doc
+  /COMPETITOR-ANALYSIS.md; retriable provider errors rethrow for bounded
+  retries, terminal ones fail the run.
 - Phase 5 adds the site-audit pipeline (Doc/SITE-AUDIT.md): eight job types
   `audit.initialize`, `audit.discover`, `audit.frontier`, `audit.crawl-page`,
   `audit.analyze-page`, `audit.check-links`, `audit.aggregate`,

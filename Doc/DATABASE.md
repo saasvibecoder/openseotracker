@@ -278,6 +278,42 @@ Doc/USAGE-TRACKING.md); migration `0008_phase8_billing_usage.sql`:
 
 All rows are organization-scoped with FKs to `organizations` (cascade delete).
 
+## Phase 4 tables (competitor analysis)
+
+Added by `0004_smart_meggan.sql` (verified against local D1):
+
+- `competitor_analysis_configs` — one analysis configuration: target domain,
+  market (`location_code`/`location_name`/`language_code`), `settings` JSON
+  (discoveryLimit, keywordCollectionLimit, minSearchVolume, minRankingPosition,
+  matchMode, cacheTtlSeconds), `status` (active|paused).
+- `competitor_domains` — canonical competitor registry; UNIQUE
+  `(analysis_config_id, domain)`; `competitor_type`
+  (direct|organic|marketplace|directory|publisher|other), `discovery_source`
+  (manual|discovery), `relevance_status` (pending|relevant|irrelevant|ignored),
+  `monitoring_status` (monitored|paused|not_monitored). Separate from Phase 3
+  `tracked_competitors` (different FK and lifecycle).
+- `competitor_discovery_runs` — one provider discovery execution (status,
+  provider cost, result count, error code).
+- `competitor_discovery_results` — persisted discovery candidates for the
+  review/approval flow; UNIQUE `(discovery_run_id, domain)`.
+- `competitor_domain_snapshots` — immutable domain-level metrics with
+  `source_type` (openseotracker|provider_historical) provenance.
+- `competitor_keyword_snapshots` — immutable keyword-level ranking
+  observations per domain, keyed to shared keyword entities when they exist.
+- `competitor_analysis_runs` — one analysis execution: `run_type`
+  (discovery|domain_overview|ranked_keywords|keyword_gap|historical|export),
+  status, parameters/resultSummary JSON, provider cost.
+- `competitor_keyword_gaps` — comparison rows for one gap run: category
+  (shared|missing|target_unique|competitor_unique), positions,
+  `position_difference`, `opportunity_score`, `score_version`.
+- `competitor_opportunities` — opportunity pipeline; UNIQUE
+  `(analysis_config_id, keyword, opportunity_type)` keeps statuses stable
+  across re-runs; status (new|reviewed|saved|dismissed), priority, notes.
+- `competitor_exports` — CSV export metadata (7 export types; rows inline or
+  in R2).
+
+All rows are organization-scoped with FKs to `organizations` (cascade delete).
+
 ## Migrations
 
 ```bash

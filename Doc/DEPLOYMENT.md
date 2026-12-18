@@ -58,7 +58,9 @@ DataForSEO credentials to enable keyword research). The same credentials also
 enable rank tracking (Phase 3): scheduled checks run from the jobs worker's
 `rank_tracking.dispatch_due` cron task every 15 minutes, so the jobs worker
 must be deployed alongside the app for scheduled tracking to work
-(Doc/RANK-TRACKING.md §5).
+(Doc/RANK-TRACKING.md §5). The same credentials enable competitor analysis
+(Phase 4); its analyses are queue-driven (no new cron), so the same jobs
+worker deployment covers them (Doc/COMPETITOR-ANALYSIS.md §9).
 
 ## 4. Deploy
 

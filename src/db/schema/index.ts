@@ -25,6 +25,16 @@ import type {
   backlinkTrackingSchedules,
   backlinks,
   billingCustomers,
+  competitorAnalysisConfigs,
+  competitorAnalysisRuns,
+  competitorDiscoveryResults,
+  competitorDiscoveryRuns,
+  competitorDomains,
+  competitorDomainSnapshots,
+  competitorExports,
+  competitorKeywordGaps,
+  competitorKeywordSnapshots,
+  competitorOpportunities,
   billingEvents,
   invitations,
   invoices,
@@ -142,3 +152,14 @@ export type Invoice = typeof invoices.$inferSelect;
 export type BillingEvent = typeof billingEvents.$inferSelect;
 export type UsageCounter = typeof usageCounters.$inferSelect;
 export type UsageReservation = typeof usageReservations.$inferSelect;
+
+export type CompetitorAnalysisConfig = typeof competitorAnalysisConfigs.$inferSelect;
+export type CompetitorDomain = typeof competitorDomains.$inferSelect;
+export type CompetitorDiscoveryRun = typeof competitorDiscoveryRuns.$inferSelect;
+export type CompetitorDiscoveryResult = typeof competitorDiscoveryResults.$inferSelect;
+export type CompetitorDomainSnapshot = typeof competitorDomainSnapshots.$inferSelect;
+export type CompetitorKeywordSnapshot = typeof competitorKeywordSnapshots.$inferSelect;
+export type CompetitorAnalysisRun = typeof competitorAnalysisRuns.$inferSelect;
+export type CompetitorKeywordGap = typeof competitorKeywordGaps.$inferSelect;
+export type CompetitorOpportunity = typeof competitorOpportunities.$inferSelect;
+export type CompetitorExport = typeof competitorExports.$inferSelect;

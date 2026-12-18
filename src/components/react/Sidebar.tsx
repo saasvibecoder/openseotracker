@@ -13,6 +13,7 @@ const NAV_ITEMS: NavItem[] = [
   { label: 'Projects', href: '/dashboard/projects' },
   { label: 'Keyword Research', href: '/dashboard/keyword-research' },
   { label: 'Rank Tracking', href: '/dashboard/rank-tracking' },
+  { label: 'Competitor Analysis', href: '/dashboard/competitor-analysis' },
   { label: 'Site Audit', href: '/dashboard/site-audit' },
   { label: 'Backlinks', href: '/dashboard/backlinks' },
   { label: 'AI Visibility', href: '/dashboard/ai-visibility' },

@@ -5,19 +5,19 @@ This document covers the schema, cost semantics, and reporting.
 
 ## 1. What is recorded
 
-| Field             | Meaning                                                                                                            |
-| ----------------- | ------------------------------------------------------------------------------------------------------------------ |
-| `provider`        | Always `dataforseo` (for now)                                                                                      |
-| `endpoint`        | API path actually called (e.g. `/dataforseo_labs/google/keyword_suggestions/live`)                                 |
-| `operation_type`  | `suggestions` / `metrics` / `serp` (Phase 2) or `rank_check` (Phase 3 rank tracking)                               |
-| `requested_count` | Keywords requested (1 for SERP)                                                                                    |
-| `returned_count`  | Normalized results returned (success only)                                                                         |
-| `provider_cost`   | **Provider-reported** cost, stored as text decimal; `null` when the provider did not report one or the call failed |
-| `currency`        | ISO currency of the cost (DataForSEO reports USD)                                                                  |
-| `duration_ms`     | Wall-clock duration of the call including retries                                                                  |
-| `status`          | `success` or `error`                                                                                               |
-| `error_code`      | Normalized provider error code (see DATAFORSEO.md §5)                                                              |
-| `request_id`      | Reserved for provider task IDs; `null` today                                                                       |
+| Field             | Meaning                                                                                                                                                                                                                   |
+| ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `provider`        | Always `dataforseo` (for now)                                                                                                                                                                                             |
+| `endpoint`        | API path actually called (e.g. `/dataforseo_labs/google/keyword_suggestions/live`)                                                                                                                                        |
+| `operation_type`  | `suggestions` / `metrics` / `serp` (Phase 2), `rank_check` (Phase 3), `competitor_discovery` / `competitor_domain_overview` / `competitor_ranked_keywords` / `competitor_keyword_gap` / `competitor_historical` (Phase 4) |
+| `requested_count` | Keywords requested (1 for SERP)                                                                                                                                                                                           |
+| `returned_count`  | Normalized results returned (success only)                                                                                                                                                                                |
+| `provider_cost`   | **Provider-reported** cost, stored as text decimal; `null` when the provider did not report one or the call failed                                                                                                        |
+| `currency`        | ISO currency of the cost (DataForSEO reports USD)                                                                                                                                                                         |
+| `duration_ms`     | Wall-clock duration of the call including retries                                                                                                                                                                         |
+| `status`          | `success` or `error`                                                                                                                                                                                                      |
+| `error_code`      | Normalized provider error code (see DATAFORSEO.md §5)                                                                                                                                                                     |
+| `request_id`      | Reserved for provider task IDs; `null` today                                                                                                                                                                              |
 
 Rows are org-scoped (and project-scoped when the research had a project) with
 indexes on `(org_id, created_at)`, `(org_id, endpoint)`, and `project_id`.

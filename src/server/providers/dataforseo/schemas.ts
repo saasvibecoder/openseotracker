@@ -97,3 +97,110 @@ export type SerpItemRaw = z.infer<typeof serpItemSchema>;
 export type SerpResultRaw = z.infer<typeof serpResultSchema>;
 export type TaskRaw = z.infer<typeof taskSchema>;
 export type ApiEnvelope = z.infer<typeof apiEnvelopeSchema>;
+
+// ---------------------------------------------------------------------------
+// DataForSEO Labs — competitor analysis (Phase 4)
+// Permissive: optional metrics stay null, never defaulted to zero.
+// ---------------------------------------------------------------------------
+
+export const labsMetricsSchema = z
+  .object({
+    organic: z
+      .object({
+        count: z.number().nullable().optional(),
+        etv: z.number().nullable().optional(),
+        pos_1: z.number().nullable().optional(),
+        pos_2_3: z.number().nullable().optional(),
+        pos_4_10: z.number().nullable().optional(),
+        pos_11_20: z.number().nullable().optional(),
+        pos_21_30: z.number().nullable().optional(),
+        pos_31_40: z.number().nullable().optional(),
+        pos_41_51: z.number().nullable().optional(),
+        pos_51_60: z.number().nullable().optional(),
+        pos_61_70: z.number().nullable().optional(),
+        pos_71_80: z.number().nullable().optional(),
+        pos_81_90: z.number().nullable().optional(),
+        pos_91_100: z.number().nullable().optional(),
+      })
+      .partial()
+      .optional(),
+    paid: z
+      .object({
+        count: z.number().nullable().optional(),
+        etv: z.number().nullable().optional(),
+        cost: z.number().nullable().optional(),
+      })
+      .partial()
+      .optional(),
+  })
+  .partial()
+  .optional();
+
+export const competitorsDomainItemSchema = z.object({
+  domain: z.string(),
+  metrics: labsMetricsSchema,
+});
+
+export const rankedKeywordsItemSchema = z.object({
+  keyword: z.string(),
+  keyword_info: keywordInfoSchema.optional(),
+  search_intent_info: searchIntentInfoSchema,
+  metrics: z
+    .object({
+      organic: z
+        .object({
+          position: z.number().nullable().optional(),
+          url: z.string().nullable().optional(),
+          etv: z.number().nullable().optional(),
+        })
+        .partial()
+        .optional(),
+    })
+    .partial()
+    .optional(),
+});
+
+export const domainIntersectionItemSchema = z.object({
+  keyword: z.string(),
+  keyword_info: keywordInfoSchema.optional(),
+  search_intent_info: searchIntentInfoSchema,
+  metrics_1: z
+    .object({
+      organic: z
+        .object({
+          position: z.number().nullable().optional(),
+          url: z.string().nullable().optional(),
+        })
+        .partial()
+        .optional(),
+    })
+    .partial()
+    .optional(),
+  metrics_2: z
+    .object({
+      organic: z
+        .object({
+          position: z.number().nullable().optional(),
+          url: z.string().nullable().optional(),
+        })
+        .partial()
+        .optional(),
+    })
+    .partial()
+    .optional(),
+});
+
+export const domainRankOverviewResultSchema = z.object({
+  metrics: labsMetricsSchema,
+});
+
+export const historicalRankOverviewItemSchema = z.object({
+  year: z.number(),
+  month: z.number(),
+  metrics: labsMetricsSchema,
+});
+
+export const serpCompetitorsItemSchema = z.object({
+  domain: z.string(),
+  metrics: labsMetricsSchema,
+});

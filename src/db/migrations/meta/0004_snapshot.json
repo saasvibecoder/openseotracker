@@ -1,7 +1,7 @@
 {
   "version": "6",
   "dialect": "sqlite",
-  "id": "96ee7766-79a1-43fa-adcb-bc59abe37da9",
+  "id": "3e2d8f5f-f490-4416-84db-c7a9ccf26439",
   "prevId": "4cd24f17-2eba-4874-9675-4ef81f13351f",
   "tables": {
     "audit_events": {
@@ -93,6 +93,1749 @@
           "tableFrom": "audit_events",
           "tableTo": "users",
           "columnsFrom": ["actor_user_id"],
+          "columnsTo": ["id"],
+          "onDelete": "set null",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {}
+    },
+    "competitor_analysis_configs": {
+      "name": "competitor_analysis_configs",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "org_id": {
+          "name": "org_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "project_id": {
+          "name": "project_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "user_id": {
+          "name": "user_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "name": {
+          "name": "name",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "target_domain": {
+          "name": "target_domain",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "search_engine": {
+          "name": "search_engine",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "'google'"
+        },
+        "location_code": {
+          "name": "location_code",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "location_name": {
+          "name": "location_name",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "language_code": {
+          "name": "language_code",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "settings": {
+          "name": "settings",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "'{}'"
+        },
+        "status": {
+          "name": "status",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "'active'"
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        }
+      },
+      "indexes": {
+        "competitor_configs_org_created_idx": {
+          "name": "competitor_configs_org_created_idx",
+          "columns": ["org_id", "created_at"],
+          "isUnique": false
+        },
+        "competitor_configs_project_idx": {
+          "name": "competitor_configs_project_idx",
+          "columns": ["project_id"],
+          "isUnique": false
+        }
+      },
+      "foreignKeys": {
+        "competitor_analysis_configs_org_id_organizations_id_fk": {
+          "name": "competitor_analysis_configs_org_id_organizations_id_fk",
+          "tableFrom": "competitor_analysis_configs",
+          "tableTo": "organizations",
+          "columnsFrom": ["org_id"],
+          "columnsTo": ["id"],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "competitor_analysis_configs_project_id_projects_id_fk": {
+          "name": "competitor_analysis_configs_project_id_projects_id_fk",
+          "tableFrom": "competitor_analysis_configs",
+          "tableTo": "projects",
+          "columnsFrom": ["project_id"],
+          "columnsTo": ["id"],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "competitor_analysis_configs_user_id_users_id_fk": {
+          "name": "competitor_analysis_configs_user_id_users_id_fk",
+          "tableFrom": "competitor_analysis_configs",
+          "tableTo": "users",
+          "columnsFrom": ["user_id"],
+          "columnsTo": ["id"],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {}
+    },
+    "competitor_analysis_runs": {
+      "name": "competitor_analysis_runs",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "org_id": {
+          "name": "org_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "project_id": {
+          "name": "project_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "user_id": {
+          "name": "user_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "analysis_config_id": {
+          "name": "analysis_config_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "run_type": {
+          "name": "run_type",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "target_domain": {
+          "name": "target_domain",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "status": {
+          "name": "status",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "'pending'"
+        },
+        "parameters": {
+          "name": "parameters",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "result_summary": {
+          "name": "result_summary",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "provider_cost": {
+          "name": "provider_cost",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "currency": {
+          "name": "currency",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "started_at": {
+          "name": "started_at",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "completed_at": {
+          "name": "completed_at",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "error_code": {
+          "name": "error_code",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        }
+      },
+      "indexes": {
+        "competitor_analysis_runs_config_idx": {
+          "name": "competitor_analysis_runs_config_idx",
+          "columns": ["analysis_config_id", "created_at"],
+          "isUnique": false
+        },
+        "competitor_analysis_runs_org_idx": {
+          "name": "competitor_analysis_runs_org_idx",
+          "columns": ["org_id", "created_at"],
+          "isUnique": false
+        }
+      },
+      "foreignKeys": {
+        "competitor_analysis_runs_org_id_organizations_id_fk": {
+          "name": "competitor_analysis_runs_org_id_organizations_id_fk",
+          "tableFrom": "competitor_analysis_runs",
+          "tableTo": "organizations",
+          "columnsFrom": ["org_id"],
+          "columnsTo": ["id"],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "competitor_analysis_runs_project_id_projects_id_fk": {
+          "name": "competitor_analysis_runs_project_id_projects_id_fk",
+          "tableFrom": "competitor_analysis_runs",
+          "tableTo": "projects",
+          "columnsFrom": ["project_id"],
+          "columnsTo": ["id"],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "competitor_analysis_runs_user_id_users_id_fk": {
+          "name": "competitor_analysis_runs_user_id_users_id_fk",
+          "tableFrom": "competitor_analysis_runs",
+          "tableTo": "users",
+          "columnsFrom": ["user_id"],
+          "columnsTo": ["id"],
+          "onDelete": "set null",
+          "onUpdate": "no action"
+        },
+        "competitor_analysis_runs_analysis_config_id_competitor_analysis_configs_id_fk": {
+          "name": "competitor_analysis_runs_analysis_config_id_competitor_analysis_configs_id_fk",
+          "tableFrom": "competitor_analysis_runs",
+          "tableTo": "competitor_analysis_configs",
+          "columnsFrom": ["analysis_config_id"],
+          "columnsTo": ["id"],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {}
+    },
+    "competitor_discovery_results": {
+      "name": "competitor_discovery_results",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "org_id": {
+          "name": "org_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "project_id": {
+          "name": "project_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "discovery_run_id": {
+          "name": "discovery_run_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "analysis_config_id": {
+          "name": "analysis_config_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "domain": {
+          "name": "domain",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "metrics": {
+          "name": "metrics",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "relevance_status": {
+          "name": "relevance_status",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "'pending'"
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        }
+      },
+      "indexes": {
+        "competitor_discovery_results_run_domain_uq": {
+          "name": "competitor_discovery_results_run_domain_uq",
+          "columns": ["discovery_run_id", "domain"],
+          "isUnique": true
+        },
+        "competitor_discovery_results_config_idx": {
+          "name": "competitor_discovery_results_config_idx",
+          "columns": ["analysis_config_id"],
+          "isUnique": false
+        }
+      },
+      "foreignKeys": {
+        "competitor_discovery_results_org_id_organizations_id_fk": {
+          "name": "competitor_discovery_results_org_id_organizations_id_fk",
+          "tableFrom": "competitor_discovery_results",
+          "tableTo": "organizations",
+          "columnsFrom": ["org_id"],
+          "columnsTo": ["id"],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "competitor_discovery_results_project_id_projects_id_fk": {
+          "name": "competitor_discovery_results_project_id_projects_id_fk",
+          "tableFrom": "competitor_discovery_results",
+          "tableTo": "projects",
+          "columnsFrom": ["project_id"],
+          "columnsTo": ["id"],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "competitor_discovery_results_discovery_run_id_competitor_discovery_runs_id_fk": {
+          "name": "competitor_discovery_results_discovery_run_id_competitor_discovery_runs_id_fk",
+          "tableFrom": "competitor_discovery_results",
+          "tableTo": "competitor_discovery_runs",
+          "columnsFrom": ["discovery_run_id"],
+          "columnsTo": ["id"],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "competitor_discovery_results_analysis_config_id_competitor_analysis_configs_id_fk": {
+          "name": "competitor_discovery_results_analysis_config_id_competitor_analysis_configs_id_fk",
+          "tableFrom": "competitor_discovery_results",
+          "tableTo": "competitor_analysis_configs",
+          "columnsFrom": ["analysis_config_id"],
+          "columnsTo": ["id"],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {}
+    },
+    "competitor_discovery_runs": {
+      "name": "competitor_discovery_runs",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "org_id": {
+          "name": "org_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "project_id": {
+          "name": "project_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "analysis_config_id": {
+          "name": "analysis_config_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "target_domain": {
+          "name": "target_domain",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "location_code": {
+          "name": "location_code",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "language_code": {
+          "name": "language_code",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "status": {
+          "name": "status",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "'pending'"
+        },
+        "provider": {
+          "name": "provider",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "provider_task_id": {
+          "name": "provider_task_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "result_count": {
+          "name": "result_count",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "provider_cost": {
+          "name": "provider_cost",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "currency": {
+          "name": "currency",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "started_at": {
+          "name": "started_at",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "completed_at": {
+          "name": "completed_at",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "error_code": {
+          "name": "error_code",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        }
+      },
+      "indexes": {
+        "competitor_discovery_runs_config_idx": {
+          "name": "competitor_discovery_runs_config_idx",
+          "columns": ["analysis_config_id", "created_at"],
+          "isUnique": false
+        },
+        "competitor_discovery_runs_org_idx": {
+          "name": "competitor_discovery_runs_org_idx",
+          "columns": ["org_id", "created_at"],
+          "isUnique": false
+        }
+      },
+      "foreignKeys": {
+        "competitor_discovery_runs_org_id_organizations_id_fk": {
+          "name": "competitor_discovery_runs_org_id_organizations_id_fk",
+          "tableFrom": "competitor_discovery_runs",
+          "tableTo": "organizations",
+          "columnsFrom": ["org_id"],
+          "columnsTo": ["id"],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "competitor_discovery_runs_project_id_projects_id_fk": {
+          "name": "competitor_discovery_runs_project_id_projects_id_fk",
+          "tableFrom": "competitor_discovery_runs",
+          "tableTo": "projects",
+          "columnsFrom": ["project_id"],
+          "columnsTo": ["id"],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "competitor_discovery_runs_analysis_config_id_competitor_analysis_configs_id_fk": {
+          "name": "competitor_discovery_runs_analysis_config_id_competitor_analysis_configs_id_fk",
+          "tableFrom": "competitor_discovery_runs",
+          "tableTo": "competitor_analysis_configs",
+          "columnsFrom": ["analysis_config_id"],
+          "columnsTo": ["id"],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {}
+    },
+    "competitor_domain_snapshots": {
+      "name": "competitor_domain_snapshots",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "org_id": {
+          "name": "org_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "project_id": {
+          "name": "project_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "analysis_config_id": {
+          "name": "analysis_config_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "competitor_domain_id": {
+          "name": "competitor_domain_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "domain": {
+          "name": "domain",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "location_code": {
+          "name": "location_code",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "language_code": {
+          "name": "language_code",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "organic_keyword_count": {
+          "name": "organic_keyword_count",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "organic_estimated_traffic": {
+          "name": "organic_estimated_traffic",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "organic_position_distribution": {
+          "name": "organic_position_distribution",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "paid_keyword_count": {
+          "name": "paid_keyword_count",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "paid_estimated_traffic": {
+          "name": "paid_estimated_traffic",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "estimated_paid_traffic_cost": {
+          "name": "estimated_paid_traffic_cost",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "source_type": {
+          "name": "source_type",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "provider": {
+          "name": "provider",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "provider_observed_at": {
+          "name": "provider_observed_at",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "retrieved_at": {
+          "name": "retrieved_at",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "provider_task_id": {
+          "name": "provider_task_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        }
+      },
+      "indexes": {
+        "competitor_domain_snapshots_domain_time_idx": {
+          "name": "competitor_domain_snapshots_domain_time_idx",
+          "columns": ["analysis_config_id", "domain", "retrieved_at"],
+          "isUnique": false
+        },
+        "competitor_domain_snapshots_org_idx": {
+          "name": "competitor_domain_snapshots_org_idx",
+          "columns": ["org_id", "created_at"],
+          "isUnique": false
+        }
+      },
+      "foreignKeys": {
+        "competitor_domain_snapshots_org_id_organizations_id_fk": {
+          "name": "competitor_domain_snapshots_org_id_organizations_id_fk",
+          "tableFrom": "competitor_domain_snapshots",
+          "tableTo": "organizations",
+          "columnsFrom": ["org_id"],
+          "columnsTo": ["id"],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "competitor_domain_snapshots_project_id_projects_id_fk": {
+          "name": "competitor_domain_snapshots_project_id_projects_id_fk",
+          "tableFrom": "competitor_domain_snapshots",
+          "tableTo": "projects",
+          "columnsFrom": ["project_id"],
+          "columnsTo": ["id"],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "competitor_domain_snapshots_analysis_config_id_competitor_analysis_configs_id_fk": {
+          "name": "competitor_domain_snapshots_analysis_config_id_competitor_analysis_configs_id_fk",
+          "tableFrom": "competitor_domain_snapshots",
+          "tableTo": "competitor_analysis_configs",
+          "columnsFrom": ["analysis_config_id"],
+          "columnsTo": ["id"],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "competitor_domain_snapshots_competitor_domain_id_competitor_domains_id_fk": {
+          "name": "competitor_domain_snapshots_competitor_domain_id_competitor_domains_id_fk",
+          "tableFrom": "competitor_domain_snapshots",
+          "tableTo": "competitor_domains",
+          "columnsFrom": ["competitor_domain_id"],
+          "columnsTo": ["id"],
+          "onDelete": "set null",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {}
+    },
+    "competitor_domains": {
+      "name": "competitor_domains",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "org_id": {
+          "name": "org_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "project_id": {
+          "name": "project_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "analysis_config_id": {
+          "name": "analysis_config_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "domain": {
+          "name": "domain",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "original_domain": {
+          "name": "original_domain",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "display_name": {
+          "name": "display_name",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "competitor_type": {
+          "name": "competitor_type",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "'organic'"
+        },
+        "discovery_source": {
+          "name": "discovery_source",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "'manual'"
+        },
+        "relevance_status": {
+          "name": "relevance_status",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "'pending'"
+        },
+        "monitoring_status": {
+          "name": "monitoring_status",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "'not_monitored'"
+        },
+        "first_discovered_at": {
+          "name": "first_discovered_at",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "last_discovered_at": {
+          "name": "last_discovered_at",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        }
+      },
+      "indexes": {
+        "competitor_domains_config_domain_uq": {
+          "name": "competitor_domains_config_domain_uq",
+          "columns": ["analysis_config_id", "domain"],
+          "isUnique": true
+        },
+        "competitor_domains_org_idx": {
+          "name": "competitor_domains_org_idx",
+          "columns": ["org_id"],
+          "isUnique": false
+        },
+        "competitor_domains_config_monitoring_idx": {
+          "name": "competitor_domains_config_monitoring_idx",
+          "columns": ["analysis_config_id", "monitoring_status"],
+          "isUnique": false
+        }
+      },
+      "foreignKeys": {
+        "competitor_domains_org_id_organizations_id_fk": {
+          "name": "competitor_domains_org_id_organizations_id_fk",
+          "tableFrom": "competitor_domains",
+          "tableTo": "organizations",
+          "columnsFrom": ["org_id"],
+          "columnsTo": ["id"],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "competitor_domains_project_id_projects_id_fk": {
+          "name": "competitor_domains_project_id_projects_id_fk",
+          "tableFrom": "competitor_domains",
+          "tableTo": "projects",
+          "columnsFrom": ["project_id"],
+          "columnsTo": ["id"],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "competitor_domains_analysis_config_id_competitor_analysis_configs_id_fk": {
+          "name": "competitor_domains_analysis_config_id_competitor_analysis_configs_id_fk",
+          "tableFrom": "competitor_domains",
+          "tableTo": "competitor_analysis_configs",
+          "columnsFrom": ["analysis_config_id"],
+          "columnsTo": ["id"],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {}
+    },
+    "competitor_exports": {
+      "name": "competitor_exports",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "org_id": {
+          "name": "org_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "project_id": {
+          "name": "project_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "user_id": {
+          "name": "user_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "analysis_config_id": {
+          "name": "analysis_config_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "analysis_run_id": {
+          "name": "analysis_run_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "export_type": {
+          "name": "export_type",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "format": {
+          "name": "format",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "'csv'"
+        },
+        "status": {
+          "name": "status",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "'pending'"
+        },
+        "storage_key": {
+          "name": "storage_key",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "file_name": {
+          "name": "file_name",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "row_count": {
+          "name": "row_count",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "file_size": {
+          "name": "file_size",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "completed_at": {
+          "name": "completed_at",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        }
+      },
+      "indexes": {
+        "competitor_exports_org_created_idx": {
+          "name": "competitor_exports_org_created_idx",
+          "columns": ["org_id", "created_at"],
+          "isUnique": false
+        },
+        "competitor_exports_config_idx": {
+          "name": "competitor_exports_config_idx",
+          "columns": ["analysis_config_id"],
+          "isUnique": false
+        }
+      },
+      "foreignKeys": {
+        "competitor_exports_org_id_organizations_id_fk": {
+          "name": "competitor_exports_org_id_organizations_id_fk",
+          "tableFrom": "competitor_exports",
+          "tableTo": "organizations",
+          "columnsFrom": ["org_id"],
+          "columnsTo": ["id"],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "competitor_exports_project_id_projects_id_fk": {
+          "name": "competitor_exports_project_id_projects_id_fk",
+          "tableFrom": "competitor_exports",
+          "tableTo": "projects",
+          "columnsFrom": ["project_id"],
+          "columnsTo": ["id"],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "competitor_exports_user_id_users_id_fk": {
+          "name": "competitor_exports_user_id_users_id_fk",
+          "tableFrom": "competitor_exports",
+          "tableTo": "users",
+          "columnsFrom": ["user_id"],
+          "columnsTo": ["id"],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "competitor_exports_analysis_config_id_competitor_analysis_configs_id_fk": {
+          "name": "competitor_exports_analysis_config_id_competitor_analysis_configs_id_fk",
+          "tableFrom": "competitor_exports",
+          "tableTo": "competitor_analysis_configs",
+          "columnsFrom": ["analysis_config_id"],
+          "columnsTo": ["id"],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {}
+    },
+    "competitor_keyword_gaps": {
+      "name": "competitor_keyword_gaps",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "org_id": {
+          "name": "org_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "project_id": {
+          "name": "project_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "analysis_run_id": {
+          "name": "analysis_run_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "analysis_config_id": {
+          "name": "analysis_config_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "keyword_id": {
+          "name": "keyword_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "target_domain": {
+          "name": "target_domain",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "competitor_domain": {
+          "name": "competitor_domain",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "keyword": {
+          "name": "keyword",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "normalized_keyword": {
+          "name": "normalized_keyword",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "keyword_category": {
+          "name": "keyword_category",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "target_position": {
+          "name": "target_position",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "competitor_position": {
+          "name": "competitor_position",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "search_volume": {
+          "name": "search_volume",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "cpc": {
+          "name": "cpc",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "search_intent": {
+          "name": "search_intent",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "position_difference": {
+          "name": "position_difference",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "opportunity_score": {
+          "name": "opportunity_score",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "score_version": {
+          "name": "score_version",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        }
+      },
+      "indexes": {
+        "competitor_keyword_gaps_run_idx": {
+          "name": "competitor_keyword_gaps_run_idx",
+          "columns": ["analysis_run_id", "keyword_category"],
+          "isUnique": false
+        },
+        "competitor_keyword_gaps_config_kw_idx": {
+          "name": "competitor_keyword_gaps_config_kw_idx",
+          "columns": ["analysis_config_id", "normalized_keyword"],
+          "isUnique": false
+        },
+        "competitor_keyword_gaps_org_idx": {
+          "name": "competitor_keyword_gaps_org_idx",
+          "columns": ["org_id"],
+          "isUnique": false
+        }
+      },
+      "foreignKeys": {
+        "competitor_keyword_gaps_org_id_organizations_id_fk": {
+          "name": "competitor_keyword_gaps_org_id_organizations_id_fk",
+          "tableFrom": "competitor_keyword_gaps",
+          "tableTo": "organizations",
+          "columnsFrom": ["org_id"],
+          "columnsTo": ["id"],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "competitor_keyword_gaps_project_id_projects_id_fk": {
+          "name": "competitor_keyword_gaps_project_id_projects_id_fk",
+          "tableFrom": "competitor_keyword_gaps",
+          "tableTo": "projects",
+          "columnsFrom": ["project_id"],
+          "columnsTo": ["id"],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "competitor_keyword_gaps_analysis_run_id_competitor_analysis_runs_id_fk": {
+          "name": "competitor_keyword_gaps_analysis_run_id_competitor_analysis_runs_id_fk",
+          "tableFrom": "competitor_keyword_gaps",
+          "tableTo": "competitor_analysis_runs",
+          "columnsFrom": ["analysis_run_id"],
+          "columnsTo": ["id"],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "competitor_keyword_gaps_analysis_config_id_competitor_analysis_configs_id_fk": {
+          "name": "competitor_keyword_gaps_analysis_config_id_competitor_analysis_configs_id_fk",
+          "tableFrom": "competitor_keyword_gaps",
+          "tableTo": "competitor_analysis_configs",
+          "columnsFrom": ["analysis_config_id"],
+          "columnsTo": ["id"],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {}
+    },
+    "competitor_keyword_snapshots": {
+      "name": "competitor_keyword_snapshots",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "org_id": {
+          "name": "org_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "project_id": {
+          "name": "project_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "analysis_config_id": {
+          "name": "analysis_config_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "competitor_domain_id": {
+          "name": "competitor_domain_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "domain": {
+          "name": "domain",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "keyword_id": {
+          "name": "keyword_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "keyword": {
+          "name": "keyword",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "normalized_keyword": {
+          "name": "normalized_keyword",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "location_code": {
+          "name": "location_code",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "language_code": {
+          "name": "language_code",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "organic_position": {
+          "name": "organic_position",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "ranking_url": {
+          "name": "ranking_url",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "search_volume": {
+          "name": "search_volume",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "cpc": {
+          "name": "cpc",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "competition": {
+          "name": "competition",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "search_intent": {
+          "name": "search_intent",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "estimated_traffic": {
+          "name": "estimated_traffic",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "source_type": {
+          "name": "source_type",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "provider_observed_at": {
+          "name": "provider_observed_at",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "retrieved_at": {
+          "name": "retrieved_at",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "provider_task_id": {
+          "name": "provider_task_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        }
+      },
+      "indexes": {
+        "competitor_keyword_snapshots_domain_kw_idx": {
+          "name": "competitor_keyword_snapshots_domain_kw_idx",
+          "columns": ["analysis_config_id", "domain", "normalized_keyword"],
+          "isUnique": false
+        },
+        "competitor_keyword_snapshots_org_idx": {
+          "name": "competitor_keyword_snapshots_org_idx",
+          "columns": ["org_id", "created_at"],
+          "isUnique": false
+        },
+        "competitor_keyword_snapshots_kw_idx": {
+          "name": "competitor_keyword_snapshots_kw_idx",
+          "columns": ["normalized_keyword"],
+          "isUnique": false
+        }
+      },
+      "foreignKeys": {
+        "competitor_keyword_snapshots_org_id_organizations_id_fk": {
+          "name": "competitor_keyword_snapshots_org_id_organizations_id_fk",
+          "tableFrom": "competitor_keyword_snapshots",
+          "tableTo": "organizations",
+          "columnsFrom": ["org_id"],
+          "columnsTo": ["id"],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "competitor_keyword_snapshots_project_id_projects_id_fk": {
+          "name": "competitor_keyword_snapshots_project_id_projects_id_fk",
+          "tableFrom": "competitor_keyword_snapshots",
+          "tableTo": "projects",
+          "columnsFrom": ["project_id"],
+          "columnsTo": ["id"],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "competitor_keyword_snapshots_analysis_config_id_competitor_analysis_configs_id_fk": {
+          "name": "competitor_keyword_snapshots_analysis_config_id_competitor_analysis_configs_id_fk",
+          "tableFrom": "competitor_keyword_snapshots",
+          "tableTo": "competitor_analysis_configs",
+          "columnsFrom": ["analysis_config_id"],
+          "columnsTo": ["id"],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "competitor_keyword_snapshots_competitor_domain_id_competitor_domains_id_fk": {
+          "name": "competitor_keyword_snapshots_competitor_domain_id_competitor_domains_id_fk",
+          "tableFrom": "competitor_keyword_snapshots",
+          "tableTo": "competitor_domains",
+          "columnsFrom": ["competitor_domain_id"],
+          "columnsTo": ["id"],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "competitor_keyword_snapshots_keyword_id_keyword_researches_id_fk": {
+          "name": "competitor_keyword_snapshots_keyword_id_keyword_researches_id_fk",
+          "tableFrom": "competitor_keyword_snapshots",
+          "tableTo": "keyword_researches",
+          "columnsFrom": ["keyword_id"],
+          "columnsTo": ["id"],
+          "onDelete": "set null",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {}
+    },
+    "competitor_opportunities": {
+      "name": "competitor_opportunities",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "org_id": {
+          "name": "org_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "project_id": {
+          "name": "project_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "analysis_config_id": {
+          "name": "analysis_config_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "keyword_id": {
+          "name": "keyword_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "keyword": {
+          "name": "keyword",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "source_competitor_domain_id": {
+          "name": "source_competitor_domain_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "opportunity_type": {
+          "name": "opportunity_type",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "opportunity_score": {
+          "name": "opportunity_score",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "score_version": {
+          "name": "score_version",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "status": {
+          "name": "status",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "'new'"
+        },
+        "priority": {
+          "name": "priority",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "notes": {
+          "name": "notes",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        }
+      },
+      "indexes": {
+        "competitor_opportunities_config_keyword_type_uq": {
+          "name": "competitor_opportunities_config_keyword_type_uq",
+          "columns": ["analysis_config_id", "keyword", "opportunity_type"],
+          "isUnique": true
+        },
+        "competitor_opportunities_config_status_idx": {
+          "name": "competitor_opportunities_config_status_idx",
+          "columns": ["analysis_config_id", "status"],
+          "isUnique": false
+        },
+        "competitor_opportunities_org_idx": {
+          "name": "competitor_opportunities_org_idx",
+          "columns": ["org_id"],
+          "isUnique": false
+        }
+      },
+      "foreignKeys": {
+        "competitor_opportunities_org_id_organizations_id_fk": {
+          "name": "competitor_opportunities_org_id_organizations_id_fk",
+          "tableFrom": "competitor_opportunities",
+          "tableTo": "organizations",
+          "columnsFrom": ["org_id"],
+          "columnsTo": ["id"],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "competitor_opportunities_project_id_projects_id_fk": {
+          "name": "competitor_opportunities_project_id_projects_id_fk",
+          "tableFrom": "competitor_opportunities",
+          "tableTo": "projects",
+          "columnsFrom": ["project_id"],
+          "columnsTo": ["id"],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "competitor_opportunities_analysis_config_id_competitor_analysis_configs_id_fk": {
+          "name": "competitor_opportunities_analysis_config_id_competitor_analysis_configs_id_fk",
+          "tableFrom": "competitor_opportunities",
+          "tableTo": "competitor_analysis_configs",
+          "columnsFrom": ["analysis_config_id"],
+          "columnsTo": ["id"],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "competitor_opportunities_source_competitor_domain_id_competitor_domains_id_fk": {
+          "name": "competitor_opportunities_source_competitor_domain_id_competitor_domains_id_fk",
+          "tableFrom": "competitor_opportunities",
+          "tableTo": "competitor_domains",
+          "columnsFrom": ["source_competitor_domain_id"],
           "columnsTo": ["id"],
           "onDelete": "set null",
           "onUpdate": "no action"
@@ -2756,1206 +4499,6 @@
           "tableFrom": "sessions",
           "tableTo": "users",
           "columnsFrom": ["user_id"],
-          "columnsTo": ["id"],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
-        }
-      },
-      "compositePrimaryKeys": {},
-      "uniqueConstraints": {},
-      "checkConstraints": {}
-    },
-    "site_audit_configs": {
-      "name": "site_audit_configs",
-      "columns": {
-        "id": {
-          "name": "id",
-          "type": "text",
-          "primaryKey": true,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "org_id": {
-          "name": "org_id",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "project_id": {
-          "name": "project_id",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "name": {
-          "name": "name",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "target_url": {
-          "name": "target_url",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "normalized_domain": {
-          "name": "normalized_domain",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "crawl_limit": {
-          "name": "crawl_limit",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false,
-          "default": 100
-        },
-        "max_depth": {
-          "name": "max_depth",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false,
-          "default": 3
-        },
-        "include_subdomains": {
-          "name": "include_subdomains",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false,
-          "default": false
-        },
-        "respect_robots": {
-          "name": "respect_robots",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false,
-          "default": true
-        },
-        "sitemap_url": {
-          "name": "sitemap_url",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false
-        },
-        "excluded_paths": {
-          "name": "excluded_paths",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false,
-          "default": "'[]'"
-        },
-        "included_paths": {
-          "name": "included_paths",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false,
-          "default": "'[]'"
-        },
-        "crawl_frequency": {
-          "name": "crawl_frequency",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false,
-          "default": "'manual'"
-        },
-        "status": {
-          "name": "status",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false,
-          "default": "'active'"
-        },
-        "created_by": {
-          "name": "created_by",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "created_at": {
-          "name": "created_at",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "updated_at": {
-          "name": "updated_at",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        }
-      },
-      "indexes": {
-        "site_audit_configs_org_idx": {
-          "name": "site_audit_configs_org_idx",
-          "columns": ["org_id", "created_at"],
-          "isUnique": false
-        },
-        "site_audit_configs_project_idx": {
-          "name": "site_audit_configs_project_idx",
-          "columns": ["project_id"],
-          "isUnique": false
-        }
-      },
-      "foreignKeys": {
-        "site_audit_configs_org_id_organizations_id_fk": {
-          "name": "site_audit_configs_org_id_organizations_id_fk",
-          "tableFrom": "site_audit_configs",
-          "tableTo": "organizations",
-          "columnsFrom": ["org_id"],
-          "columnsTo": ["id"],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
-        },
-        "site_audit_configs_project_id_projects_id_fk": {
-          "name": "site_audit_configs_project_id_projects_id_fk",
-          "tableFrom": "site_audit_configs",
-          "tableTo": "projects",
-          "columnsFrom": ["project_id"],
-          "columnsTo": ["id"],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
-        },
-        "site_audit_configs_created_by_users_id_fk": {
-          "name": "site_audit_configs_created_by_users_id_fk",
-          "tableFrom": "site_audit_configs",
-          "tableTo": "users",
-          "columnsFrom": ["created_by"],
-          "columnsTo": ["id"],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
-        }
-      },
-      "compositePrimaryKeys": {},
-      "uniqueConstraints": {},
-      "checkConstraints": {}
-    },
-    "site_audit_issues": {
-      "name": "site_audit_issues",
-      "columns": {
-        "id": {
-          "name": "id",
-          "type": "text",
-          "primaryKey": true,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "org_id": {
-          "name": "org_id",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "project_id": {
-          "name": "project_id",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "audit_id": {
-          "name": "audit_id",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "page_id": {
-          "name": "page_id",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false
-        },
-        "issue_type": {
-          "name": "issue_type",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "category": {
-          "name": "category",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "severity": {
-          "name": "severity",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "title": {
-          "name": "title",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "description": {
-          "name": "description",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "evidence": {
-          "name": "evidence",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false
-        },
-        "recommendation": {
-          "name": "recommendation",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false
-        },
-        "status": {
-          "name": "status",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false,
-          "default": "'open'"
-        },
-        "fingerprint": {
-          "name": "fingerprint",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "internal_notes": {
-          "name": "internal_notes",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false
-        },
-        "first_detected_at": {
-          "name": "first_detected_at",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "last_detected_at": {
-          "name": "last_detected_at",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "created_at": {
-          "name": "created_at",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "updated_at": {
-          "name": "updated_at",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        }
-      },
-      "indexes": {
-        "site_audit_issues_audit_idx": {
-          "name": "site_audit_issues_audit_idx",
-          "columns": ["audit_id"],
-          "isUnique": false
-        },
-        "site_audit_issues_fingerprint_idx": {
-          "name": "site_audit_issues_fingerprint_idx",
-          "columns": ["audit_id", "fingerprint"],
-          "isUnique": false
-        },
-        "site_audit_issues_uq": {
-          "name": "site_audit_issues_uq",
-          "columns": ["audit_id", "fingerprint"],
-          "isUnique": true
-        },
-        "site_audit_issues_org_idx": {
-          "name": "site_audit_issues_org_idx",
-          "columns": ["org_id"],
-          "isUnique": false
-        },
-        "site_audit_issues_severity_idx": {
-          "name": "site_audit_issues_severity_idx",
-          "columns": ["audit_id", "severity"],
-          "isUnique": false
-        }
-      },
-      "foreignKeys": {
-        "site_audit_issues_org_id_organizations_id_fk": {
-          "name": "site_audit_issues_org_id_organizations_id_fk",
-          "tableFrom": "site_audit_issues",
-          "tableTo": "organizations",
-          "columnsFrom": ["org_id"],
-          "columnsTo": ["id"],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
-        },
-        "site_audit_issues_project_id_projects_id_fk": {
-          "name": "site_audit_issues_project_id_projects_id_fk",
-          "tableFrom": "site_audit_issues",
-          "tableTo": "projects",
-          "columnsFrom": ["project_id"],
-          "columnsTo": ["id"],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
-        },
-        "site_audit_issues_audit_id_site_audit_runs_id_fk": {
-          "name": "site_audit_issues_audit_id_site_audit_runs_id_fk",
-          "tableFrom": "site_audit_issues",
-          "tableTo": "site_audit_runs",
-          "columnsFrom": ["audit_id"],
-          "columnsTo": ["id"],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
-        },
-        "site_audit_issues_page_id_site_audit_pages_id_fk": {
-          "name": "site_audit_issues_page_id_site_audit_pages_id_fk",
-          "tableFrom": "site_audit_issues",
-          "tableTo": "site_audit_pages",
-          "columnsFrom": ["page_id"],
-          "columnsTo": ["id"],
-          "onDelete": "set null",
-          "onUpdate": "no action"
-        }
-      },
-      "compositePrimaryKeys": {},
-      "uniqueConstraints": {},
-      "checkConstraints": {}
-    },
-    "site_audit_links": {
-      "name": "site_audit_links",
-      "columns": {
-        "id": {
-          "name": "id",
-          "type": "text",
-          "primaryKey": true,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "org_id": {
-          "name": "org_id",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "project_id": {
-          "name": "project_id",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "audit_id": {
-          "name": "audit_id",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "source_page_id": {
-          "name": "source_page_id",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "destination_url": {
-          "name": "destination_url",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "destination_page_id": {
-          "name": "destination_page_id",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false
-        },
-        "link_type": {
-          "name": "link_type",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "anchor_text": {
-          "name": "anchor_text",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false
-        },
-        "is_follow": {
-          "name": "is_follow",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false,
-          "default": true
-        },
-        "http_status": {
-          "name": "http_status",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false
-        },
-        "created_at": {
-          "name": "created_at",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        }
-      },
-      "indexes": {
-        "site_audit_links_audit_idx": {
-          "name": "site_audit_links_audit_idx",
-          "columns": ["audit_id"],
-          "isUnique": false
-        },
-        "site_audit_links_source_idx": {
-          "name": "site_audit_links_source_idx",
-          "columns": ["source_page_id"],
-          "isUnique": false
-        },
-        "site_audit_links_dest_idx": {
-          "name": "site_audit_links_dest_idx",
-          "columns": ["audit_id", "destination_url"],
-          "isUnique": false
-        }
-      },
-      "foreignKeys": {
-        "site_audit_links_org_id_organizations_id_fk": {
-          "name": "site_audit_links_org_id_organizations_id_fk",
-          "tableFrom": "site_audit_links",
-          "tableTo": "organizations",
-          "columnsFrom": ["org_id"],
-          "columnsTo": ["id"],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
-        },
-        "site_audit_links_project_id_projects_id_fk": {
-          "name": "site_audit_links_project_id_projects_id_fk",
-          "tableFrom": "site_audit_links",
-          "tableTo": "projects",
-          "columnsFrom": ["project_id"],
-          "columnsTo": ["id"],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
-        },
-        "site_audit_links_audit_id_site_audit_runs_id_fk": {
-          "name": "site_audit_links_audit_id_site_audit_runs_id_fk",
-          "tableFrom": "site_audit_links",
-          "tableTo": "site_audit_runs",
-          "columnsFrom": ["audit_id"],
-          "columnsTo": ["id"],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
-        },
-        "site_audit_links_source_page_id_site_audit_pages_id_fk": {
-          "name": "site_audit_links_source_page_id_site_audit_pages_id_fk",
-          "tableFrom": "site_audit_links",
-          "tableTo": "site_audit_pages",
-          "columnsFrom": ["source_page_id"],
-          "columnsTo": ["id"],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
-        },
-        "site_audit_links_destination_page_id_site_audit_pages_id_fk": {
-          "name": "site_audit_links_destination_page_id_site_audit_pages_id_fk",
-          "tableFrom": "site_audit_links",
-          "tableTo": "site_audit_pages",
-          "columnsFrom": ["destination_page_id"],
-          "columnsTo": ["id"],
-          "onDelete": "set null",
-          "onUpdate": "no action"
-        }
-      },
-      "compositePrimaryKeys": {},
-      "uniqueConstraints": {},
-      "checkConstraints": {}
-    },
-    "site_audit_pages": {
-      "name": "site_audit_pages",
-      "columns": {
-        "id": {
-          "name": "id",
-          "type": "text",
-          "primaryKey": true,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "org_id": {
-          "name": "org_id",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "project_id": {
-          "name": "project_id",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "audit_id": {
-          "name": "audit_id",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "url": {
-          "name": "url",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "normalized_url": {
-          "name": "normalized_url",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "parent_url": {
-          "name": "parent_url",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false
-        },
-        "canonical_url": {
-          "name": "canonical_url",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false
-        },
-        "http_status": {
-          "name": "http_status",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false
-        },
-        "content_type": {
-          "name": "content_type",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false
-        },
-        "title": {
-          "name": "title",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false
-        },
-        "meta_description": {
-          "name": "meta_description",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false
-        },
-        "h1": {
-          "name": "h1",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false
-        },
-        "robots_directives": {
-          "name": "robots_directives",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false,
-          "default": "'null'"
-        },
-        "word_count": {
-          "name": "word_count",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false
-        },
-        "response_time_ms": {
-          "name": "response_time_ms",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false
-        },
-        "content_size": {
-          "name": "content_size",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false
-        },
-        "crawl_depth": {
-          "name": "crawl_depth",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false
-        },
-        "is_indexable": {
-          "name": "is_indexable",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false
-        },
-        "discovered_from": {
-          "name": "discovered_from",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false
-        },
-        "crawled_at": {
-          "name": "crawled_at",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false
-        }
-      },
-      "indexes": {
-        "site_audit_pages_audit_idx": {
-          "name": "site_audit_pages_audit_idx",
-          "columns": ["audit_id"],
-          "isUnique": false
-        },
-        "site_audit_pages_url_idx": {
-          "name": "site_audit_pages_url_idx",
-          "columns": ["audit_id", "normalized_url"],
-          "isUnique": false
-        },
-        "site_audit_pages_org_idx": {
-          "name": "site_audit_pages_org_idx",
-          "columns": ["org_id"],
-          "isUnique": false
-        },
-        "site_audit_pages_audit_url_uq": {
-          "name": "site_audit_pages_audit_url_uq",
-          "columns": ["audit_id", "normalized_url"],
-          "isUnique": true
-        }
-      },
-      "foreignKeys": {
-        "site_audit_pages_org_id_organizations_id_fk": {
-          "name": "site_audit_pages_org_id_organizations_id_fk",
-          "tableFrom": "site_audit_pages",
-          "tableTo": "organizations",
-          "columnsFrom": ["org_id"],
-          "columnsTo": ["id"],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
-        },
-        "site_audit_pages_project_id_projects_id_fk": {
-          "name": "site_audit_pages_project_id_projects_id_fk",
-          "tableFrom": "site_audit_pages",
-          "tableTo": "projects",
-          "columnsFrom": ["project_id"],
-          "columnsTo": ["id"],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
-        },
-        "site_audit_pages_audit_id_site_audit_runs_id_fk": {
-          "name": "site_audit_pages_audit_id_site_audit_runs_id_fk",
-          "tableFrom": "site_audit_pages",
-          "tableTo": "site_audit_runs",
-          "columnsFrom": ["audit_id"],
-          "columnsTo": ["id"],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
-        }
-      },
-      "compositePrimaryKeys": {},
-      "uniqueConstraints": {},
-      "checkConstraints": {}
-    },
-    "site_audit_reports": {
-      "name": "site_audit_reports",
-      "columns": {
-        "id": {
-          "name": "id",
-          "type": "text",
-          "primaryKey": true,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "org_id": {
-          "name": "org_id",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "project_id": {
-          "name": "project_id",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "audit_id": {
-          "name": "audit_id",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "report_format": {
-          "name": "report_format",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "storage_key": {
-          "name": "storage_key",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false
-        },
-        "file_size": {
-          "name": "file_size",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false
-        },
-        "status": {
-          "name": "status",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false,
-          "default": "'pending'"
-        },
-        "generated_at": {
-          "name": "generated_at",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false
-        },
-        "expires_at": {
-          "name": "expires_at",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false
-        },
-        "created_at": {
-          "name": "created_at",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        }
-      },
-      "indexes": {
-        "site_audit_reports_audit_idx": {
-          "name": "site_audit_reports_audit_idx",
-          "columns": ["audit_id"],
-          "isUnique": false
-        },
-        "site_audit_reports_org_idx": {
-          "name": "site_audit_reports_org_idx",
-          "columns": ["org_id", "created_at"],
-          "isUnique": false
-        }
-      },
-      "foreignKeys": {
-        "site_audit_reports_org_id_organizations_id_fk": {
-          "name": "site_audit_reports_org_id_organizations_id_fk",
-          "tableFrom": "site_audit_reports",
-          "tableTo": "organizations",
-          "columnsFrom": ["org_id"],
-          "columnsTo": ["id"],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
-        },
-        "site_audit_reports_project_id_projects_id_fk": {
-          "name": "site_audit_reports_project_id_projects_id_fk",
-          "tableFrom": "site_audit_reports",
-          "tableTo": "projects",
-          "columnsFrom": ["project_id"],
-          "columnsTo": ["id"],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
-        },
-        "site_audit_reports_audit_id_site_audit_runs_id_fk": {
-          "name": "site_audit_reports_audit_id_site_audit_runs_id_fk",
-          "tableFrom": "site_audit_reports",
-          "tableTo": "site_audit_runs",
-          "columnsFrom": ["audit_id"],
-          "columnsTo": ["id"],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
-        }
-      },
-      "compositePrimaryKeys": {},
-      "uniqueConstraints": {},
-      "checkConstraints": {}
-    },
-    "site_audit_runs": {
-      "name": "site_audit_runs",
-      "columns": {
-        "id": {
-          "name": "id",
-          "type": "text",
-          "primaryKey": true,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "org_id": {
-          "name": "org_id",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "project_id": {
-          "name": "project_id",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "config_id": {
-          "name": "config_id",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "status": {
-          "name": "status",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false,
-          "default": "'pending'"
-        },
-        "started_at": {
-          "name": "started_at",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false
-        },
-        "completed_at": {
-          "name": "completed_at",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false
-        },
-        "discovered_pages": {
-          "name": "discovered_pages",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false,
-          "default": 0
-        },
-        "crawled_pages": {
-          "name": "crawled_pages",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false,
-          "default": 0
-        },
-        "failed_pages": {
-          "name": "failed_pages",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false,
-          "default": 0
-        },
-        "total_issues": {
-          "name": "total_issues",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false,
-          "default": 0
-        },
-        "critical_issues": {
-          "name": "critical_issues",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false,
-          "default": 0
-        },
-        "high_issues": {
-          "name": "high_issues",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false,
-          "default": 0
-        },
-        "medium_issues": {
-          "name": "medium_issues",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false,
-          "default": 0
-        },
-        "low_issues": {
-          "name": "low_issues",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false,
-          "default": 0
-        },
-        "duration_ms": {
-          "name": "duration_ms",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false
-        },
-        "error_message": {
-          "name": "error_message",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false
-        },
-        "created_at": {
-          "name": "created_at",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        }
-      },
-      "indexes": {
-        "site_audit_runs_org_idx": {
-          "name": "site_audit_runs_org_idx",
-          "columns": ["org_id", "created_at"],
-          "isUnique": false
-        },
-        "site_audit_runs_config_idx": {
-          "name": "site_audit_runs_config_idx",
-          "columns": ["config_id", "created_at"],
-          "isUnique": false
-        },
-        "site_audit_runs_status_idx": {
-          "name": "site_audit_runs_status_idx",
-          "columns": ["status"],
-          "isUnique": false
-        }
-      },
-      "foreignKeys": {
-        "site_audit_runs_org_id_organizations_id_fk": {
-          "name": "site_audit_runs_org_id_organizations_id_fk",
-          "tableFrom": "site_audit_runs",
-          "tableTo": "organizations",
-          "columnsFrom": ["org_id"],
-          "columnsTo": ["id"],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
-        },
-        "site_audit_runs_project_id_projects_id_fk": {
-          "name": "site_audit_runs_project_id_projects_id_fk",
-          "tableFrom": "site_audit_runs",
-          "tableTo": "projects",
-          "columnsFrom": ["project_id"],
-          "columnsTo": ["id"],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
-        },
-        "site_audit_runs_config_id_site_audit_configs_id_fk": {
-          "name": "site_audit_runs_config_id_site_audit_configs_id_fk",
-          "tableFrom": "site_audit_runs",
-          "tableTo": "site_audit_configs",
-          "columnsFrom": ["config_id"],
-          "columnsTo": ["id"],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
-        }
-      },
-      "compositePrimaryKeys": {},
-      "uniqueConstraints": {},
-      "checkConstraints": {}
-    },
-    "site_audit_sitemaps": {
-      "name": "site_audit_sitemaps",
-      "columns": {
-        "id": {
-          "name": "id",
-          "type": "text",
-          "primaryKey": true,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "org_id": {
-          "name": "org_id",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "project_id": {
-          "name": "project_id",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "audit_id": {
-          "name": "audit_id",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "sitemap_url": {
-          "name": "sitemap_url",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "sitemap_type": {
-          "name": "sitemap_type",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false,
-          "default": "'unknown'"
-        },
-        "status": {
-          "name": "status",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false,
-          "default": "'ok'"
-        },
-        "discovered_urls": {
-          "name": "discovered_urls",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false,
-          "default": 0
-        },
-        "valid_urls": {
-          "name": "valid_urls",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false,
-          "default": 0
-        },
-        "error_message": {
-          "name": "error_message",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false
-        },
-        "retrieved_at": {
-          "name": "retrieved_at",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        }
-      },
-      "indexes": {
-        "site_audit_sitemaps_audit_idx": {
-          "name": "site_audit_sitemaps_audit_idx",
-          "columns": ["audit_id"],
-          "isUnique": false
-        },
-        "site_audit_sitemaps_org_idx": {
-          "name": "site_audit_sitemaps_org_idx",
-          "columns": ["org_id"],
-          "isUnique": false
-        }
-      },
-      "foreignKeys": {
-        "site_audit_sitemaps_org_id_organizations_id_fk": {
-          "name": "site_audit_sitemaps_org_id_organizations_id_fk",
-          "tableFrom": "site_audit_sitemaps",
-          "tableTo": "organizations",
-          "columnsFrom": ["org_id"],
-          "columnsTo": ["id"],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
-        },
-        "site_audit_sitemaps_project_id_projects_id_fk": {
-          "name": "site_audit_sitemaps_project_id_projects_id_fk",
-          "tableFrom": "site_audit_sitemaps",
-          "tableTo": "projects",
-          "columnsFrom": ["project_id"],
-          "columnsTo": ["id"],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
-        },
-        "site_audit_sitemaps_audit_id_site_audit_runs_id_fk": {
-          "name": "site_audit_sitemaps_audit_id_site_audit_runs_id_fk",
-          "tableFrom": "site_audit_sitemaps",
-          "tableTo": "site_audit_runs",
-          "columnsFrom": ["audit_id"],
           "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"

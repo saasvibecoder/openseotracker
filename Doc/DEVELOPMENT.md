@@ -56,6 +56,9 @@ server picks 4322 — stop the old one with `pnpm exec astro dev stop`.
 - `tests/integration/**` — real D1 via a node:sqlite adapter + SQL seed helper
   (`tests/helpers/`); auth flows, org/project management, the 10 cross-tenant
   isolation scenarios, job lifecycle, shared-service proofs, Phase 2 keyword
+  research, Phase 3 rank tracking (checks, scheduling, alerts, exports), and
+  Phase 4 competitor analysis (discovery, comparison, gap, historical,
+  exports, queue idempotency).
   research, Phase 3 rank tracking (checks, scheduling, alerts, exports), the
   Phase 5 site-audit pipeline (crawl/analyze/aggregate on a fake fetcher,
   tamper-proof payloads, resume/cancel, exports, tenant isolation), and Phase 6

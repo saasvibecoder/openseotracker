@@ -258,3 +258,233 @@ export function serpRequest(input: SerpResearchInput): Record<string, unknown> {
     depth: input.depth,
   };
 }
+
+// ---------------------------------------------------------------------------
+// Competitor analysis (Phase 4) — Labs request builders + normalizers
+// ---------------------------------------------------------------------------
+
+import {
+  competitorsDomainItemSchema,
+  domainIntersectionItemSchema,
+  domainRankOverviewResultSchema,
+  historicalRankOverviewItemSchema,
+  labsMetricsSchema,
+  rankedKeywordsItemSchema,
+  serpCompetitorsItemSchema,
+} from './schemas';
+import type {
+  CompetitorDiscoveryInput,
+  LabsDomainIntersectionInput,
+  DomainOverviewInput,
+  NormalizedCompetitor,
+  NormalizedDomainOverview,
+  NormalizedHistoricalOverviewPoint,
+  NormalizedIntersectionKeyword,
+  NormalizedRankedKeyword,
+  ProviderDomainMetrics,
+  ProviderPositionDistribution,
+  RankedKeywordsInput,
+  SerpCompetitorsInput,
+} from '../types';
+
+export function competitorsRequest(input: CompetitorDiscoveryInput): Record<string, unknown> {
+  return {
+    target: input.targetDomain,
+    location_code: input.locationCode,
+    language_code: input.languageCode,
+    limit: input.limit,
+    ...(input.excludeDomains && input.excludeDomains.length > 0
+      ? { exclude_domains: input.excludeDomains }
+      : {}),
+  };
+}
+
+export function rankedKeywordsRequest(input: RankedKeywordsInput): Record<string, unknown> {
+  const filters: unknown[] = [];
+  if (input.maxRank !== undefined) filters.push(['metrics.organic.position', '<=', input.maxRank]);
+  if (input.minSearchVolume !== undefined) {
+    filters.push(['keyword_info.search_volume', '>=', input.minSearchVolume]);
+  }
+  return {
+    target: input.targetDomain,
+    location_code: input.locationCode,
+    language_code: input.languageCode,
+    limit: input.limit,
+    offset: input.offset,
+    ...(filters.length > 0 ? { filters } : {}),
+  };
+}
+
+export function labsDomainIntersectionRequest(
+  input: LabsDomainIntersectionInput,
+): Record<string, unknown> {
+  return {
+    target_1: {
+      target: input.targetDomain,
+      location_code: input.locationCode,
+      language_code: input.languageCode,
+    },
+    target_2: {
+      target: input.competitorDomain,
+      location_code: input.locationCode,
+      language_code: input.languageCode,
+    },
+    limit: input.limit,
+    offset: input.offset,
+  };
+}
+
+export function domainRankOverviewRequest(input: DomainOverviewInput): Record<string, unknown> {
+  return {
+    target: input.targetDomain,
+    location_code: input.locationCode,
+    language_code: input.languageCode,
+  };
+}
+
+export function serpCompetitorsRequest(input: SerpCompetitorsInput): Record<string, unknown> {
+  return {
+    keyword: input.keyword,
+    location_code: input.locationCode,
+    language_code: input.languageCode,
+    limit: input.limit,
+  };
+}
+
+const positionDistributionKeys = {
+  pos_1: 'pos1',
+  pos_2_3: 'pos2to3',
+  pos_4_10: 'pos4to10',
+  pos_11_20: 'pos11to20',
+  pos_21_30: 'pos21to30',
+  pos_31_40: 'pos31to40',
+  pos_41_51: 'pos41to51',
+  pos_51_60: 'pos51to60',
+  pos_61_70: 'pos61to70',
+  pos_71_80: 'pos71to80',
+  pos_81_90: 'pos81to90',
+  pos_91_100: 'pos91to100',
+} as const;
+
+export function normalizeLabsMetrics(raw: unknown): ProviderDomainMetrics | null {
+  const parsed = labsMetricsSchema.safeParse(raw);
+  if (!parsed.success || !parsed.data) return null;
+  const organic = parsed.data.organic ?? {};
+  const paid = parsed.data.paid ?? {};
+  const distribution: Partial<ProviderPositionDistribution> = {};
+  for (const [snake, camel] of Object.entries(positionDistributionKeys)) {
+    const value = organic[snake as keyof typeof organic];
+    if (value !== undefined && value !== null) {
+      distribution[camel as keyof ProviderPositionDistribution] = value;
+    }
+  }
+  const hasDistribution = Object.keys(distribution).length > 0;
+  return {
+    organicKeywordCount: organic.count ?? null,
+    organicEstimatedTraffic: organic.etv ?? null,
+    organicDistribution: hasDistribution ? (distribution as ProviderPositionDistribution) : null,
+    paidKeywordCount: paid.count ?? null,
+    paidEstimatedTraffic: paid.etv ?? null,
+    paidTrafficCost: paid.cost ?? null,
+  };
+}
+
+export function normalizeCompetitorItem(
+  raw: unknown,
+  provider: string,
+  retrievedAt: number,
+): NormalizedCompetitor | null {
+  const parsed = competitorsDomainItemSchema.safeParse(raw);
+  if (!parsed.success) return null;
+  return {
+    domain: parsed.data.domain,
+    metrics: normalizeLabsMetrics(parsed.data.metrics),
+    retrievedAt,
+  };
+}
+
+function firstIntent(
+  info: { main_intent?: string | null | undefined } | null | undefined,
+): string | null {
+  return info?.main_intent ?? null;
+}
+
+export function normalizeRankedKeywordItem(
+  raw: unknown,
+  retrievedAt: number,
+): NormalizedRankedKeyword | null {
+  const parsed = rankedKeywordsItemSchema.safeParse(raw);
+  if (!parsed.success) return null;
+  const info = parsed.data.keyword_info ?? {};
+  const organic = parsed.data.metrics?.organic ?? {};
+  return {
+    keyword: parsed.data.keyword,
+    position: organic.position ?? null,
+    rankingUrl: organic.url ?? null,
+    searchVolume: info.search_volume ?? null,
+    cpc: info.cpc ?? null,
+    competition: info.competition ?? null,
+    competitionLevel: info.competition_level ?? null,
+    searchIntent: firstIntent(parsed.data.search_intent_info),
+    estimatedTraffic: organic.etv ?? null,
+    retrievedAt,
+  };
+}
+
+export function normalizeIntersectionItem(
+  raw: unknown,
+  retrievedAt: number,
+): NormalizedIntersectionKeyword | null {
+  const parsed = domainIntersectionItemSchema.safeParse(raw);
+  if (!parsed.success) return null;
+  const info = parsed.data.keyword_info ?? {};
+  return {
+    keyword: parsed.data.keyword,
+    targetPosition: parsed.data.metrics_1?.organic?.position ?? null,
+    targetUrl: parsed.data.metrics_1?.organic?.url ?? null,
+    competitorPosition: parsed.data.metrics_2?.organic?.position ?? null,
+    competitorUrl: parsed.data.metrics_2?.organic?.url ?? null,
+    searchVolume: info.search_volume ?? null,
+    cpc: info.cpc ?? null,
+    searchIntent: firstIntent(parsed.data.search_intent_info),
+    retrievedAt,
+  };
+}
+
+export function normalizeDomainOverview(
+  raw: unknown,
+  retrievedAt: number,
+): NormalizedDomainOverview {
+  const parsed = domainRankOverviewResultSchema.safeParse(raw);
+  return {
+    metrics: parsed.success ? normalizeLabsMetrics(parsed.data.metrics) : null,
+    retrievedAt,
+  };
+}
+
+export function normalizeHistoricalItem(raw: unknown): NormalizedHistoricalOverviewPoint | null {
+  const parsed = historicalRankOverviewItemSchema.safeParse(raw);
+  if (!parsed.success) return null;
+  return {
+    year: parsed.data.year,
+    month: parsed.data.month,
+    metrics: normalizeLabsMetrics(parsed.data.metrics),
+  };
+}
+
+export function normalizeSerpCompetitorItem(
+  raw: unknown,
+  retrievedAt: number,
+): NormalizedCompetitor | null {
+  const parsed = serpCompetitorsItemSchema.safeParse(raw);
+  if (!parsed.success) return null;
+  return {
+    domain: parsed.data.domain,
+    metrics: normalizeLabsMetrics(parsed.data.metrics),
+    retrievedAt,
+  };
+}
+
+export function parseItems<T>(items: unknown[], parse: (raw: unknown) => T | null): T[] {
+  return items.map(parse).filter((v): v is T => v !== null);
+}

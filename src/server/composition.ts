@@ -35,6 +35,30 @@ import {
   TrackedKeywordService,
 } from '@/server/application/rank-tracking-service';
 import {
+  CompetitorConfigService,
+  CompetitorDomainService,
+  CompetitorOpportunityService,
+  CompetitorRunLauncher,
+  CompetitorRunService,
+} from '@/server/application/competitor-analysis-service';
+import {
+  CompetitorExportDownloadService,
+  registerCompetitorAnalysisExecutors,
+} from '@/server/application/competitor-analysis-jobs';
+import {
+  AnalysisRunRepository,
+  CompetitorConfigRepository,
+  CompetitorDomainRepository,
+  CompetitorExportRepository,
+  DiscoveryResultRepository,
+  DiscoveryRunRepository,
+  DomainSnapshotRepository,
+  GapRepository,
+  KeywordSnapshotRepository,
+  OpportunityRepository,
+} from '@/server/infrastructure/db/competitor-analysis-repository';
+import type { CompetitorAnalysisProvider } from '@/server/providers/types';
+import {
   registerAiVisibilityExecutor,
   registerBacklinkExecutors,
   registerRankCheckExecutor,
@@ -135,6 +159,7 @@ import {
 import { DataForSEOProvider } from '@/server/providers/dataforseo/provider';
 import type { BacklinksProvider, KeywordResearchProvider } from '@/server/providers/types';
 import { registerAllExecutors } from '@/server/jobs/executors';
+import { KvCache } from '@/server/infrastructure/cache';
 import { KvRateLimiter } from '@/server/security/rate-limit';
 import { R2Storage } from '@/server/infrastructure/storage';
 import type { RuntimeEnv } from '@/lib/env';
@@ -166,6 +191,12 @@ export interface Services {
   rankCompetitors: CompetitorService;
   rankAlerts: RankAlertService;
   rankExports: RankExportService;
+  competitorConfigs: CompetitorConfigService;
+  competitorDomains: CompetitorDomainService;
+  competitorLauncher: CompetitorRunLauncher;
+  competitorRuns: CompetitorRunService;
+  competitorOpportunities: CompetitorOpportunityService;
+  competitorExportDownload: CompetitorExportDownloadService;
   siteAuditConfigs: SiteAuditConfigService;
   siteAuditRuns: SiteAuditRunService;
   siteAuditQueries: SiteAuditQueryService;
@@ -555,6 +586,58 @@ export function buildServices(env: RuntimeEnv, queue: Queue): Services {
 
   const mcp = new McpService(new McpApiKeyRepository(db), aiRunRepo);
 
+  // --- Phase 4: competitor analysis (DataForSEO Labs) ------------------------
+  const competitorProvider: CompetitorAnalysisProvider | null = provider
+    ? (provider as unknown as CompetitorAnalysisProvider)
+    : null;
+  const competitorDeps = {
+    provider: competitorProvider,
+    configs: new CompetitorConfigRepository(db),
+    domains: new CompetitorDomainRepository(db),
+    discoveryRuns: new DiscoveryRunRepository(db),
+    discoveryResults: new DiscoveryResultRepository(db),
+    domainSnapshots: new DomainSnapshotRepository(db),
+    keywordSnapshots: new KeywordSnapshotRepository(db),
+    runs: new AnalysisRunRepository(db),
+    gaps: new GapRepository(db),
+    opportunities: new OpportunityRepository(db),
+    exports: new CompetitorExportRepository(db),
+    usage: providerUsage,
+    cache: new KvCache(env.CACHE),
+    storage,
+  };
+  registerCompetitorAnalysisExecutors(jobs, competitorDeps);
+
+  const competitorConfigs = new CompetitorConfigService(competitorDeps.configs, projects);
+  const competitorDomains = new CompetitorDomainService(
+    competitorDeps.configs,
+    competitorDeps.domains,
+    competitorDeps.discoveryResults,
+    projects,
+  );
+  const competitorLauncher = new CompetitorRunLauncher(
+    competitorDeps.configs,
+    competitorDeps.domains,
+    competitorDeps.runs,
+    competitorDeps.discoveryRuns,
+    competitorDeps.exports,
+    jobs,
+    projects,
+  );
+  const competitorRuns = new CompetitorRunService(
+    competitorDeps.configs,
+    competitorDeps.runs,
+    competitorDeps.discoveryRuns,
+    competitorDeps.discoveryResults,
+    competitorDeps.domainSnapshots,
+    competitorDeps.gaps,
+  );
+  const competitorOpportunities = new CompetitorOpportunityService(
+    competitorDeps.configs,
+    competitorDeps.opportunities,
+  );
+  const competitorExportDownload = new CompetitorExportDownloadService(competitorDeps);
+
   return {
     audit,
     auditEvents,
@@ -576,6 +659,12 @@ export function buildServices(env: RuntimeEnv, queue: Queue): Services {
     rankCompetitors,
     rankAlerts,
     rankExports,
+    competitorConfigs,
+    competitorDomains,
+    competitorLauncher,
+    competitorRuns,
+    competitorOpportunities,
+    competitorExportDownload,
     siteAuditConfigs,
     siteAuditRuns,
     siteAuditQueries,

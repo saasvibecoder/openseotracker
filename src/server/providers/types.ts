@@ -387,3 +387,136 @@ export interface BacklinksProvider {
   getBacklinkTimeseries(input: BacklinkTimeseriesInput): Promise<NormalizedTimeseriesPoint[]>;
   getNewLostBacklinkTimeseries(input: BacklinkTimeseriesInput): Promise<NormalizedNewLostPoint[]>;
 }
+
+// Competitor analysis (Phase 4) — DataForSEO Labs
+// ---------------------------------------------------------------------------
+
+/** Full organic/paid ranking-position distribution buckets (Labs endpoints). */
+export interface ProviderPositionDistribution {
+  pos1: number | null;
+  pos2to3: number | null;
+  pos4to10: number | null;
+  pos11to20: number | null;
+  pos21to30: number | null;
+  pos31to40: number | null;
+  pos41to51: number | null;
+  pos51to60: number | null;
+  pos61to70: number | null;
+  pos71to80: number | null;
+  pos81to90: number | null;
+  pos91to100: number | null;
+}
+
+/** Domain-level organic/paid metrics as reported by DataForSEO Labs. */
+export interface ProviderDomainMetrics {
+  organicKeywordCount: number | null;
+  /** Provider "etv" — estimated organic traffic value, NOT real visits. */
+  organicEstimatedTraffic: number | null;
+  organicDistribution: ProviderPositionDistribution | null;
+  paidKeywordCount: number | null;
+  paidEstimatedTraffic: number | null;
+  paidTrafficCost: number | null;
+}
+
+export interface CompetitorDiscoveryInput {
+  targetDomain: string;
+  locationCode: number;
+  languageCode: string;
+  limit: number;
+  excludeDomains?: string[];
+}
+
+export interface NormalizedCompetitor {
+  domain: string;
+  metrics: ProviderDomainMetrics | null;
+  retrievedAt: number;
+}
+
+export interface RankedKeywordsInput {
+  targetDomain: string;
+  locationCode: number;
+  languageCode: string;
+  limit: number;
+  offset: number;
+  /** Only return keywords ranking at or above this position (1-based). */
+  maxRank?: number;
+  minSearchVolume?: number;
+}
+
+export interface NormalizedRankedKeyword {
+  keyword: string;
+  position: number | null;
+  rankingUrl: string | null;
+  searchVolume: number | null;
+  cpc: number | null;
+  competition: number | null;
+  competitionLevel: string | null;
+  searchIntent: string | null;
+  estimatedTraffic: number | null;
+  retrievedAt: number;
+}
+
+export interface LabsDomainIntersectionInput {
+  targetDomain: string;
+  competitorDomain: string;
+  locationCode: number;
+  languageCode: string;
+  limit: number;
+  offset: number;
+}
+
+export interface NormalizedIntersectionKeyword {
+  keyword: string;
+  targetPosition: number | null;
+  targetUrl: string | null;
+  competitorPosition: number | null;
+  competitorUrl: string | null;
+  searchVolume: number | null;
+  cpc: number | null;
+  searchIntent: string | null;
+  retrievedAt: number;
+}
+
+export interface DomainOverviewInput {
+  targetDomain: string;
+  locationCode: number;
+  languageCode: string;
+}
+
+export interface NormalizedDomainOverview {
+  metrics: ProviderDomainMetrics | null;
+  retrievedAt: number;
+}
+
+export interface NormalizedHistoricalOverviewPoint {
+  year: number;
+  month: number;
+  metrics: ProviderDomainMetrics | null;
+}
+
+export interface SerpCompetitorsInput {
+  keyword: string;
+  locationCode: number;
+  languageCode: string;
+  limit: number;
+}
+
+/**
+ * Competitor analysis provider surface (DataForSEO Labs). Separate from
+ * `KeywordResearchProvider` but implemented by the same adapter and sharing
+ * its HTTP client, auth, retries and usage tracking.
+ */
+export interface CompetitorAnalysisProvider {
+  readonly name: string;
+  takeLastUsage?(): ProviderUsageInfo | null;
+  discoverCompetitors(input: CompetitorDiscoveryInput): Promise<NormalizedCompetitor[]>;
+  getRankedKeywords(input: RankedKeywordsInput): Promise<NormalizedRankedKeyword[]>;
+  getLabsDomainIntersection(
+    input: LabsDomainIntersectionInput,
+  ): Promise<NormalizedIntersectionKeyword[]>;
+  getDomainRankOverview(input: DomainOverviewInput): Promise<NormalizedDomainOverview>;
+  getHistoricalRankOverview(
+    input: DomainOverviewInput,
+  ): Promise<NormalizedHistoricalOverviewPoint[]>;
+  getSerpCompetitors(input: SerpCompetitorsInput): Promise<NormalizedCompetitor[]>;
+}
