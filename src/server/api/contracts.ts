@@ -168,3 +168,104 @@ export type RunKeywordMetricsRequest = z.infer<typeof runKeywordMetricsRequest>;
 export type RunSerpResearchRequest = z.infer<typeof runSerpResearchRequest>;
 export type CreateResearchExportRequest = z.infer<typeof createResearchExportRequest>;
 export type ProviderTestRequest = z.infer<typeof providerTestRequest>;
+
+// ---------------------------------------------------------------------------
+// Rank tracking (Phase 3)
+// ---------------------------------------------------------------------------
+
+export const createRankConfigRequest = z.object({
+  orgId: z.string().min(1),
+  projectId: z.string().min(1),
+  name: z.string().min(1).max(120),
+  targetDomain: z.string().min(3).max(253),
+  locationCode: z.number().int(),
+  languageCode: z.string().min(2).max(12),
+  deviceType: z.enum(['desktop', 'mobile']).default('desktop'),
+  frequency: z.enum(['daily', 'weekly']).default('daily'),
+  observationDepth: z.number().int().min(10).max(700).default(100),
+});
+
+export const updateRankConfigRequest = z
+  .object({
+    name: z.string().min(1).max(120).optional(),
+    targetDomain: z.string().min(3).max(253).optional(),
+    locationCode: z.number().int().optional(),
+    languageCode: z.string().min(2).max(12).optional(),
+    deviceType: z.enum(['desktop', 'mobile']).optional(),
+    frequency: z.enum(['daily', 'weekly']).optional(),
+    observationDepth: z.number().int().min(10).max(700).optional(),
+    status: z.enum(['active', 'paused']).optional(),
+  })
+  .refine((v) => Object.keys(v).length > 0, { message: 'At least one field is required' });
+
+export const addRankKeywordsRequest = z.object({
+  orgId: z.string().min(1),
+  keywords: z.array(z.string().min(1).max(200)).min(1).max(1000),
+  tags: z.array(z.string().min(1).max(50)).max(20).default([]),
+  sourceResearchId: z.string().min(1).nullish(),
+});
+
+export const importRankKeywordsRequest = z.object({
+  orgId: z.string().min(1),
+  researchId: z.string().min(1),
+  limit: z.number().int().min(1).max(1000).default(100),
+});
+
+export const rankKeywordStatusRequest = z.object({
+  orgId: z.string().min(1),
+  status: z.enum(['active', 'paused']),
+});
+
+export const runRankCheckRequest = z.object({
+  orgId: z.string().min(1),
+  keywordId: z.string().min(1),
+});
+
+export const addRankCompetitorRequest = z.object({
+  orgId: z.string().min(1),
+  domain: z.string().min(3).max(253),
+  displayName: z.string().min(1).max(120).nullish(),
+});
+
+export const createRankAlertRuleRequest = z.object({
+  orgId: z.string().min(1),
+  trackingConfigId: z.string().min(1),
+  trackedKeywordId: z.string().min(1).nullish(),
+  alertType: z.enum([
+    'position_gained',
+    'position_lost',
+    'entered_top_3',
+    'entered_top_10',
+    'dropped_out_top_10',
+    'domain_not_found',
+    'competitor_overtook',
+  ]),
+  threshold: z.number().int().min(1).max(100).nullish(),
+});
+
+export const updateRankAlertRuleRequest = z
+  .object({
+    orgId: z.string().min(1),
+    enabled: z.boolean().optional(),
+    threshold: z.number().int().min(1).max(100).nullish(),
+  })
+  .refine((v) => Object.keys(v).length > 1, { message: 'At least one field is required' });
+
+export const rankAlertActionRequest = z.object({
+  orgId: z.string().min(1),
+});
+
+export const createRankExportRequest = z.object({
+  orgId: z.string().min(1),
+  trackingConfigId: z.string().min(1),
+});
+
+export type CreateRankConfigRequest = z.infer<typeof createRankConfigRequest>;
+export type UpdateRankConfigRequest = z.infer<typeof updateRankConfigRequest>;
+export type AddRankKeywordsRequest = z.infer<typeof addRankKeywordsRequest>;
+export type ImportRankKeywordsRequest = z.infer<typeof importRankKeywordsRequest>;
+export type RunRankCheckRequest = z.infer<typeof runRankCheckRequest>;
+export type AddRankCompetitorRequest = z.infer<typeof addRankCompetitorRequest>;
+export type CreateRankAlertRuleRequest = z.infer<typeof createRankAlertRuleRequest>;
+export type UpdateRankAlertRuleRequest = z.infer<typeof updateRankAlertRuleRequest>;
+export type CreateRankExportRequest = z.infer<typeof createRankExportRequest>;

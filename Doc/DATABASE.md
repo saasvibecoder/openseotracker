@@ -123,6 +123,38 @@ Added by `0002_cultured_shadowcat.sql` (verified against local D1):
 All rows are organization-scoped with FKs to `organizations` (cascade delete)
 and indexed for the org-scoped queries the repositories issue.
 
+## Phase 3 tables (rank tracking)
+
+Added by `0003_chilly_thunderbolt.sql` (verified against local D1):
+
+- `rank_tracking_configs` — one tracking configuration: org/project/user,
+  `name`, `target_domain` (normalized), `location_code`/`location_name`/
+  `language_code`, `device_type` (desktop|mobile), `frequency`
+  (daily|weekly), `observation_depth` (10–700), `status` (active|paused),
+  `next_run_at`.
+- `tracked_keywords` — keywords per config; UNIQUE
+  `(tracking_config_id, normalized_keyword)` makes adds idempotent; optional
+  `source_research_id` links Phase 2 imports; tags as JSON.
+- `rank_snapshots` — immutable per-check observations: `found` (0/1),
+  `position` (nullable — never 0), `ranking_url`/`ranking_domain`,
+  `observation_depth`, device/location/language, provider id + reported cost,
+  `status` (success|error) + `error_code`. Indexed by
+  `(tracked_keyword_id, observed_at)` for history and
+  `(tracking_config_id, observed_at)` for latest-position maps.
+- `rank_serp_items` — normalized organic items per snapshot; UNIQUE
+  `(rank_snapshot_id, position)` makes persistence idempotent.
+- `tracked_competitors` — UNIQUE `(tracking_config_id, domain)`.
+- `rank_alert_rules` / `rank_alert_events` — rules per config (7 alert types,
+  optional per-keyword scope, threshold) and fired events; UNIQUE
+  `(alert_rule_id, tracked_keyword_id, rank_snapshot_id, event_type)` makes
+  alert evaluation dedup-safe across retries.
+- `rank_tracking_schedules` — cron bookkeeping; UNIQUE `tracking_config_id`,
+  due index `(status, next_run_at)`.
+- `rank_exports` — CSV export metadata (separate from Phase 2
+  `research_exports`, which has a hard FK to `keyword_researches`).
+
+All rows are organization-scoped with FKs to `organizations` (cascade delete).
+
 ## Migrations
 
 ```bash

@@ -9,7 +9,7 @@ This document covers the schema, cost semantics, and reporting.
 | ----------------- | ------------------------------------------------------------------------------------------------------------------ |
 | `provider`        | Always `dataforseo` (for now)                                                                                      |
 | `endpoint`        | API path actually called (e.g. `/dataforseo_labs/google/keyword_suggestions/live`)                                 |
-| `operation_type`  | Research type that triggered the call (`suggestions` / `metrics` / `serp`)                                         |
+| `operation_type`  | `suggestions` / `metrics` / `serp` (Phase 2) or `rank_check` (Phase 3 rank tracking)                               |
 | `requested_count` | Keywords requested (1 for SERP)                                                                                    |
 | `returned_count`  | Normalized results returned (success only)                                                                         |
 | `provider_cost`   | **Provider-reported** cost, stored as text decimal; `null` when the provider did not report one or the call failed |

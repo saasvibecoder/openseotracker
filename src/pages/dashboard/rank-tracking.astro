@@ -1,0 +1,35 @@
+---
+import AppLayout from '@/layouts/AppLayout.astro';
+import RankTracking from '@/components/react/RankTracking';
+
+const principal = Astro.locals.principal;
+if (!principal) return Astro.redirect('/login?next=/dashboard/rank-tracking');
+
+const user = { name: principal.name, email: principal.email };
+const orgId = Astro.url.searchParams.get('orgId') ?? principal.membership?.orgId ?? null;
+const projectId = Astro.url.searchParams.get('projectId');
+---
+
+<AppLayout
+  title="Rank Tracking — OpenSeoTracker"
+  breadcrumbs={[{ label: 'Dashboard', href: '/dashboard' }, { label: 'Rank Tracking' }]}
+  user={user}
+>
+  <div class="mx-auto max-w-6xl">
+    <h1 class="text-2xl font-bold tracking-tight text-neutral-900">Rank Tracking</h1>
+    <p class="mt-1 text-sm text-neutral-500">
+      Track keyword positions for your domains with scheduled Google organic SERP checks, competitor
+      comparison, and alerts. Positions come from real SERP snapshots — no estimated metrics.
+    </p>
+
+    <div class="mt-8">
+      {orgId ? (
+        <RankTracking client:load orgId={orgId} projectId={projectId} />
+      ) : (
+        <p class="rounded-md bg-neutral-100 px-4 py-3 text-sm text-neutral-600">
+          No organization available. Create one first.
+        </p>
+      )}
+    </div>
+  </div>
+</AppLayout>

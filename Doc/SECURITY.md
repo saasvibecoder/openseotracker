@@ -41,6 +41,13 @@ layer (min length 12).
   data layer, not by filtering in the UI.
 - Proven by `tests/integration/tenant-isolation.test.ts`: org A cannot read
   org B's projects, jobs, or audit events, and role gates are enforced.
+- Phase 3 (rank tracking) reuses the same controls: configs, keywords,
+  snapshots, competitors, alerts, exports, and usage records are all
+  org-scoped; the queue executor takes org/project from the job row (a
+  tampered payload cannot cross tenants — proven in
+  `tests/integration/rank-tracking.test.ts`); rank check mutations require
+  `project:create` (member+); CSV downloads are authenticated and
+  `private, no-store`, never public R2 URLs (Doc/RANK-TRACKING.md §9).
 
 ## Environment and secrets
 

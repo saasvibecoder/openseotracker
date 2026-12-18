@@ -57,3 +57,9 @@ as 422 with per-field `details: [{ path, message }]`.
 - 200 for idempotent re-submission (e.g. duplicate job create returns the
   existing job with `deduplicated: true`).
 - 429 carries `Retry-After`.
+
+## Route inventory
+
+- Auth/tenant: `/api/auth/*`, `/api/me`, `/api/organizations*`, `/api/audit-events`, `/api/jobs/*`
+- Keyword research (Phase 2): `/api/keyword-research/*`, `/api/admin/providers/dataforseo/test`
+- Rank tracking (Phase 3): `/api/rank-tracking/*` — full list in Doc/RANK-TRACKING.md §7

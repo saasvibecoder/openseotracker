@@ -50,3 +50,13 @@ export function apiPost<T>(input: string, payload?: unknown): Promise<T> {
   if (payload !== undefined) init.body = JSON.stringify(payload);
   return apiFetch<T>(input, init);
 }
+
+export function apiPatch<T>(input: string, payload?: unknown): Promise<T> {
+  const init: RequestInit = { method: 'PATCH' };
+  if (payload !== undefined) init.body = JSON.stringify(payload);
+  return apiFetch<T>(input, init);
+}
+
+export function apiDelete<T>(input: string): Promise<T> {
+  return apiFetch<T>(input, { method: 'DELETE' });
+}

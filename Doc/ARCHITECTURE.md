@@ -82,6 +82,12 @@ payloads, and every call records a usage event (Doc/PROVIDER-USAGE.md). When
 the provider credentials are absent the provider is not constructed and
 requests fail with a safe "not configured" error.
 
+Phase 3 rank tracking (Doc/RANK-TRACKING.md) sits on the same spine:
+`RankCheckService` is called by both the HTTP check endpoint and the
+`rank.check` queue executor; `rank_tracking.dispatch_due` (cron on the jobs
+worker) enqueues checks with per-run idempotency keys. Competitor comparison
+reuses the stored SERP items — no extra provider calls.
+
 ## Multi-tenancy
 
 - Every tenant-scoped table carries `orgId` (see Doc/DATABASE.md).

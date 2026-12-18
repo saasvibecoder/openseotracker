@@ -9,7 +9,27 @@ import { AuditEventRepository } from '@/server/infrastructure/db/audit-repositor
 import { ProjectRepository } from '@/server/infrastructure/db/tenant-repositories';
 import { JobService } from '@/server/application/job-service';
 import { JobRepository } from '@/server/infrastructure/db/job-repository';
-import { registerExampleExecutor } from '@/server/jobs/executors';
+import { registerExampleExecutor, registerRankCheckExecutor } from '@/server/jobs/executors';
+import { ProviderUsageRepository } from '@/server/infrastructure/db/keyword-research-repository';
+import {
+  RankAlertRepository,
+  RankExportRepository,
+  RankScheduleRepository,
+  RankSnapshotRepository,
+  RankTrackingConfigRepository,
+  TrackedCompetitorRepository,
+  TrackedKeywordRepository,
+} from '@/server/infrastructure/db/rank-tracking-repository';
+import {
+  CompetitorService,
+  RankAlertService,
+  RankAnalyticsService,
+  RankCheckService,
+  RankConfigService,
+  RankExportService,
+  RankSchedulingService,
+  TrackedKeywordService,
+} from '@/server/application/rank-tracking-service';
 import {
   handleCreateExampleJob,
   handleListAuditEvents,
@@ -80,6 +100,24 @@ async function build(): Promise<TestCtx> {
   const jobs = new JobService(new JobRepository(drizzle), { send: vi.fn(async () => undefined) });
   registerExampleExecutor(jobs, audit);
 
+  const rankConfigsRepo = new RankTrackingConfigRepository(drizzle);
+  const rankKeywordsRepo = new TrackedKeywordRepository(drizzle);
+  const rankSnapshotsRepo = new RankSnapshotRepository(drizzle);
+  const rankCompetitorsRepo = new TrackedCompetitorRepository(drizzle);
+  const rankAlertsRepo = new RankAlertRepository(drizzle);
+  const rankSchedulesRepo = new RankScheduleRepository(drizzle);
+  const rankExportsRepo = new RankExportRepository(drizzle);
+  const rankCheck = new RankCheckService(
+    null,
+    rankConfigsRepo,
+    rankKeywordsRepo,
+    rankSnapshotsRepo,
+    rankCompetitorsRepo,
+    rankAlertsRepo,
+    new ProviderUsageRepository(drizzle),
+  );
+  registerRankCheckExecutor(jobs, rankCheck);
+
   return {
     db,
     services: {
@@ -95,6 +133,35 @@ async function build(): Promise<TestCtx> {
       keywordExport: undefined as never,
       providerUsage: undefined as never,
       providerTest: null,
+      rankConfigs: new RankConfigService(rankConfigsRepo, rankSchedulesRepo, undefined as never),
+      rankKeywords: new TrackedKeywordService(
+        rankConfigsRepo,
+        rankKeywordsRepo,
+        rankSnapshotsRepo,
+        undefined as never,
+        undefined as never,
+      ),
+      rankCheck,
+      rankScheduling: new RankSchedulingService(
+        rankConfigsRepo,
+        rankKeywordsRepo,
+        rankSchedulesRepo,
+        jobs,
+      ),
+      rankAnalytics: new RankAnalyticsService(rankConfigsRepo, rankKeywordsRepo, rankSnapshotsRepo),
+      rankCompetitors: new CompetitorService(
+        rankConfigsRepo,
+        rankCompetitorsRepo,
+        rankSnapshotsRepo,
+      ),
+      rankAlerts: new RankAlertService(rankConfigsRepo, rankAlertsRepo),
+      rankExports: new RankExportService(
+        rankConfigsRepo,
+        rankKeywordsRepo,
+        rankSnapshotsRepo,
+        rankExportsRepo,
+        null,
+      ),
     },
     audit,
     projects: new ProjectRepository(drizzle),

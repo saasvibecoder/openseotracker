@@ -389,3 +389,308 @@ export const researchExports = sqliteTable(
     index('research_exports_research_idx').on(t.researchId),
   ],
 );
+
+export const rankTrackingConfigs = sqliteTable(
+  'rank_tracking_configs',
+  {
+    id: text('id').primaryKey(),
+    orgId: text('org_id')
+      .notNull()
+      .references(() => organizations.id, { onDelete: 'cascade' }),
+    projectId: text('project_id')
+      .notNull()
+      .references(() => projects.id, { onDelete: 'cascade' }),
+    name: text('name').notNull(),
+    targetDomain: text('target_domain').notNull(),
+    searchEngine: text('search_engine').notNull().default('google'),
+    locationCode: integer('location_code').notNull(),
+    locationName: text('location_name').notNull(),
+    languageCode: text('language_code').notNull(),
+    deviceType: text('device_type', { enum: ['desktop', 'mobile'] }).notNull(),
+    frequency: text('frequency', { enum: ['daily', 'weekly'] }).notNull(),
+    observationDepth: integer('observation_depth').notNull().default(100),
+    status: text('status', { enum: ['active', 'paused'] })
+      .notNull()
+      .default('active'),
+    nextRunAt: integer('next_run_at'),
+    createdBy: text('created_by')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    createdAt: integer('created_at').notNull(),
+    updatedAt: integer('updated_at').notNull(),
+  },
+  (t) => [
+    index('rank_tracking_configs_org_idx').on(t.orgId),
+    index('rank_tracking_configs_project_idx').on(t.projectId),
+    index('rank_tracking_configs_due_idx').on(t.status, t.nextRunAt),
+  ],
+);
+
+export const trackedKeywords = sqliteTable(
+  'tracked_keywords',
+  {
+    id: text('id').primaryKey(),
+    orgId: text('org_id')
+      .notNull()
+      .references(() => organizations.id, { onDelete: 'cascade' }),
+    projectId: text('project_id')
+      .notNull()
+      .references(() => projects.id, { onDelete: 'cascade' }),
+    trackingConfigId: text('tracking_config_id')
+      .notNull()
+      .references(() => rankTrackingConfigs.id, { onDelete: 'cascade' }),
+    keyword: text('keyword').notNull(),
+    normalizedKeyword: text('normalized_keyword').notNull(),
+    sourceResearchId: text('source_research_id').references(() => keywordResearches.id, {
+      onDelete: 'set null',
+    }),
+    status: text('status', { enum: ['active', 'paused'] })
+      .notNull()
+      .default('active'),
+    tags: text('tags', { mode: 'json' }).notNull().default([]),
+    createdAt: integer('created_at').notNull(),
+    updatedAt: integer('updated_at').notNull(),
+  },
+  (t) => [
+    uniqueIndex('tracked_keywords_config_keyword_unique').on(
+      t.trackingConfigId,
+      t.normalizedKeyword,
+    ),
+    index('tracked_keywords_config_idx').on(t.trackingConfigId, t.status),
+    index('tracked_keywords_org_idx').on(t.orgId),
+  ],
+);
+
+export const rankSnapshots = sqliteTable(
+  'rank_snapshots',
+  {
+    id: text('id').primaryKey(),
+    orgId: text('org_id')
+      .notNull()
+      .references(() => organizations.id, { onDelete: 'cascade' }),
+    projectId: text('project_id')
+      .notNull()
+      .references(() => projects.id, { onDelete: 'cascade' }),
+    trackingConfigId: text('tracking_config_id')
+      .notNull()
+      .references(() => rankTrackingConfigs.id, { onDelete: 'cascade' }),
+    trackedKeywordId: text('tracked_keyword_id')
+      .notNull()
+      .references(() => trackedKeywords.id, { onDelete: 'cascade' }),
+    observedAt: integer('observed_at').notNull(),
+    found: integer('found', { mode: 'boolean' }).notNull(),
+    position: integer('position'),
+    rankingUrl: text('ranking_url'),
+    rankingDomain: text('ranking_domain'),
+    observationDepth: integer('observation_depth').notNull(),
+    deviceType: text('device_type').notNull(),
+    locationCode: integer('location_code').notNull(),
+    languageCode: text('language_code').notNull(),
+    provider: text('provider').notNull(),
+    providerTaskId: text('provider_task_id'),
+    providerCost: text('provider_cost'),
+    currency: text('currency'),
+    status: text('status', { enum: ['success', 'error'] }).notNull(),
+    errorCode: text('error_code'),
+    createdAt: integer('created_at').notNull(),
+  },
+  (t) => [
+    index('rank_snapshots_keyword_observed_idx').on(t.trackedKeywordId, t.observedAt),
+    index('rank_snapshots_config_observed_idx').on(t.trackingConfigId, t.observedAt),
+    index('rank_snapshots_org_idx').on(t.orgId),
+  ],
+);
+
+export const rankSerpItems = sqliteTable(
+  'rank_serp_items',
+  {
+    id: text('id').primaryKey(),
+    orgId: text('org_id')
+      .notNull()
+      .references(() => organizations.id, { onDelete: 'cascade' }),
+    projectId: text('project_id')
+      .notNull()
+      .references(() => projects.id, { onDelete: 'cascade' }),
+    rankSnapshotId: text('rank_snapshot_id')
+      .notNull()
+      .references(() => rankSnapshots.id, { onDelete: 'cascade' }),
+    position: integer('position').notNull(),
+    resultType: text('result_type').notNull(),
+    title: text('title'),
+    url: text('url'),
+    domain: text('domain'),
+    description: text('description'),
+    additionalData: text('additional_data', { mode: 'json' }),
+    createdAt: integer('created_at').notNull(),
+  },
+  (t) => [
+    uniqueIndex('rank_serp_items_snapshot_position_unique').on(t.rankSnapshotId, t.position),
+    index('rank_serp_items_domain_idx').on(t.rankSnapshotId, t.domain),
+  ],
+);
+
+export const trackedCompetitors = sqliteTable(
+  'tracked_competitors',
+  {
+    id: text('id').primaryKey(),
+    orgId: text('org_id')
+      .notNull()
+      .references(() => organizations.id, { onDelete: 'cascade' }),
+    projectId: text('project_id')
+      .notNull()
+      .references(() => projects.id, { onDelete: 'cascade' }),
+    trackingConfigId: text('tracking_config_id')
+      .notNull()
+      .references(() => rankTrackingConfigs.id, { onDelete: 'cascade' }),
+    domain: text('domain').notNull(),
+    displayName: text('display_name'),
+    status: text('status', { enum: ['active', 'paused'] })
+      .notNull()
+      .default('active'),
+    createdAt: integer('created_at').notNull(),
+    updatedAt: integer('updated_at').notNull(),
+  },
+  (t) => [
+    uniqueIndex('tracked_competitors_config_domain_unique').on(t.trackingConfigId, t.domain),
+    index('tracked_competitors_org_idx').on(t.orgId),
+  ],
+);
+
+export const rankAlertRules = sqliteTable(
+  'rank_alert_rules',
+  {
+    id: text('id').primaryKey(),
+    orgId: text('org_id')
+      .notNull()
+      .references(() => organizations.id, { onDelete: 'cascade' }),
+    projectId: text('project_id')
+      .notNull()
+      .references(() => projects.id, { onDelete: 'cascade' }),
+    trackingConfigId: text('tracking_config_id')
+      .notNull()
+      .references(() => rankTrackingConfigs.id, { onDelete: 'cascade' }),
+    trackedKeywordId: text('tracked_keyword_id').references(() => trackedKeywords.id, {
+      onDelete: 'cascade',
+    }),
+    alertType: text('alert_type', {
+      enum: [
+        'position_gained',
+        'position_lost',
+        'entered_top_3',
+        'entered_top_10',
+        'dropped_out_top_10',
+        'domain_not_found',
+        'competitor_overtook',
+      ],
+    }).notNull(),
+    threshold: integer('threshold'),
+    enabled: integer('enabled', { mode: 'boolean' }).notNull().default(true),
+    createdAt: integer('created_at').notNull(),
+    updatedAt: integer('updated_at').notNull(),
+  },
+  (t) => [
+    index('rank_alert_rules_config_idx').on(t.trackingConfigId, t.enabled),
+    index('rank_alert_rules_org_idx').on(t.orgId),
+  ],
+);
+
+export const rankAlertEvents = sqliteTable(
+  'rank_alert_events',
+  {
+    id: text('id').primaryKey(),
+    orgId: text('org_id')
+      .notNull()
+      .references(() => organizations.id, { onDelete: 'cascade' }),
+    projectId: text('project_id')
+      .notNull()
+      .references(() => projects.id, { onDelete: 'cascade' }),
+    alertRuleId: text('alert_rule_id')
+      .notNull()
+      .references(() => rankAlertRules.id, { onDelete: 'cascade' }),
+    trackedKeywordId: text('tracked_keyword_id')
+      .notNull()
+      .references(() => trackedKeywords.id, { onDelete: 'cascade' }),
+    rankSnapshotId: text('rank_snapshot_id')
+      .notNull()
+      .references(() => rankSnapshots.id, { onDelete: 'cascade' }),
+    eventType: text('event_type').notNull(),
+    previousPosition: integer('previous_position'),
+    currentPosition: integer('current_position'),
+    message: text('message').notNull(),
+    acknowledgedAt: integer('acknowledged_at'),
+    createdAt: integer('created_at').notNull(),
+  },
+  (t) => [
+    uniqueIndex('rank_alert_events_dedup_unique').on(
+      t.alertRuleId,
+      t.trackedKeywordId,
+      t.rankSnapshotId,
+      t.eventType,
+    ),
+    index('rank_alert_events_org_created_idx').on(t.orgId, t.createdAt),
+    index('rank_alert_events_config_idx').on(t.projectId),
+  ],
+);
+
+export const rankTrackingSchedules = sqliteTable(
+  'rank_tracking_schedules',
+  {
+    id: text('id').primaryKey(),
+    orgId: text('org_id')
+      .notNull()
+      .references(() => organizations.id, { onDelete: 'cascade' }),
+    projectId: text('project_id')
+      .notNull()
+      .references(() => projects.id, { onDelete: 'cascade' }),
+    trackingConfigId: text('tracking_config_id')
+      .notNull()
+      .references(() => rankTrackingConfigs.id, { onDelete: 'cascade' }),
+    nextRunAt: integer('next_run_at').notNull(),
+    lastRunAt: integer('last_run_at'),
+    frequency: text('frequency', { enum: ['daily', 'weekly'] }).notNull(),
+    status: text('status', { enum: ['scheduled', 'paused'] })
+      .notNull()
+      .default('scheduled'),
+    createdAt: integer('created_at').notNull(),
+    updatedAt: integer('updated_at').notNull(),
+  },
+  (t) => [
+    uniqueIndex('rank_tracking_schedules_config_unique').on(t.trackingConfigId),
+    index('rank_tracking_schedules_due_idx').on(t.status, t.nextRunAt),
+  ],
+);
+
+export const rankExports = sqliteTable(
+  'rank_exports',
+  {
+    id: text('id').primaryKey(),
+    orgId: text('org_id')
+      .notNull()
+      .references(() => organizations.id, { onDelete: 'cascade' }),
+    projectId: text('project_id')
+      .notNull()
+      .references(() => projects.id, { onDelete: 'cascade' }),
+    userId: text('user_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    trackingConfigId: text('tracking_config_id')
+      .notNull()
+      .references(() => rankTrackingConfigs.id, { onDelete: 'cascade' }),
+    format: text('format', { enum: ['csv'] })
+      .notNull()
+      .default('csv'),
+    status: text('status', { enum: ['pending', 'completed', 'failed'] })
+      .notNull()
+      .default('pending'),
+    storageKey: text('storage_key'),
+    fileName: text('file_name'),
+    rowCount: integer('row_count'),
+    fileSize: integer('file_size'),
+    createdAt: integer('created_at').notNull(),
+    completedAt: integer('completed_at'),
+  },
+  (t) => [
+    index('rank_exports_org_created_idx').on(t.orgId, t.createdAt),
+    index('rank_exports_config_idx').on(t.trackingConfigId),
+  ],
+);

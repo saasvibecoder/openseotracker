@@ -32,6 +32,32 @@ import {
   handleResearchHistoryItem,
   handleSerpResearch,
 } from './keyword-research-handlers';
+import {
+  handleAcknowledgeRankAlert,
+  handleAddRankCompetitor,
+  handleAddRankKeywords,
+  handleCreateRankAlertRule,
+  handleCreateRankConfig,
+  handleCreateRankExport,
+  handleDeleteRankCompetitor,
+  handleDeleteRankConfig,
+  handleDeleteRankKeyword,
+  handleDownloadRankExport,
+  handleGetRankConfig,
+  handleGetRankExport,
+  handleImportRankKeywords,
+  handleListRankAlerts,
+  handleListRankCompetitors,
+  handleListRankConfigs,
+  handleListRankKeywords,
+  handleRankConfigHistory,
+  handleRankConfigOverview,
+  handleRankKeywordHistory,
+  handleRunRankCheck,
+  handleUpdateRankAlertRule,
+  handleUpdateRankConfig,
+  handleUpdateRankKeyword,
+} from './rank-tracking-handlers';
 import { jsonError } from './responses';
 import type { Logger } from '@/server/logging';
 
@@ -120,9 +146,158 @@ const EXACT_ROUTES: ExactRoute[] = [
     handler: handleListOrganizations,
     auth: 'required',
   },
+  // --- Rank tracking (Phase 3) ---
+  {
+    method: 'POST',
+    path: '/api/rank-tracking/configs',
+    handler: handleCreateRankConfig,
+    auth: 'required',
+  },
+  {
+    method: 'GET',
+    path: '/api/rank-tracking/configs',
+    handler: handleListRankConfigs,
+    auth: 'required',
+  },
+  {
+    method: 'POST',
+    path: '/api/rank-tracking/alerts',
+    handler: handleCreateRankAlertRule,
+    auth: 'required',
+  },
+  {
+    method: 'POST',
+    path: '/api/rank-tracking/exports',
+    handler: handleCreateRankExport,
+    auth: 'required',
+  },
+];
+
+const RANK_PARAM_ROUTES: ParamRoute[] = [
+  {
+    method: 'GET',
+    pattern: /^\/api\/rank-tracking\/configs\/([^/]+)$/,
+    handler: handleGetRankConfig,
+    auth: 'required',
+  },
+  {
+    method: 'PATCH',
+    pattern: /^\/api\/rank-tracking\/configs\/([^/]+)$/,
+    handler: handleUpdateRankConfig,
+    auth: 'required',
+  },
+  {
+    method: 'DELETE',
+    pattern: /^\/api\/rank-tracking\/configs\/([^/]+)$/,
+    handler: handleDeleteRankConfig,
+    auth: 'required',
+  },
+  {
+    method: 'GET',
+    pattern: /^\/api\/rank-tracking\/configs\/([^/]+)\/keywords$/,
+    handler: handleListRankKeywords,
+    auth: 'required',
+  },
+  {
+    method: 'POST',
+    pattern: /^\/api\/rank-tracking\/configs\/([^/]+)\/keywords$/,
+    handler: handleAddRankKeywords,
+    auth: 'required',
+  },
+  {
+    method: 'POST',
+    pattern: /^\/api\/rank-tracking\/configs\/([^/]+)\/keywords\/import$/,
+    handler: handleImportRankKeywords,
+    auth: 'required',
+  },
+  {
+    method: 'POST',
+    pattern: /^\/api\/rank-tracking\/configs\/([^/]+)\/check$/,
+    handler: handleRunRankCheck,
+    auth: 'required',
+  },
+  {
+    method: 'GET',
+    pattern: /^\/api\/rank-tracking\/configs\/([^/]+)\/overview$/,
+    handler: handleRankConfigOverview,
+    auth: 'required',
+  },
+  {
+    method: 'GET',
+    pattern: /^\/api\/rank-tracking\/configs\/([^/]+)\/history$/,
+    handler: handleRankConfigHistory,
+    auth: 'required',
+  },
+  {
+    method: 'GET',
+    pattern: /^\/api\/rank-tracking\/configs\/([^/]+)\/competitors$/,
+    handler: handleListRankCompetitors,
+    auth: 'required',
+  },
+  {
+    method: 'POST',
+    pattern: /^\/api\/rank-tracking\/configs\/([^/]+)\/competitors$/,
+    handler: handleAddRankCompetitor,
+    auth: 'required',
+  },
+  {
+    method: 'GET',
+    pattern: /^\/api\/rank-tracking\/configs\/([^/]+)\/alerts$/,
+    handler: handleListRankAlerts,
+    auth: 'required',
+  },
+  {
+    method: 'GET',
+    pattern: /^\/api\/rank-tracking\/keywords\/([^/]+)\/history$/,
+    handler: handleRankKeywordHistory,
+    auth: 'required',
+  },
+  {
+    method: 'PATCH',
+    pattern: /^\/api\/rank-tracking\/keywords\/([^/]+)$/,
+    handler: handleUpdateRankKeyword,
+    auth: 'required',
+  },
+  {
+    method: 'DELETE',
+    pattern: /^\/api\/rank-tracking\/keywords\/([^/]+)$/,
+    handler: handleDeleteRankKeyword,
+    auth: 'required',
+  },
+  {
+    method: 'DELETE',
+    pattern: /^\/api\/rank-tracking\/competitors\/([^/]+)$/,
+    handler: handleDeleteRankCompetitor,
+    auth: 'required',
+  },
+  {
+    method: 'PATCH',
+    pattern: /^\/api\/rank-tracking\/alerts\/([^/]+)$/,
+    handler: handleUpdateRankAlertRule,
+    auth: 'required',
+  },
+  {
+    method: 'POST',
+    pattern: /^\/api\/rank-tracking\/alerts\/([^/]+)\/acknowledge$/,
+    handler: handleAcknowledgeRankAlert,
+    auth: 'required',
+  },
+  {
+    method: 'GET',
+    pattern: /^\/api\/rank-tracking\/exports\/([^/]+)\/download$/,
+    handler: handleDownloadRankExport,
+    auth: 'required',
+  },
+  {
+    method: 'GET',
+    pattern: /^\/api\/rank-tracking\/exports\/([^/]+)$/,
+    handler: handleGetRankExport,
+    auth: 'required',
+  },
 ];
 
 const PARAM_ROUTES: ParamRoute[] = [
+  ...RANK_PARAM_ROUTES,
   {
     method: 'GET',
     pattern: /^\/api\/keyword-research\/exports\/([^/]+)\/download$/,

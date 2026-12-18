@@ -24,6 +24,26 @@ import {
   ResearchHistoryService,
 } from '@/server/application/keyword-research-service';
 import { KeywordExportService } from '@/server/application/keyword-export-service';
+import {
+  CompetitorService,
+  RankAlertService,
+  RankAnalyticsService,
+  RankCheckService,
+  RankConfigService,
+  RankExportService,
+  RankSchedulingService,
+  TrackedKeywordService,
+} from '@/server/application/rank-tracking-service';
+import { registerRankCheckExecutor } from '@/server/jobs/executors';
+import {
+  RankAlertRepository,
+  RankExportRepository,
+  RankScheduleRepository,
+  RankSnapshotRepository,
+  RankTrackingConfigRepository,
+  TrackedCompetitorRepository,
+  TrackedKeywordRepository,
+} from '@/server/infrastructure/db/rank-tracking-repository';
 import { DataForSEOProvider } from '@/server/providers/dataforseo/provider';
 import type { KeywordResearchProvider } from '@/server/providers/types';
 import { registerAllExecutors } from '@/server/jobs/executors';
@@ -50,6 +70,14 @@ export interface Services {
   keywordExport: KeywordExportService;
   providerUsage: ProviderUsageService;
   providerTest: KeywordResearchProvider | null;
+  rankConfigs: RankConfigService;
+  rankKeywords: TrackedKeywordService;
+  rankCheck: RankCheckService;
+  rankScheduling: RankSchedulingService;
+  rankAnalytics: RankAnalyticsService;
+  rankCompetitors: CompetitorService;
+  rankAlerts: RankAlertService;
+  rankExports: RankExportService;
 }
 
 export function buildServices(env: RuntimeEnv, queue: Queue): Services {
@@ -102,6 +130,58 @@ export function buildServices(env: RuntimeEnv, queue: Queue): Services {
   const keywordExport = new KeywordExportService(keywordResearches, researchExports, storage);
   const usageService = new ProviderUsageService(providerUsage);
 
+  const rankConfigsRepo = new RankTrackingConfigRepository(db);
+  const rankKeywordsRepo = new TrackedKeywordRepository(db);
+  const rankSnapshotsRepo = new RankSnapshotRepository(db);
+  const rankCompetitorsRepo = new TrackedCompetitorRepository(db);
+  const rankAlertsRepo = new RankAlertRepository(db);
+  const rankSchedulesRepo = new RankScheduleRepository(db);
+  const rankExportsRepo = new RankExportRepository(db);
+
+  const rankCheck = new RankCheckService(
+    provider,
+    rankConfigsRepo,
+    rankKeywordsRepo,
+    rankSnapshotsRepo,
+    rankCompetitorsRepo,
+    rankAlertsRepo,
+    providerUsage,
+  );
+  registerRankCheckExecutor(jobs, rankCheck);
+
+  const rankConfigs = new RankConfigService(rankConfigsRepo, rankSchedulesRepo, projects);
+  const rankKeywords = new TrackedKeywordService(
+    rankConfigsRepo,
+    rankKeywordsRepo,
+    rankSnapshotsRepo,
+    keywordResearches,
+    projects,
+  );
+  const rankScheduling = new RankSchedulingService(
+    rankConfigsRepo,
+    rankKeywordsRepo,
+    rankSchedulesRepo,
+    jobs,
+  );
+  const rankAnalytics = new RankAnalyticsService(
+    rankConfigsRepo,
+    rankKeywordsRepo,
+    rankSnapshotsRepo,
+  );
+  const rankCompetitors = new CompetitorService(
+    rankConfigsRepo,
+    rankCompetitorsRepo,
+    rankSnapshotsRepo,
+  );
+  const rankAlerts = new RankAlertService(rankConfigsRepo, rankAlertsRepo);
+  const rankExports = new RankExportService(
+    rankConfigsRepo,
+    rankKeywordsRepo,
+    rankSnapshotsRepo,
+    rankExportsRepo,
+    storage,
+  );
+
   return {
     audit,
     auditEvents,
@@ -115,6 +195,14 @@ export function buildServices(env: RuntimeEnv, queue: Queue): Services {
     keywordExport,
     providerUsage: usageService,
     providerTest: provider,
+    rankConfigs,
+    rankKeywords,
+    rankCheck,
+    rankScheduling,
+    rankAnalytics,
+    rankCompetitors,
+    rankAlerts,
+    rankExports,
   };
 }
 

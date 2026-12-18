@@ -5,14 +5,14 @@ the source of truth; the queue only carries `{ jobId }` pointers.
 
 ## Pieces
 
-| Piece          | File                                             | Role                                                                             |
-| -------------- | ------------------------------------------------ | -------------------------------------------------------------------------------- |
-| JobService     | `src/server/application/job-service.ts`          | create / dispatch / claim / complete / fail / handleMessage / requeueStale       |
-| JobRepository  | `src/server/infrastructure/db/job-repository.ts` | D1 persistence                                                                   |
-| Queue producer | `src/server/infrastructure/queue.ts`             | thin `send` abstraction                                                          |
-| Executors      | `src/server/jobs/executors.ts`                   | `type → executor` registry, registered in the composition root                   |
-| Consumer       | `workers/jobs/main.ts`                           | queue consumer + cron, builds the SAME services via `composition.ts`             |
-| Cron           | `src/server/jobs/cron.ts`                        | task list convention (`jobs.requeue_stale` runs every 15 min via `requeueStale`) |
+| Piece          | File                                             | Role                                                                         |
+| -------------- | ------------------------------------------------ | ---------------------------------------------------------------------------- |
+| JobService     | `src/server/application/job-service.ts`          | create / dispatch / claim / complete / fail / handleMessage / requeueStale   |
+| JobRepository  | `src/server/infrastructure/db/job-repository.ts` | D1 persistence                                                               |
+| Queue producer | `src/server/infrastructure/queue.ts`             | thin `send` abstraction                                                      |
+| Executors      | `src/server/jobs/executors.ts`                   | `type → executor` registry, registered in the composition root               |
+| Consumer       | `workers/jobs/main.ts`                           | queue consumer + cron, builds the SAME services via `composition.ts`         |
+| Cron           | `src/server/jobs/cron.ts`                        | task list: `jobs.requeue_stale`, `rank_tracking.dispatch_due` (every 15 min) |
 
 ## Lifecycle
 
@@ -63,3 +63,8 @@ creation answers 202.
 - Jobs carry `orgId`; executors receive it and must keep writes org-scoped.
 - Phase 0 ships one generic example: `example.audit_write` writes
   `job.example_executed` through the same AuditService the HTTP API uses.
+- Phase 3 adds `rank.check` (see Doc/RANK-TRACKING.md §4): payload
+  `{ configId, keywordId }`, org/project taken from the job row, executed by
+  `RankCheckService.execute` — the same service the HTTP "check now" endpoint
+  uses. Idempotency key `rank-check:<configId>:<keywordId>:<scheduledFor>` for
+  cron-dispatched jobs; duplicate queue deliveries are acked without re-run.

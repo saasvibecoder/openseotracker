@@ -15,6 +15,15 @@ import type {
   serpItems,
   providerUsageEvents,
   researchExports,
+  rankTrackingConfigs,
+  trackedKeywords,
+  rankSnapshots,
+  rankSerpItems,
+  trackedCompetitors,
+  rankAlertRules,
+  rankAlertEvents,
+  rankTrackingSchedules,
+  rankExports,
 } from './tables';
 
 export * from './tables';
@@ -40,3 +49,13 @@ export type SerpSnapshot = typeof serpSnapshots.$inferSelect;
 export type SerpItem = typeof serpItems.$inferSelect;
 export type ProviderUsageEvent = typeof providerUsageEvents.$inferSelect;
 export type ResearchExport = typeof researchExports.$inferSelect;
+
+export type RankTrackingConfig = typeof rankTrackingConfigs.$inferSelect;
+export type TrackedKeyword = typeof trackedKeywords.$inferSelect;
+export type RankSnapshot = typeof rankSnapshots.$inferSelect;
+export type RankSerpItem = typeof rankSerpItems.$inferSelect;
+export type TrackedCompetitor = typeof trackedCompetitors.$inferSelect;
+export type RankAlertRule = typeof rankAlertRules.$inferSelect;
+export type RankAlertEvent = typeof rankAlertEvents.$inferSelect;
+export type RankTrackingSchedule = typeof rankTrackingSchedules.$inferSelect;
+export type RankExport = typeof rankExports.$inferSelect;

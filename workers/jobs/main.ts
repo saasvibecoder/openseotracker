@@ -27,6 +27,19 @@ const CRON_TASKS: CronTask[] = [
       await services.jobs.requeueStale(15 * 60, logger);
     },
   },
+  {
+    name: 'rank_tracking.dispatch_due',
+    run: async (env) => {
+      const services = buildServices(env, env.JOBS_QUEUE);
+      const result = await services.rankScheduling.dispatchDue(Math.floor(Date.now() / 1000));
+      if (result.dispatched > 0) {
+        logger.info('rank tracking dispatch', {
+          dispatched: result.dispatched,
+          configs: result.configs,
+        });
+      }
+    },
+  },
 ];
 
 export default {

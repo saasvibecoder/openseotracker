@@ -52,7 +52,11 @@ cf secret put DATAFORSEO_PASSWORD
 ```
 
 Locally, copy `.dev.vars.example` → `.dev.vars` and fill both keys (plus the
-DataForSEO credentials to enable keyword research).
+DataForSEO credentials to enable keyword research). The same credentials also
+enable rank tracking (Phase 3): scheduled checks run from the jobs worker's
+`rank_tracking.dispatch_due` cron task every 15 minutes, so the jobs worker
+must be deployed alongside the app for scheduled tracking to work
+(Doc/RANK-TRACKING.md §5).
 
 ## 4. Deploy
 
