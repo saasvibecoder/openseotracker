@@ -1,0 +1,34 @@
+---
+import AppLayout from '@/layouts/AppLayout.astro';
+import KeywordResearch from '@/components/react/KeywordResearch';
+
+const principal = Astro.locals.principal;
+if (!principal) return Astro.redirect('/login?next=/dashboard/keyword-research');
+
+const user = { name: principal.name, email: principal.email };
+const orgId = Astro.url.searchParams.get('orgId') ?? principal.membership?.orgId ?? null;
+---
+
+<AppLayout
+  title="Keyword Research — OpenSeoTracker"
+  breadcrumbs={[{ label: 'Dashboard', href: '/dashboard' }, { label: 'Keyword Research' }]}
+  user={user}
+>
+  <div class="mx-auto max-w-6xl">
+    <h1 class="text-2xl font-bold tracking-tight text-neutral-900">Keyword Research</h1>
+    <p class="mt-1 text-sm text-neutral-500">
+      Keyword suggestions, metrics, and Google organic SERP inspection. Results are stored in your
+      organization's research history.
+    </p>
+
+    <div class="mt-8">
+      {orgId ? (
+        <KeywordResearch client:load orgId={orgId} />
+      ) : (
+        <p class="rounded-md bg-neutral-100 px-4 py-3 text-sm text-neutral-600">
+          No organization available. Create one first.
+        </p>
+      )}
+    </div>
+  </div>
+</AppLayout>

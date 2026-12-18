@@ -1,0 +1,35 @@
+---
+import BaseLayout from './BaseLayout.astro';
+import Sidebar from '@/components/react/Sidebar';
+import Header from '@/components/react/Header';
+import type { Breadcrumb } from '@/components/react/Breadcrumbs';
+
+interface Props {
+  title?: string;
+  description?: string;
+  breadcrumbs?: Breadcrumb[];
+  user: { name: string; email: string };
+}
+
+const {
+  title,
+  description,
+  breadcrumbs = [{ label: 'Dashboard', href: '/dashboard' }],
+  user,
+} = Astro.props;
+const currentPath = Astro.url.pathname + Astro.url.search;
+---
+
+<BaseLayout title={title} description={description}>
+  <div class="flex min-h-screen bg-neutral-50">
+    <Sidebar client:load currentPath={currentPath} />
+
+    <div class="flex min-w-0 flex-1 flex-col">
+      <Header client:load breadcrumbs={breadcrumbs} user={user} />
+
+      <main class="flex-1 p-4 md:p-8">
+        <slot />
+      </main>
+    </div>
+  </div>
+</BaseLayout>

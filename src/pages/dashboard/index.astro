@@ -1,0 +1,43 @@
+---
+import AppLayout from '@/layouts/AppLayout.astro';
+import { LoadingState, EmptyState } from '@/components/react/states';
+
+const principal = Astro.locals.principal;
+const user = principal
+  ? { name: principal.name, email: principal.email }
+  : { name: 'Signed-in user', email: 'you@example.com' };
+---
+
+<AppLayout title="Dashboard — OpenSeoTracker" user={user}>
+  <div class="mx-auto max-w-4xl">
+    <h1 class="text-2xl font-bold tracking-tight text-neutral-900">Dashboard</h1>
+    <p class="mt-1 text-sm text-neutral-500">
+      Your workspace overview. Keyword tracking and SEO features arrive in later phases.
+    </p>
+
+    <div class="mt-8 space-y-4">
+      <EmptyState
+        title="No project yet"
+        description="Create your first project to start organizing tracking work. Projects live inside your active organization."
+        action={{ label: 'Go to projects', href: '/dashboard/projects' }}
+      />
+
+      <LoadingState label="Loading workspace data…" />
+
+      <div class="grid gap-4 sm:grid-cols-3">
+        <div class="rounded-xl border border-neutral-200 bg-white p-5">
+          <p class="text-sm text-neutral-500">Projects</p>
+          <p class="mt-1 text-2xl font-bold text-neutral-900">0</p>
+        </div>
+        <div class="rounded-xl border border-neutral-200 bg-white p-5">
+          <p class="text-sm text-neutral-500">Team members</p>
+          <p class="mt-1 text-2xl font-bold text-neutral-900">1</p>
+        </div>
+        <div class="rounded-xl border border-neutral-200 bg-white p-5">
+          <p class="text-sm text-neutral-500">Usage this month</p>
+          <p class="mt-1 text-2xl font-bold text-neutral-900">0</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</AppLayout>

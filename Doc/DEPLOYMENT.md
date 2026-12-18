@@ -1,0 +1,95 @@
+# Deployment
+
+> ⚠️ Phase 0 status: local deployment is fully verified (`pnpm dev` runs the
+> app + auxiliary jobs worker against local D1/KV/R2/Queues). **No remote
+> Cloudflare deployment has been executed** — this sandbox holds no Cloudflare
+> credentials. The steps below are the verified-as-configuration path to
+> finish; expect to provision resources on first run.
+
+## Prerequisites
+
+- Node 20+, pnpm 10
+- Cloudflare account; `cf` CLI 1.1.0 authenticated (`cf login`)
+- `ENCRYPTION_KEY` and `SESSION_SECRET` (each ≥ 32 chars, e.g.
+  `openssl rand -base64 48`)
+
+## 1. Install and build
+
+```bash
+pnpm install
+pnpm build        # Astro server build via @astrojs/cloudflare
+```
+
+## 2. Provision remote resources
+
+`cloudflare.config.ts` declares the bindings; first `cf deploy` provisions
+them (D1 database, KV namespace, R2 bucket, Queue). After provisioning:
+
+- Read the assigned D1 database ID from the dashboard/CLI and put it in the
+  jobs worker config (`workers/jobs/config.ts`) so BOTH workers bind the SAME
+  database. In development this is done automatically via the fixed dev-mode
+  ID; in production the ID must be set explicitly.
+- Apply migrations remotely:
+
+  ```bash
+  cf d1 migrations apply openseotracker-db --remote --dir src/db/migrations
+  ```
+
+  Phase 1 ships two migrations (`0000_confused_hellcat.sql`,
+  `0001_melted_baron_zemo.sql`); Phase 2 adds `0002_cultured_shadowcat.sql`
+  (keyword research tables). The command applies all pending ones.
+
+## 3. Secrets
+
+```bash
+# app + jobs worker (both need the same values)
+cf secret put SESSION_SECRET
+cf secret put ENCRYPTION_KEY
+
+# keyword research provider (optional — research is disabled without them)
+cf secret put DATAFORSEO_LOGIN
+cf secret put DATAFORSEO_PASSWORD
+```
+
+Locally, copy `.dev.vars.example` → `.dev.vars` and fill both keys (plus the
+DataForSEO credentials to enable keyword research). The same credentials also
+enable rank tracking (Phase 3): scheduled checks run from the jobs worker's
+`rank_tracking.dispatch_due` cron task every 15 minutes, so the jobs worker
+must be deployed alongside the app for scheduled tracking to work
+(Doc/RANK-TRACKING.md §5).
+
+## 4. Deploy
+
+```bash
+cf deploy                              # main Astro worker (openseotracker)
+cf deploy --config workers/jobs/config.ts   # jobs worker (openseotracker-jobs)
+```
+
+The jobs worker is a separate deployable: it hosts the queue consumer for
+`openseotracker-jobs` and the cron trigger (`jobs.requeue_stale`, every
+15 min). It MUST be deployed for jobs to execute; the app worker only
+produces messages.
+
+## 5. Verify
+
+```bash
+curl https://<your-domain>/api/health
+```
+
+Then register an account through the UI and confirm a job round-trip
+(POST /api/jobs/example → audit event appears) to validate the queue wiring.
+
+## Environments
+
+| Binding      | Local dev                      | Production                                      |
+| ------------ | ------------------------------ | ----------------------------------------------- |
+| DB (D1)      | fixed dev ID, `--local` sqlite | `cf deploy`-provisioned ID (set in jobs config) |
+| CACHE (KV)   | local simulator                | provisioned namespace                           |
+| STORAGE (R2) | local simulator                | provisioned bucket                              |
+| JOBS_QUEUE   | auxiliary worker, `devOnly`    | provisioned queue + consumer                    |
+| Secrets      | `.dev.vars`                    | `cf secret put`                                 |
+
+## CI suggestion
+
+`pnpm lint && pnpm typecheck && pnpm test && pnpm e2e && pnpm build` on every
+PR; deploy steps stay manual until Cloudflare credentials exist in CI secrets.

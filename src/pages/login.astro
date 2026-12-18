@@ -1,0 +1,71 @@
+---
+import AuthLayout from '@/layouts/AuthLayout.astro';
+import TextField from '@/components/ui/TextField.astro';
+import Button from '@/components/ui/Button.astro';
+---
+
+<AuthLayout title="Log in — OpenSeoTracker">
+  <h1 class="text-xl font-semibold text-neutral-900">Log in</h1>
+  <p class="mt-1 text-sm text-neutral-500">Welcome back.</p>
+
+  <form id="login-form" class="mt-6 space-y-4" method="post" action="/api/auth/login" novalidate>
+    <p
+      id="form-error"
+      class="hidden rounded-md bg-red-50 px-3 py-2 text-sm text-red-700"
+      role="alert"
+    ></p>
+    <TextField label="Email" name="email" type="email" required autocomplete="email" />
+    <TextField
+      label="Password"
+      name="password"
+      type="password"
+      required
+      autocomplete="current-password"
+    />
+    <Button full>Log in</Button>
+  </form>
+
+  <p class="mt-6 text-center text-sm text-neutral-500">
+    No account?
+    <a href="/register" class="font-medium text-brand-700 hover:underline">
+      Create one
+    </a>
+  </p>
+</AuthLayout>
+
+<script>
+  const form = document.getElementById('login-form') as HTMLFormElement;
+  const errorEl = document.getElementById('form-error') as HTMLParagraphElement;
+
+  form?.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    errorEl.classList.add('hidden');
+
+    const data = new FormData(form);
+    const next = new URLSearchParams(window.location.search).get('next') ?? '/dashboard';
+
+    try {
+      const res = await fetch('/api/auth/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          email: data.get('email'),
+          password: data.get('password'),
+        }),
+      });
+
+      if (res.ok) {
+        const safeNext = next.startsWith('/') && !next.startsWith('//') ? next : '/dashboard';
+        window.location.assign(safeNext);
+        return;
+      }
+
+      const body = (await res.json().catch(() => null)) as { error?: { message?: string } } | null;
+      errorEl.textContent = body?.error?.message ?? 'Unable to log in. Please try again.';
+      errorEl.classList.remove('hidden');
+    } catch {
+      errorEl.textContent = 'Network error. Please try again.';
+      errorEl.classList.remove('hidden');
+    }
+  });
+</script>

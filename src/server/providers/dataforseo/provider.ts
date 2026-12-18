@@ -1,0 +1,353 @@
+import type { ZodSafeParseResult } from 'zod';
+import { keywordItemSchema, serpResultSchema } from './schemas';
+
+import {
+  classifyHttp,
+  extractTaskResult,
+  metricsRequest,
+  normalizeKeywordItem,
+  normalizeSerpResult,
+  serpRequest,
+  suggestionsRequest,
+} from './normalize';
+import type { ApiEnvelope, KeywordItemRaw, TaskRaw } from './schemas';
+import { ProviderConcurrencyLimiter } from '../concurrency';
+import {
+  ProviderError,
+  type KeywordMetricsInput,
+  type KeywordResearchProvider,
+  type KeywordSuggestionsInput,
+  type NormalizedKeywordResult,
+  type NormalizedSerpResult,
+  type ProviderConnectionResult,
+  type ProviderUsageInfo,
+  type SerpResearchInput,
+} from '../types';
+
+/**
+ * DataForSEO API v3 adapter (docs/DATAFORSEO.md).
+ *
+ * - HTTP Basic auth from injected credentials (never logged, never returned).
+ * - Bounded retries with exponential backoff + jitter for transient failures
+ *   only (network, timeout, 5xx, 429). Never retries auth/balance/validation.
+ * - Request timeout via AbortSignal.
+ * - All calls pass through the central concurrency limiter.
+ */
+
+const BASE_URL = 'https://api.dataforseo.com/v3';
+const MAX_SUGGESTIONS_LIMIT = 200;
+const MAX_METRICS_KEYWORDS = 700;
+const MAX_SERP_DEPTH = 700;
+const RETRYABLE_MAX_ATTEMPTS = 3;
+
+export interface DataForSEOConfig {
+  login: string;
+  password: string;
+  fetchImpl?: typeof fetch;
+  now?: () => number;
+  maxConcurrent?: number;
+  timeoutMs?: number;
+}
+
+export class DataForSEOProvider implements KeywordResearchProvider {
+  readonly name = 'dataforseo';
+  private readonly limiter: ProviderConcurrencyLimiter;
+  private readonly fetchImpl: typeof fetch;
+  private lastUsage: ProviderUsageInfo | null = null;
+  private readonly now: () => number;
+  private readonly timeoutMs: number;
+  private readonly authHeader: string;
+
+  constructor(config: DataForSEOConfig) {
+    this.limiter = new ProviderConcurrencyLimiter(config.maxConcurrent ?? 4);
+    this.fetchImpl = config.fetchImpl ?? fetch;
+    this.now = config.now ?? Date.now;
+    this.timeoutMs = config.timeoutMs ?? 30_000;
+    this.authHeader = `Basic ${btoa(`${config.login}:${config.password}`)}`;
+  }
+
+  async getSuggestions(input: KeywordSuggestionsInput): Promise<NormalizedKeywordResult[]> {
+    if (input.limit > MAX_SUGGESTIONS_LIMIT) {
+      throw new ProviderError(
+        'INVALID_REQUEST',
+        `Provider limit is ${MAX_SUGGESTIONS_LIMIT} results per request`,
+        false,
+      );
+    }
+    const outcome = await this.call(
+      '/dataforseo_labs/google/keyword_suggestions/live',
+      suggestionsRequest(input),
+    );
+    const retrievedAt = Math.floor(this.now() / 1000);
+    const first = outcome.result[0] ?? {};
+    const items = (first.items ?? []) as unknown[];
+    return items
+      .map((raw) => keywordItemSchema.safeParse(raw))
+      .filter((p): p is ZodSafeParseResult<KeywordItemRaw> => p.success)
+      .map((p) =>
+        normalizeKeywordItem(p.data as unknown as Record<string, unknown>, {
+          provider: this.name,
+          retrievedAt,
+          defaultLocationCode: input.locationCode,
+          defaultLanguageCode: input.languageCode,
+        }),
+      );
+  }
+
+  async getMetrics(input: KeywordMetricsInput): Promise<NormalizedKeywordResult[]> {
+    if (input.keywords.length > MAX_METRICS_KEYWORDS) {
+      throw new ProviderError(
+        'INVALID_REQUEST',
+        `Provider accepts at most ${MAX_METRICS_KEYWORDS} keywords per request`,
+        false,
+      );
+    }
+    if (input.keywords.length === 0) {
+      throw new ProviderError('INVALID_REQUEST', 'At least one keyword is required', false);
+    }
+    const outcome = await this.call(
+      '/dataforseo_labs/google/keyword_overview/live',
+      metricsRequest(input),
+    );
+    const retrievedAt = Math.floor(this.now() / 1000);
+    const first = outcome.result[0] ?? {};
+    const items = (first.items ?? []) as unknown[];
+    return items
+      .map((raw) => keywordItemSchema.safeParse(raw))
+      .filter((p): p is ZodSafeParseResult<KeywordItemRaw> => p.success)
+      .map((p) =>
+        normalizeKeywordItem(p.data as unknown as Record<string, unknown>, {
+          provider: this.name,
+          retrievedAt,
+          defaultLocationCode: input.locationCode,
+          defaultLanguageCode: input.languageCode,
+        }),
+      );
+  }
+
+  /**
+   * Bulk search volume via Google Ads (flat item shape, no intent info).
+   * Useful for large keyword batches; max 1000 keywords per request.
+   */
+  async getBulkSearchVolume(
+    keywords: string[],
+    locationCode: number,
+    languageCode: string,
+  ): Promise<NormalizedKeywordResult[]> {
+    if (keywords.length === 0 || keywords.length > 1000) {
+      throw new ProviderError(
+        'INVALID_REQUEST',
+        'Bulk search volume accepts 1..1000 keywords',
+        false,
+      );
+    }
+    const outcome = await this.call('/keywords_data/google_ads/search_volume/live', {
+      keywords,
+      location_code: locationCode,
+      language_code: languageCode,
+    });
+    const retrievedAt = Math.floor(this.now() / 1000);
+    const first = outcome.result[0] ?? {};
+    const items = (first.items ?? []) as unknown[];
+    return items
+      .map((raw) => keywordItemSchema.safeParse(raw))
+      .filter((p): p is ZodSafeParseResult<KeywordItemRaw> => p.success)
+      .map((p) =>
+        normalizeKeywordItem(p.data as unknown as Record<string, unknown>, {
+          provider: this.name,
+          retrievedAt,
+          defaultLocationCode: locationCode,
+          defaultLanguageCode: languageCode,
+        }),
+      );
+  }
+
+  async getSerp(input: SerpResearchInput): Promise<NormalizedSerpResult> {
+    if (input.depth > MAX_SERP_DEPTH || input.depth < 10) {
+      throw new ProviderError(
+        'INVALID_REQUEST',
+        `SERP depth must be between 10 and ${MAX_SERP_DEPTH}`,
+        false,
+      );
+    }
+    const outcome = await this.call('/serp/google/organic/live/advanced', serpRequest(input));
+    const retrievedAt = Math.floor(this.now() / 1000);
+    const first = outcome.result[0] ?? {};
+    const parsed = serpResultSchema.safeParse(first);
+    if (!parsed.success) {
+      throw new ProviderError(
+        'UNKNOWN_PROVIDER_ERROR',
+        'DataForSEO SERP result did not match the expected shape',
+        false,
+      );
+    }
+    return normalizeSerpResult(
+      parsed.data as unknown as Record<string, unknown>,
+      input,
+      this.name,
+      retrievedAt,
+    );
+  }
+
+  async validateConnection(): Promise<ProviderConnectionResult> {
+    const started = this.now();
+    try {
+      await this.call('/dataforseo_labs/google/keyword_suggestions/live', {
+        keyword: 'seo',
+        location_code: 2840,
+        language_code: 'en',
+        limit: 1,
+      });
+      return {
+        ok: true,
+        provider: this.name,
+        errorCode: null,
+        message: 'DataForSEO connection succeeded',
+        durationMs: this.now() - started,
+      };
+    } catch (error) {
+      const providerError =
+        error instanceof ProviderError
+          ? error
+          : new ProviderError('UNKNOWN_PROVIDER_ERROR', 'Connection test failed');
+      return {
+        ok: false,
+        provider: this.name,
+        errorCode: providerError.code,
+        message: safeMessage(providerError),
+        durationMs: this.now() - started,
+      };
+    }
+  }
+
+  private async call(
+    endpoint: string,
+    body: Record<string, unknown>,
+  ): Promise<{
+    envelope: ApiEnvelope;
+    task: TaskRaw;
+    result: Record<string, unknown>[];
+    cost: number | null;
+  }> {
+    let lastError: ProviderError = new ProviderError(
+      'UNKNOWN_PROVIDER_ERROR',
+      'Provider call failed',
+    );
+    const startedAt = this.now();
+    for (let attempt = 1; attempt <= RETRYABLE_MAX_ATTEMPTS; attempt++) {
+      await this.limiter.acquire();
+      try {
+        const response = await this.fetchImpl(`${BASE_URL}${endpoint}`, {
+          method: 'POST',
+          headers: {
+            Authorization: this.authHeader,
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify(body),
+          signal: AbortSignal.timeout(this.timeoutMs),
+        });
+
+        if (!response.ok) {
+          const text = await response.text();
+          lastError = classifyHttp(response.status, text);
+        } else {
+          const json: unknown = await response.json().catch(() => null);
+          if (json === null) {
+            lastError = new ProviderError(
+              'UNKNOWN_PROVIDER_ERROR',
+              'DataForSEO returned invalid JSON',
+              true,
+            );
+          } else {
+            const outcome = extractTaskResult(json);
+            const cost = outcome.envelope.cost ?? outcome.task.cost ?? null;
+            this.lastUsage = {
+              endpoint,
+              cost,
+              currency: 'USD',
+              durationMs: this.now() - startedAt,
+            };
+            return {
+              envelope: outcome.envelope,
+              task: outcome.task,
+              result: outcome.result,
+              cost,
+            };
+          }
+        }
+      } catch (error) {
+        if (error instanceof ProviderError) {
+          lastError = error;
+        } else if (error instanceof Error && error.name === 'TimeoutError') {
+          lastError = new ProviderError('PROVIDER_TIMEOUT', 'DataForSEO request timed out', true);
+        } else if (error instanceof Error) {
+          lastError = new ProviderError(
+            'PROVIDER_UNAVAILABLE',
+            `Network failure: ${error.message}`,
+            true,
+          );
+        }
+      } finally {
+        this.limiter.release();
+      }
+
+      if (!lastError.retryable || attempt === RETRYABLE_MAX_ATTEMPTS) break;
+      await sleep(backoffMs(attempt));
+    }
+    this.lastUsage = {
+      endpoint,
+      cost: null,
+      currency: 'USD',
+      durationMs: this.now() - startedAt,
+    };
+    throw lastError;
+  }
+
+  /**
+   * Provider-reported usage metadata for the most recent call made through
+   * this adapter (cost, endpoint, duration). Consumed once by the usage
+   * tracking service so retries/queue redelivery do not double-count.
+   */
+  takeLastUsage(): ProviderUsageInfo | null {
+    const usage = this.lastUsage;
+    this.lastUsage = null;
+    return usage;
+  }
+}
+
+export function backoffMs(attempt: number): number {
+  const base = 500 * 2 ** (attempt - 1);
+  const jitter = Math.random() * base * 0.25;
+  return Math.min(base + jitter, 5_000);
+}
+
+function sleep(ms: number): Promise<void> {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+/** Safe, user-displayable message without provider internals or credentials. */
+export function safeMessage(error: ProviderError): string {
+  switch (error.code) {
+    case 'INVALID_CREDENTIALS':
+      return 'DataForSEO authentication failed. Check the provider credentials configured by the administrator.';
+    case 'INSUFFICIENT_BALANCE':
+      return 'The provider account has insufficient balance. Contact the administrator.';
+    case 'RATE_LIMITED':
+      return 'The provider is rate limiting requests. Try again shortly.';
+    case 'INVALID_REQUEST':
+      return 'The research request was not valid for the provider.';
+    case 'PROVIDER_TIMEOUT':
+    case 'PROVIDER_UNAVAILABLE':
+      return 'The provider is temporarily unavailable. Try again shortly.';
+    case 'NO_RESULTS':
+      return 'No results were found for this research.';
+    default:
+      return 'An unexpected provider error occurred.';
+  }
+}
+
+export const DATAFORSEO_LIMITS = {
+  suggestionsLimit: MAX_SUGGESTIONS_LIMIT,
+  metricsKeywords: MAX_METRICS_KEYWORDS,
+  serpDepthMax: MAX_SERP_DEPTH,
+};
