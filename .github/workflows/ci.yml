@@ -31,10 +31,29 @@ jobs:
       - name: Production build
         run: pnpm build
 
+  deploy-secrets:
+    name: Check deploy credentials
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    outputs:
+      app: ${{ steps.app.outputs.deploy }}
+      jobs: ${{ steps.jobs.outputs.deploy }}
+    steps:
+      - name: Check app worker token
+        id: app
+        env:
+          TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN_APP }}
+        run: echo "deploy=$([ -n "$TOKEN" ] && echo true || echo false)" >> "$GITHUB_OUTPUT"
+      - name: Check jobs worker token
+        id: jobs
+        env:
+          TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN_JOBS }}
+        run: echo "deploy=$([ -n "$TOKEN" ] && echo true || echo false)" >> "$GITHUB_OUTPUT"
+
   deploy-app:
     name: Deploy app worker
-    needs: quality-gates
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && secrets.CLOUDFLARE_API_TOKEN_APP != ''
+    needs: [quality-gates, deploy-secrets]
+    if: needs.deploy-secrets.outputs.app == 'true'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -53,8 +72,8 @@ jobs:
 
   deploy-jobs:
     name: Deploy jobs worker
-    needs: quality-gates
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && secrets.CLOUDFLARE_API_TOKEN_JOBS != ''
+    needs: [quality-gates, deploy-secrets]
+    if: needs.deploy-secrets.outputs.jobs == 'true'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
