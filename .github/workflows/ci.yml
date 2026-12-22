@@ -16,6 +16,8 @@ jobs:
           node-version: 22
           cache: pnpm
       - run: pnpm install --frozen-lockfile
+      - name: Install jobs worker dependencies
+        run: pnpm -C workers/jobs install --frozen-lockfile
       - name: Generate Astro + Cloudflare types
         run: pnpm exec astro sync
       - name: Formatting
