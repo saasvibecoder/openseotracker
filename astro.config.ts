@@ -6,7 +6,7 @@ import { jobsWorkerConfig } from './workers/jobs/config';
 
 export default defineConfig({
   output: 'server',
-  site: 'https://openseotracker.example',
+  site: 'https://openseotracker.seiverank.workers.dev',
   integrations: [react()],
   adapter: cloudflare({
     imageService: 'passthrough',
