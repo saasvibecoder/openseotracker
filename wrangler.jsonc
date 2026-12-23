@@ -1,0 +1,12 @@
+// Minimal Wrangler-format config, present only so Cloudflare dashboard
+// Git-build detection ("Connect" in Settings → Builds) accepts this repo.
+//
+// This file is NOT authoritative and is intentionally NOT deployed from:
+// deploys — local or CI — always run `cf deploy`, which reads
+// `cloudflare.config.ts` (the real source of truth for the worker name,
+// bindings, and secrets). Never use `npx wrangler deploy` here: wrangler
+// does not understand cloudflare.config.ts and would drop every binding.
+{
+  "name": "openseotracker",
+  "compatibility_date": "2026-09-23",
+}
