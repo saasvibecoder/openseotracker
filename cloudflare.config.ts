@@ -23,7 +23,7 @@ export default defineConfig(({ mode }) => ({
       STORAGE: bindings.r2({ name: 'openseotracker-storage' }),
       JOBS_QUEUE: bindings.queue({ name: 'openseotracker-jobs' }),
       APP_ENV: bindings.text(mode === 'production' ? 'production' : 'development'),
-      APP_URL: bindings.text('https://openseotracker.example'),
+      APP_URL: bindings.text('https://openseotracker.seiverank.workers.dev'),
       LOG_LEVEL: bindings.text('info'),
       SESSION_SECRET: bindings.secret(),
       ENCRYPTION_KEY: bindings.secret(),
